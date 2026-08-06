@@ -1,0 +1,71 @@
+import pytest
+
+from csearch.core.index.embedder import (
+    DEFAULT_LOCAL_MODEL_ID,
+    FakeEmbedder,
+    LocalEmbedder,
+)
+
+
+def test_fake_embedder_is_deterministic_without_model_download() -> None:
+    embedder = FakeEmbedder(dims=6)
+
+    first = embedder.embed_texts(["same text", "different text"])
+    second = FakeEmbedder(dims=6).embed_texts(["same text", "different text"])
+
+    assert first == second
+    assert first[0] != first[1]
+    assert [len(vector) for vector in first] == [6, 6]
+
+
+def test_fake_embedder_model_id_changes_vectors() -> None:
+    assert FakeEmbedder(model_id="a").embed_texts(["text"]) != FakeEmbedder(
+        model_id="b"
+    ).embed_texts(["text"])
+
+
+def test_fake_embedder_rejects_invalid_dimensions() -> None:
+    with pytest.raises(ValueError, match="dims"):
+        FakeEmbedder(dims=0)
+
+
+def test_local_embedder_exposes_default_identity() -> None:
+    embedder = LocalEmbedder()
+
+    assert embedder.model_id == DEFAULT_LOCAL_MODEL_ID
+    assert embedder.dims == 768
+
+
+def test_local_embedder_rejects_invalid_dimensions() -> None:
+    with pytest.raises(ValueError, match="dims"):
+        LocalEmbedder(dims=0)
+
+
+def test_local_embedder_rejects_invalid_batch_size() -> None:
+    with pytest.raises(ValueError, match="batch_size"):
+        LocalEmbedder(batch_size=0)
+
+
+def test_local_embedder_batches_by_text_size_and_preserves_order() -> None:
+    class RecordingModel:
+        def __init__(self) -> None:
+            self.batch_sizes: list[int] = []
+
+        def encode(self, texts, *, batch_size, **_kwargs):
+            self.batch_sizes.append(batch_size)
+            return [[float(text[-1])] for text in texts]
+
+    model = RecordingModel()
+    embedder = LocalEmbedder(dims=1)
+    embedder._model = model
+
+    vectors = embedder.embed_texts(
+        [
+            "short-1",
+            ("m" * 2_001) + "2",
+            ("l" * 6_001) + "3",
+        ]
+    )
+
+    assert model.batch_sizes == [16, 4, 1]
+    assert vectors == [(1.0,), (2.0,), (3.0,)]

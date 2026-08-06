@@ -1,0 +1,216 @@
+from __future__ import annotations
+
+import os
+import json
+from pathlib import Path
+
+import pytest
+from typer.testing import CliRunner
+
+from csearch.cli.main import app
+from csearch.core.config import RepoConfig
+from csearch.core.engine import EmbedderMismatchError, get_index_status, index_repository
+from csearch.core.index.embedder import FakeEmbedder, LocalEmbedder
+from csearch.core.index.store import IndexStore
+from csearch.core.walk import RepoWalker
+
+FIXTURE_REPO = Path(__file__).parent / "fixture_repo"
+RUNNER = CliRunner()
+
+
+def test_repo_walker_skips_hidden_and_gitignored_paths(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    (repo / "src").mkdir(parents=True)
+    (repo / "src" / "keep.py").write_text("def ok():\n    return 1\n", encoding="utf-8")
+    (repo / "src" / "__pycache__").mkdir()
+    (repo / "src" / "__pycache__" / "junk.py").write_text("x = 1\n", encoding="utf-8")
+    (repo / ".csearch").mkdir()
+    (repo / ".csearch" / "skip.py").write_text("x = 1\n", encoding="utf-8")
+    (repo / ".gitignore").write_text("ignored/\n", encoding="utf-8")
+    (repo / "ignored").mkdir()
+    (repo / "ignored" / "secret.py").write_text("x = 1\n", encoding="utf-8")
+    (repo / "node_modules").mkdir()
+    (repo / "node_modules" / "dependency.js").write_text(
+        "export const dependency = 1;\n", encoding="utf-8"
+    )
+    (repo / "dist").mkdir()
+    (repo / "dist" / "bundle.js").write_text(
+        "export const bundled = 1;\n", encoding="utf-8"
+    )
+    (repo / "src" / "generated.min.js").write_text(
+        "const generated=1;\n", encoding="utf-8"
+    )
+
+    walker = RepoWalker(repo)
+    paths = [path.relative_to(repo).as_posix() for path in walker.iter_source_files()]
+
+    assert paths == ["src/keep.py"]
+    assert walker._is_ignored(Path("package-lock.json"))
+    assert walker._is_ignored(Path("pnpm-lock.yaml"))
+
+
+def test_repo_walker_discovers_all_v1_languages(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    for name in ("one.py", "two.ts", "three.tsx", "four.js", "five.jsx"):
+        (repo / name).write_text("", encoding="utf-8")
+    (repo / "ignored.md").write_text("", encoding="utf-8")
+
+    paths = [
+        path.relative_to(repo).as_posix() for path in RepoWalker(repo).iter_source_files()
+    ]
+
+    assert paths == ["five.jsx", "four.js", "one.py", "three.tsx", "two.ts"]
+
+
+def test_index_repository_is_idempotent_with_fake_embedder(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "sample.py").write_text(
+        "def answer():\n    \"\"\"Return the answer.\"\"\"\n    return 42\n",
+        encoding="utf-8",
+    )
+    config = RepoConfig(repo_root=repo)
+    embedder = FakeEmbedder(dims=6)
+
+    first = index_repository(config, embedder)
+    second = index_repository(config, embedder)
+
+    assert first.chunks_embedded > 0
+    assert second.chunks_embedded == 0
+    assert second.files_skipped == first.files_indexed
+
+    with IndexStore(config.db_path) as store:
+        store.migrate()
+        assert store.count_files() == 1
+        assert store.count_chunks() >= 1
+
+
+def test_index_repository_removes_deleted_files(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    path = repo / "sample.py"
+    path.write_text("def one():\n    return 1\n", encoding="utf-8")
+    config = RepoConfig(repo_root=repo)
+    embedder = FakeEmbedder(dims=4)
+
+    index_repository(config, embedder)
+    path.unlink()
+    stats = index_repository(config, embedder)
+
+    assert stats.files_removed == 1
+    with IndexStore(config.db_path) as store:
+        store.migrate()
+        assert store.count_files() == 0
+        assert store.count_chunks() == 0
+
+
+def test_get_index_status_reports_counts_and_staleness(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    path = repo / "sample.py"
+    path.write_text("def one():\n    return 1\n", encoding="utf-8")
+    config = RepoConfig(repo_root=repo)
+    index_repository(config, FakeEmbedder(dims=4))
+
+    path.write_text("def one():\n    return 2\n", encoding="utf-8")
+    snapshot = get_index_status(config)
+
+    assert snapshot.index_exists is True
+    assert snapshot.file_count == 1
+    assert snapshot.chunk_count >= 1
+    assert snapshot.embedding_model == "fake-embedder-v1"
+    assert snapshot.embedding_dims == 4
+    assert snapshot.stale_files == 1
+
+
+def test_embedder_mismatch_raises(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "sample.py").write_text("def one():\n    return 1\n", encoding="utf-8")
+    config = RepoConfig(repo_root=repo)
+    index_repository(config, FakeEmbedder(model_id="model-a", dims=4))
+
+    with pytest.raises(EmbedderMismatchError, match="model-a"):
+        index_repository(config, FakeEmbedder(model_id="model-b", dims=4))
+
+
+def _copy_fixture_repo(tmp_path: Path) -> Path:
+    repo = tmp_path / "fixture_repo"
+    repo.mkdir()
+    for source in FIXTURE_REPO.iterdir():
+        if source.suffix not in {".py", ".ts", ".tsx", ".js", ".jsx"}:
+            continue
+        (repo / source.name).write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+    return repo
+
+
+def test_cli_index_keeps_stdout_empty(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repo = _copy_fixture_repo(tmp_path)
+    monkeypatch.setattr(
+        "csearch.cli.main.create_embedder",
+        lambda _spec: FakeEmbedder(dims=4),
+    )
+
+    result = RUNNER.invoke(app, ["index", "--repo", str(repo), "-v"])
+
+    assert result.exit_code == 0
+    assert result.stdout == ""
+    assert "chunks embedded" in result.output
+
+
+def test_cli_index_second_run_embeds_zero_chunks(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repo = _copy_fixture_repo(tmp_path)
+    monkeypatch.setattr(
+        "csearch.cli.main.create_embedder",
+        lambda _spec: FakeEmbedder(dims=4),
+    )
+
+    first = RUNNER.invoke(app, ["index", "--repo", str(repo), "-v"])
+    second = RUNNER.invoke(app, ["index", "--repo", str(repo), "-v"])
+
+    assert first.exit_code == 0
+    assert second.exit_code == 0
+    assert "0 chunks embedded" in second.output
+
+
+def test_cli_status_json_reports_model_and_counts(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repo = _copy_fixture_repo(tmp_path)
+    monkeypatch.setattr(
+        "csearch.cli.main.create_embedder",
+        lambda _spec: FakeEmbedder(dims=4),
+    )
+
+    index_result = RUNNER.invoke(app, ["index", "--repo", str(repo)])
+    status_result = RUNNER.invoke(app, ["status", "--repo", str(repo), "--json"])
+
+    assert index_result.exit_code == 0
+    assert status_result.exit_code == 0
+    payload = json.loads(status_result.stdout)
+    assert payload["index_exists"] is True
+    assert payload["file_count"] >= 2
+    assert payload["chunk_count"] >= 2
+    assert payload["embedding_model"] == "fake-embedder-v1"
+    assert payload["stale_files"] == 0
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(
+    os.environ.get("CSEARCH_RUN_SLOW") != "1",
+    reason="set CSEARCH_RUN_SLOW=1 to download/load the local embedding model",
+)
+def test_local_embedder_loads_real_model() -> None:
+    embedder = LocalEmbedder()
+    vectors = embedder.embed_texts(["def hello(): pass"])
+
+    assert len(vectors) == 1
+    assert len(vectors[0]) == embedder.dims

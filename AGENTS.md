@@ -8,10 +8,23 @@ and how*. Where they conflict, AGENTS.md wins. Two amendments to CLAUDE.md are i
   Core search must always work with no API keys. API embedders and index-time LLM summaries
   are supported opt-ins, kept alive so the eval harness can promote them if local embeddings
   measure short.
-- **A2 (Graphify gate):** **No Graphify integration work of any kind until Gate G1 passes**
-  (hybrid beats ripgrep on the labeled eval set — exact criteria in §10). Graphify is
-  progressive enhancement, never a dependency. The engine must be fully functional with no
-  `graph.json` present, forever.
+- **A2 (Graphify gate):** Two separate things share the name "Graphify" in this repo —
+keep them apart.
+
+- **Graphify the coding assistant** (`.claude/skills/graphify`, `.codex/skills/graphify`,
+  `.cursor/rules/graphify.mdc`) is a dev-tool that helps agents navigate this
+  repo while building it. Using it is always fine, unrelated to any gate, and not
+  what this rule restricts.
+- **The product's Graphify adapter** (§3.3–§3.4 of CLAUDE.md: consuming Graphify's
+  edges/confidence tags/communities as part of csearch's own search pipeline) is
+  what's gated. **No work on that adapter until Gate G1 passes** (hybrid beats
+  ripgrep on the labeled eval set — exact criteria in §10).
+
+The coding-assistant skill will create `graphify-out/graph.json` in this repo as a
+normal side effect of agents using it to navigate the codebase — that file existing
+is not authorization to start the adapter. The engine must be fully functional
+with no product-facing dependency on that file, forever, regardless of whether it
+happens to be sitting in the repo for dev-tool reasons.
 
 ---
 
@@ -218,12 +231,13 @@ in the §3 "Out" list · exceed one session / ~400 lines (I10 — land the green
 **Improvise freely on:** internal refactors within a single module · adding tests ·
 error-message and log wording · docstrings · performance work that changes no behavior.
 
-**Session protocol:** read this file + the ticket → restate the ticket's Done condition in
-the PR description → implement → run `uv run pytest` and, for retrieval-affecting changes,
-the eval harness (I8) → diff must include tests for new behavior. Never mark a ticket done
+**Session protocol:** (for implementation tasks) read this file + the ticket → restate the ticket's Done condition in the PR description → implement → run `uv run pytest` and, for retrieval-affecting changes, the eval harness (I8) → diff must include tests for new behavior. Never mark a ticket done
 with skipped/failing tests; never fabricate numbers; if a fixture must change, explain why
 in the PR. At the start of each pass, before coding anything, read HANDOFF.md. At the end of 
-each pass, remember to update both HANDOFF.md and DEVLOG.md.
+each pass, remember to update both HANDOFF.md and DEVLOG.md. If there was any issues ecountered/bug fixes, record the issue and the fix (if one was applied and was successful) in greater details (as it might be used in technical interviews).
+
+(for architectural review or planning tasks) read this file + previous tickets + DEVLOG. Then carefully
+check codebase if everything is implemented correctly, if nothing that is marked done is actually incomplete or bugged/doesn't work - if there is FLAG it and create emergency fix tickets with detailed fix instructions. If everything looks good, then using the instructions/vision described in this file (AGENTS.md), plan the next block of 5-6 tickets - for each ticket estimate the difficulty of the task (simple/medium/hard), then also plan a series of tests the user can try on (with instructions) after all tickets from the next block is implemented.
 
 ## 13. Anti-patterns (auto-reject list)
 
@@ -266,72 +280,21 @@ Run on a clean checkout, all API env vars unset (I1). Every step must pass:
 10. Full suite passes with `ANTHROPIC_API_KEY=x OPENAI_API_KEY=x VOYAGE_API_KEY=x` **set**
     as garbage values too — proving the local path never silently reaches for a key.
 
-## 15. First 10 implementation tickets (one agent session each)
+## 15. Active implementation tickets
 
-**T1 — Scaffold + schema contract.** uv project per CLAUDE.md §9 layout; CI (pytest, ruff);
-`core/schema.py` pydantic models (`QueryResult`, `ResultItem`, `RelatedItem`, `IndexMeta`,
-`schema_version="1.0"`); golden fixture `tests/fixtures/result_v1.json` + round-trip test.
-*Done:* pytest green in CI; fixture matches §6 shape exactly.
+The active ticket queue lives in `TICKETS.md`. That file owns T1–T10 status, the inserted
+T7.1 cleanup ticket, expected files, invariants at risk, and Done conditions. Agents should
+pick the top unblocked `TODO` ticket from `TICKETS.md` unless the user explicitly directs
+otherwise.
 
-**T2 — Python chunker.** `core/chunker/base.py` (`Chunk` dataclass, language registry) +
-`python.py`: functions/methods/classes + module chunk; ~1,500-token split with overlap;
-extract name, docstring, identifiers, content_hash. Fixture file with nested classes,
-decorators, async defs, and same-name methods in two classes; exact span assertions.
-*Done:* spans exact; hashes stable across runs.
-
-**T3 — Store + embedder interfaces.** `core/index/store.py`: chunks, chunks_fts (FTS5),
-vectors (sqlite-vec), files, meta tables + migrations. `core/index/embedder.py`: `Embedder`
-protocol, `FakeEmbedder` (deterministic), `LocalEmbedder` stub recording model id to meta.
-*Done:* store round-trips chunks; FakeEmbedder tests need no model download.
-
-**T4 — `csearch index` + `status` (Python-only).** `core/engine.py` facade + `cli/` typer
-app. Walk repo respecting .gitignore; incremental via file hashes; logs → stderr; real
-`LocalEmbedder` (default local code model) behind a `slow` pytest marker.
-*Done:* M1 acceptance test 2 passes; `status` reports counts, model id, staleness.
-
-**T5 — Lexical leg.** `core/index/lexical.py`: camelCase/snake_case identifier splitting;
-FTS5 population (name + split identifiers + docstring + comments); BM25 top-k function with
-tests ("checkout form" finds `checkCheckoutFields` with no embeddings involved).
-*Done:* lexical-only retrieval works end-to-end on the fixture repo.
-
-**T6 — `csearch query` hybrid.** `core/search/retrieve.py` (dense top-40 + lexical top-40),
-`fuse.py` (RRF k=60), score floor → `no_confident_match`; assemble schema output with
-`matched_via`, placeholder explanation, snippet (first 3 lines), `open` commands; `--json`
-and minimal pretty print; exit codes per §5.
-*Done:* M1 acceptance tests 3–6 pass.
-
-**T7 — Eval harness + G1 run.** `evals/queries/<repo>.yaml` format (`query`, `expected`
-file+line-ranges, `tags`); runners for ripgrep / lexical / dense / hybrid; recall@1/@5 +
-MRR overall and per-tag; writes `evals/REPORT.md`. Starter set: ≥10 queries against a
-public mid-size repo, wired into CI; separately, the ≥30-query personal-repo set (human
-supplies labels — agent must ask, not invent them, per §12).
-*Done:* M1 acceptance tests 7–8 pass; G1 verdict committed.
-
-**T8 — TypeScript/TSX/JS chunker.** `core/chunker/typescript.py` via tree-sitter grammars:
-functions, arrow-function consts, classes/methods, module chunk; fixtures incl. React
-component file and a .tsx with generics.
-*Done:* span-exact tests; mixed-language fixture repo indexes and queries cleanly.
-
-**T9 — Explanations, pretty output, doctor.** `core/search/explain.py`: `matched_via` →
-one-line sentence templates (identifier hit, docstring term, semantic similarity, later:
-graph neighbor); colorized pretty printer in `cli/`; `csearch doctor` checking Python
-version, model cache presence, index existence, sqlite-vec load, key presence *only* for
-opted-in api embedder.
-*Done:* pretty output matches a snapshot test; doctor exits 0 on healthy env with no keys.
-
-**T10 — Robustness + staleness.** Generated-code filters (node_modules, dist, *.min.js,
-lockfiles); staleness detection at query time (hash sample) with stderr warning +
-`stale_files` in `index_meta`; large-repo smoke test (clone a 50k-LOC public repo in CI
-weekly job, assert index < 15 min / query < 500 ms warm).
-*Done:* M2 performance DoD measured and recorded in REPORT.md.
-
-*(T11+ are defined in §17–§19. The M3 set is conditional on the G1 verdict: exactly one
-branch unblocks. Nothing in §17 may be started before T7 commits that verdict. A2.)*
+T11+ remain defined in §17–§19 below because those tickets are milestone/branch dependent.
+The M3 set is conditional on the G1 verdict: exactly one branch unblocks. Nothing in §17 may
+start before T7 commits the G1 verdict. A2 still applies.
 
 ## 16. Ticket queue discipline
 
-Tickets live in `TICKETS.md` (or the tracker) in this format: goal, Done condition, files
-expected to change, invariants most at risk. Agents pick the top unblocked ticket only.
+Tickets live in `TICKETS.md` in this format: goal, Done condition, files expected to
+change, invariants most at risk, and status. Agents pick the top unblocked ticket only.
 Finishing early ≠ starting the next ticket in the same session; smaller diffs review better.
 
 ## 17. M3 ticket set — conditional on the G1 verdict

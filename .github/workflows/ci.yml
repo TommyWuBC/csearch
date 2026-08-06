@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ""
+      OPENAI_API_KEY: ""
+      VOYAGE_API_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked --dev
+      - run: uv run ruff check .
+      - run: uv run pytest
+      - run: uv run python evals/run_eval.py
+
+  large-repo-performance:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: csearch-jina-code-${{ runner.os }}
+      - run: uv sync --locked --dev
+      - name: Clone pinned 50k+ LOC benchmark repository
+        run: git clone --depth 1 --branch 0.115.12 https://github.com/fastapi/fastapi.git "$RUNNER_TEMP/fastapi"
+      - name: Enforce M2 performance limits
+        run: >-
+          uv run python evals/run_performance.py
+          --repo "$RUNNER_TEMP/fastapi"
+          --query "request validation and dependency injection"

@@ -1,0 +1,79 @@
+{
+  "suite": "starter_shop",
+  "repo": "../repos/starter_shop",
+  "queries": [
+    {
+      "id": "config-env-settings",
+      "query": "collect settings from environment prefix",
+      "expected": [{"file": "config.py", "start_line": 8, "end_line": 15}],
+      "tags": ["config"]
+    },
+    {
+      "id": "config-toggle",
+      "query": "decide whether a feature switch is enabled",
+      "expected": [{"file": "config.py", "start_line": 18, "end_line": 23}],
+      "tags": ["config", "vocab_gap"]
+    },
+    {
+      "id": "config-database-url",
+      "query": "database connection string fallback",
+      "expected": [{"file": "config.py", "start_line": 26, "end_line": 32}],
+      "tags": ["config"]
+    },
+    {
+      "id": "config-retry-budget",
+      "query": "safe fallback for retry count",
+      "expected": [{"file": "config.py", "start_line": 35, "end_line": 43}],
+      "tags": ["config"]
+    },
+    {
+      "id": "checkout-cart-validation",
+      "query": "find malformed shopping cart rows",
+      "expected": [{"file": "checkout.py", "start_line": 6, "end_line": 15}],
+      "tags": ["checkout"]
+    },
+    {
+      "id": "checkout-coupon",
+      "query": "apply promotional coupon price reduction",
+      "expected": [{"file": "checkout.py", "start_line": 18, "end_line": 25}],
+      "tags": ["checkout", "vocab_gap"]
+    },
+    {
+      "id": "checkout-payment",
+      "query": "charge token authorization",
+      "expected": [{"file": "checkout.py", "start_line": 28, "end_line": 33}],
+      "tags": ["checkout"]
+    },
+    {
+      "id": "checkout-receipt",
+      "query": "customer order receipt text",
+      "expected": [{"file": "checkout.py", "start_line": 36, "end_line": 40}],
+      "tags": ["checkout"]
+    },
+    {
+      "id": "inventory-sku",
+      "query": "canonical product identifier cleanup",
+      "expected": [{"file": "inventory.py", "start_line": 8, "end_line": 11}],
+      "tags": ["inventory", "vocab_gap"]
+    },
+    {
+      "id": "inventory-reserve",
+      "query": "reserve units for pending purchase",
+      "expected": [{"file": "inventory.py", "start_line": 14, "end_line": 22}],
+      "tags": ["inventory", "vocab_gap"]
+    },
+    {
+      "id": "inventory-expired-holds",
+      "query": "release old reservation holds",
+      "expected": [{"file": "inventory.py", "start_line": 25, "end_line": 35}],
+      "tags": ["inventory"]
+    },
+    {
+      "id": "inventory-reorder",
+      "query": "products that need replenishment soon",
+      "expected": [{"file": "inventory.py", "start_line": 38, "end_line": 41}],
+      "tags": ["inventory", "vocab_gap"]
+    }
+  ]
+}
+
