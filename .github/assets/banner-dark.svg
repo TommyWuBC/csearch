@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">csearch</title>
+  <desc id="desc">A natural-language query feeds a lexical BM25 ranking and a vector ranking; reciprocal rank fusion merges them into one ranked list topped by checkout.py:6-15.</desc>
+  <style>
+    .bg { fill: #15171c; }
+    .frame { fill: none; stroke: #2c3039; stroke-width: 1; }
+    .ink { fill: #ece8e1; }
+    .muted { fill: #9a958b; }
+    .rule { stroke: #2c3039; stroke-width: 1; }
+    .box { fill: #1d2027; stroke: #2c3039; stroke-width: 1; }
+    .bar { fill: #2c3039; }
+    .hit { fill: #8fb0e8; }
+    .soft { fill: #1f2838; stroke: #2c3039; stroke-width: 1; }
+    .onhit { fill: #15171c; }
+    .link { fill: none; stroke: #9a958b; stroke-opacity: 0.35; stroke-width: 1; }
+    .linkhit { fill: none; stroke: #8fb0e8; stroke-width: 1.5; }
+    .serif { font-family: ui-serif, Georgia, 'Times New Roman', serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .sans { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .caret { fill: #8fb0e8; animation: blink 1.2s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .caret { animation: none; } }
+  </style>
+
+  <rect class="bg" width="1280" height="360"/>
+  <rect class="frame" x="16.5" y="16.5" width="1247" height="327"/>
+
+  <!-- left: editorial title block -->
+  <text class="mono muted" x="64" y="104" font-size="13" letter-spacing="2">TOMMYWUBC / CSEARCH</text>
+  <text class="serif ink" x="60" y="184" font-size="78">csearch</text>
+  <text class="sans muted" x="64" y="230" font-size="20">Natural-language search for local codebases.</text>
+  <line class="rule" x1="64" y1="262" x2="560" y2="262"/>
+  <text class="mono muted" x="64" y="290" font-size="13">BM25 + embeddings, fused by rank. One SQLite file.</text>
+  <text class="mono muted" x="64" y="312" font-size="13">.py  .ts  .tsx  .js  .jsx</text>
+
+  <!-- right: query -> two ranked legs -> fused list -->
+  <rect class="box" x="640.5" y="40.5" width="576" height="36" rx="3"/>
+  <text class="mono ink" x="656" y="63" font-size="14">› where do we validate the checkout form</text>
+  <rect class="caret" x="1008" y="50" width="8" height="17"/>
+
+  <text class="mono muted" x="640" y="112" font-size="11" letter-spacing="1.5">LEXICAL · BM25</text>
+  <rect class="hit" x="640" y="122" width="160" height="12"/>
+  <rect class="bar" x="640" y="144" width="128" height="12"/>
+  <rect class="bar" x="640" y="166" width="104" height="12"/>
+  <rect class="bar" x="640" y="188" width="80" height="12"/>
+
+  <text class="mono muted" x="640" y="228" font-size="11" letter-spacing="1.5">VECTOR · SQLITE-VEC</text>
+  <rect class="bar" x="640" y="238" width="160" height="12"/>
+  <rect class="hit" x="640" y="260" width="136" height="12"/>
+  <rect class="bar" x="640" y="282" width="108" height="12"/>
+  <rect class="bar" x="640" y="304" width="84" height="12"/>
+
+  <!-- fusion links: lexical rank -> fused rank, vector rank -> fused rank -->
+  <path class="link" d="M 774 150 C 880 150, 880 241, 954 241"/>
+  <path class="link" d="M 750 172 C 880 172, 880 207, 954 207"/>
+  <path class="link" d="M 726 194 C 880 194, 880 275, 954 275"/>
+  <path class="link" d="M 806 244 C 880 244, 880 207, 954 207"/>
+  <path class="link" d="M 754 288 C 880 288, 880 275, 954 275"/>
+  <path class="link" d="M 730 310 C 880 310, 880 241, 954 241"/>
+  <path class="linkhit" d="M 806 128 C 880 128, 880 173, 954 173"/>
+  <path class="linkhit" d="M 782 266 C 880 266, 880 173, 954 173"/>
+
+  <text class="mono muted" x="960" y="146" font-size="11" letter-spacing="1.5">FUSED · RRF k=60</text>
+  <rect class="hit" x="960" y="162" width="256" height="22" rx="2"/>
+  <text class="mono onhit" x="970" y="177" font-size="12">1  checkout.py:6-15</text>
+  <text class="mono onhit" x="1206" y="177" font-size="12" text-anchor="end">1.000</text>
+
+  <rect class="soft" x="960.5" y="196.5" width="253" height="22" rx="2"/>
+  <text class="mono ink" x="970" y="211" font-size="12">2  cart.ts</text>
+  <text class="mono muted" x="1204" y="211" font-size="12" text-anchor="end">0.992</text>
+
+  <rect class="soft" x="960.5" y="230.5" width="249" height="22" rx="2"/>
+  <text class="mono ink" x="970" y="245" font-size="12">3  helpers.py</text>
+  <text class="mono muted" x="1200" y="245" font-size="12" text-anchor="end">0.976</text>
+
+  <rect class="soft" x="960.5" y="264.5" width="247" height="22" rx="2"/>
+  <text class="mono ink" x="970" y="279" font-size="12">4  config.py</text>
+  <text class="mono muted" x="1198" y="279" font-size="12" text-anchor="end">0.968</text>
+
+  <text class="mono muted" x="960" y="312" font-size="11">score = Σ 1 / (60 + rank), normalized</text>
+</svg>
