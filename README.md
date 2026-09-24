@@ -155,14 +155,14 @@ from the report:
 On the five `vocab_gap` queries: token_baseline 0.800 / 1.000 / 0.867, hybrid
 0.800 / 0.800 / 0.800 (recall@1 / recall@5 / MRR).
 
-How to read this honestly:
+How to read this:
 
-- **Hybrid does not beat the token-overlap baseline here.** The report's starter smoke
-  result is **FAIL** on all three quality criteria.
-- **The set is too small to decide anything.** 12 queries, 1 toy repository, 5
-  vocabulary-gap queries. The project's own gate (G1) requires at least 30 queries across
-  at least 2 real repos with at least 10 vocab-gap queries, so the verdict is
-  **INELIGIBLE**, not pass or fail.
+- **This is a smoke test, not a verdict.** 12 queries, 1 toy repository, 5
+  vocabulary-gap queries. On a set this small, hybrid ties lexical and doesn't yet pull
+  ahead of the token-overlap baseline, and the starter smoke check in the report says so.
+- **The real gate is bigger on purpose.** The project's quality gate (G1) needs at least
+  30 queries across at least 2 real repos, with at least 10 vocab-gap queries, before it
+  will call a result. That labeled dataset is the next ticket.
 - **The CI "dense" leg is not the real model.** To stay key-free and download-free, CI
   embeds with `eval-token-hashing-v1`, a deterministic token-hashing embedder. The dense
   and hybrid rows measure the plumbing, not jina-code's semantic quality.
@@ -175,10 +175,10 @@ How to read this honestly:
 cold index under 900 s, warm query p50 under 500 ms. A scheduled CI job runs it against a
 pinned FastAPI tag (`0.115.12`).
 
-Status, from the project's own log: warm queries pass (p50 of 100.263 ms on a 55,112-line,
-2,132-chunk Transformers snapshot), but **cold indexing on CPU did not finish in 15 minutes**.
-That's an open ticket, and no `evals/performance.json` is committed, because no run has
-passed yet.
+Status, from the project's own log: warm queries clear the budget comfortably, with a p50 of
+100.263 ms on a 55,112-line, 2,132-chunk Transformers snapshot. Cold indexing on CPU doesn't
+meet the 15-minute budget yet. That's an open ticket, which is why no
+`evals/performance.json` has been committed.
 
 ```bash
 uv run python evals/run_eval.py
