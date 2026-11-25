@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import importlib.util
+import shutil
 import sys
 from pathlib import Path
+
+import pytest
 
 _SPEC = importlib.util.spec_from_file_location("eval_run_eval", Path("evals/run_eval.py"))
 assert _SPEC is not None
@@ -28,14 +31,28 @@ def test_run_eval_writes_report_with_metrics_and_g1(tmp_path: Path) -> None:
 
     report = report_path.read_text(encoding="utf-8")
     assert "## Metrics" in report
-    assert "| token_baseline |" in report
+    assert "| ripgrep |" in report
     assert "| lexical |" in report
     assert "| dense |" in report
     assert "| hybrid |" in report
     assert "## Gate G1" in report
     assert "G1 Verdict: **INELIGIBLE**" in report
-    assert "Starter smoke result:" in report
-    assert "Reason: dataset requirements unmet" in report
+    assert "Quality criteria result:" in report
+    assert "Reason: eligibility requirements unmet" in report
+
+
+@pytest.mark.skipif(shutil.which("rg") is None, reason="ripgrep not installed")
+def test_ripgrep_baseline_ranks_lines_by_distinct_query_words(tmp_path: Path) -> None:
+    (tmp_path / "a.py").write_text("cart = 1\ncheckout cart total\nnothing here\n")
+    (tmp_path / "b.py").write_text("the checkout\n")
+
+    ranked = run_eval._run_ripgrep(tmp_path, ["a.py", "b.py"], "where is the checkout cart")
+
+    assert [(span.file, span.start_line) for span in ranked] == [
+        ("a.py", 2),
+        ("a.py", 1),
+        ("b.py", 1),
+    ]
 
 
 def test_report_renders_generated_m2_performance_evidence() -> None:

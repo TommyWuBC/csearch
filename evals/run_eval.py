@@ -12,6 +12,7 @@ import hashlib
 import json
 import math
 import shutil
+import subprocess
 import tempfile
 from collections import defaultdict
 from collections.abc import Sequence
@@ -20,8 +21,8 @@ from pathlib import Path
 
 from csearch.core.config import RepoConfig
 from csearch.core.engine import index_repository
-from csearch.core.index.embedder import Embedder, Embedding
-from csearch.core.index.lexical import search_bm25, split_identifier
+from csearch.core.index.embedder import Embedder, Embedding, create_embedder
+from csearch.core.index.lexical import _STOPWORDS, search_bm25, split_identifier
 from csearch.core.index.store import IndexStore, StoredChunk
 from csearch.core.search.fuse import reciprocal_rank_fuse
 from csearch.core.search.retrieve import retrieve_candidates
@@ -30,8 +31,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_QUERIES_DIR = PROJECT_ROOT / "evals" / "queries"
 DEFAULT_REPORT_PATH = PROJECT_ROOT / "evals" / "REPORT.md"
 PERFORMANCE_RESULTS_PATH = PROJECT_ROOT / "evals" / "performance.json"
-RUNNERS = ("token_baseline", "lexical", "dense", "hybrid")
+RUNNERS = ("ripgrep", "lexical", "dense", "hybrid")
 TOKEN_RE = __import__("re").compile(r"[A-Za-z0-9_]+")
+WORD_RE = __import__("re").compile(r"[A-Za-z0-9]+")
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,21 +112,35 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run csearch retrieval evals.")
     parser.add_argument("--queries-dir", type=Path, default=DEFAULT_QUERIES_DIR)
     parser.add_argument("--report", type=Path, default=DEFAULT_REPORT_PATH)
+    parser.add_argument(
+        "--embedder",
+        choices=("eval", "local"),
+        default="eval",
+        help="eval = fake zero-download CI embedder; local = the shipped model (required for G1)",
+    )
     args = parser.parse_args()
 
-    report = run_evaluation(args.queries_dir, args.report)
+    embedder = EvalEmbedder() if args.embedder == "eval" else create_embedder("local")
+    report = run_evaluation(args.queries_dir, args.report, embedder=embedder)
     print(f"Wrote {report}")
 
 
 def run_evaluation(
     queries_dir: Path = DEFAULT_QUERIES_DIR,
     report_path: Path = DEFAULT_REPORT_PATH,
+    *,
+    embedder: Embedder | None = None,
 ) -> Path:
     """Run every suite and write a Markdown report."""
 
     suites = load_suites(queries_dir)
     all_rows: list[dict[str, object]] = []
-    embedder = EvalEmbedder()
+    embedder = embedder or EvalEmbedder()
+    # A real-model run reuses an existing .csearch index as a cache (paths are repo-relative);
+    # the fake embedder must never see one built by a different model.
+    ignore = (".git", ".venv", "__pycache__")
+    if embedder.model_id == EvalEmbedder.model_id:
+        ignore += (".csearch",)
 
     with tempfile.TemporaryDirectory(prefix="csearch-eval-") as tmp:
         tmp_root = Path(tmp)
@@ -133,15 +149,15 @@ def run_evaluation(
             shutil.copytree(
                 suite.repo_path,
                 working_repo,
-                ignore=shutil.ignore_patterns(".csearch", "__pycache__"),
+                ignore=shutil.ignore_patterns(*ignore),
             )
             config = RepoConfig(repo_root=working_repo)
             index_repository(config, embedder)
             with IndexStore(config.db_path) as store:
                 store.migrate()
-                chunks = store.list_chunks()
+                files = store.list_file_paths()
                 runners = {
-                    "token_baseline": lambda query: _run_token_baseline(chunks, query),
+                    "ripgrep": lambda query: _run_ripgrep(working_repo, files, query),
                     "lexical": lambda query: _run_lexical(store, query),
                     "dense": lambda query: _run_dense(store, embedder, query),
                     "hybrid": lambda query: _run_hybrid(store, embedder, query),
@@ -165,7 +181,7 @@ def run_evaluation(
         else None
     )
     report_path.write_text(
-        _render_report(suites, metrics, performance=performance),
+        _render_report(suites, metrics, embedder_id=embedder.model_id, performance=performance),
         encoding="utf-8",
     )
     return report_path
@@ -203,22 +219,26 @@ def load_suites(queries_dir: Path) -> list[EvalSuite]:
     return suites
 
 
-def _run_token_baseline(chunks: list[StoredChunk], query: str) -> list[RankedSpan]:
-    """Return token-overlap results; this is not literal ripgrep."""
+def _run_ripgrep(repo: Path, files: list[str], query: str) -> list[RankedSpan]:
+    """Literal ripgrep over the indexed files: case-insensitive fixed-string search for
+    every non-stopword query word; lines ranked by how many distinct words they contain."""
 
-    lowered_query = query.casefold()
-    query_tokens = set(_tokens(query))
-    scored: list[tuple[float, int, StoredChunk]] = []
-    for index, stored in enumerate(chunks):
-        text = stored.chunk.text.casefold()
-        if lowered_query in text:
-            scored.append((2.0, index, stored))
-            continue
-        overlap = len(query_tokens.intersection(_tokens(stored.chunk.text)))
-        if overlap:
-            scored.append((overlap / max(len(query_tokens), 1), index, stored))
-    ordered = sorted(scored, key=lambda row: (-row[0], row[1]))
-    return [_span(stored) for _score, _index, stored in ordered[:5]]
+    terms = sorted({w.casefold() for w in WORD_RE.findall(query)} - _STOPWORDS)
+    if not terms or not files:
+        return []
+    args = ["rg", "--no-config", "--no-heading", "--line-number", "--ignore-case", "--fixed-strings"]
+    for term in terms:
+        args += ["-e", term]
+    proc = subprocess.run([*args, "--", *files], cwd=repo, capture_output=True, text=True)
+    if proc.returncode not in (0, 1):  # 1 = no matches
+        raise RuntimeError(f"ripgrep failed: {proc.stderr.strip()}")
+    scored: list[tuple[int, str, int]] = []
+    for row in proc.stdout.splitlines():
+        path, line, text = row.split(":", 2)
+        lowered = text.casefold()
+        scored.append((sum(term in lowered for term in terms), path, int(line)))
+    scored.sort(key=lambda item: (-item[0], item[1], item[2]))
+    return [RankedSpan(file=p, start_line=n, end_line=n, symbol="") for _s, p, n in scored[:5]]
 
 
 def _run_lexical(store: IndexStore, query: str) -> list[RankedSpan]:
@@ -281,6 +301,7 @@ def _render_report(
     suites: list[EvalSuite],
     metrics: dict[tuple[str, str], Metrics],
     *,
+    embedder_id: str = EvalEmbedder.model_id,
     performance: dict[str, object] | None = None,
 ) -> str:
     tags = sorted({tag for suite in suites for query in suite.queries for tag in query.tags})
@@ -295,8 +316,10 @@ def _render_report(
         f"- Repositories: {len({suite.repo_path.resolve() for suite in suites})}",
         f"- Queries: {sum(len(suite.queries) for suite in suites)}",
         f"- `vocab_gap` queries: {sum('vocab_gap' in query.tags for suite in suites for query in suite.queries)}",
-        "- Embedder: `eval-token-hashing-v1` (deterministic, zero-key CI embedder)",
-        "- Baseline: `token_baseline` is token overlap, not literal ripgrep.",
+        f"- Embedder: `{embedder_id}`"
+        + (" (fake deterministic CI embedder; not valid for G1)" if embedder_id == EvalEmbedder.model_id else ""),
+        "- Baseline: `ripgrep` = literal `rg -i -F` for each non-stopword query word over the "
+        "indexed files; matching lines ranked by distinct words matched.",
         "- Query files: JSON-compatible YAML to avoid adding a YAML parser dependency.",
         "",
         "## Metrics",
@@ -305,7 +328,7 @@ def _render_report(
     ]
     for tag in tags:
         sections.extend(["", f"### Tag: `{tag}`", "", _metrics_table(metrics, tag)])
-    sections.extend(["", "## Gate G1", "", *_g1_lines(suites, metrics)])
+    sections.extend(["", "## Gate G1", "", *_g1_lines(suites, metrics, embedder_id)])
     if performance is not None:
         sections.extend(["", "## M2 Performance", "", *_performance_lines(performance)])
     return "\n".join(sections).rstrip() + "\n"
@@ -347,6 +370,7 @@ def _metrics_table(metrics: dict[tuple[str, str], Metrics], tag: str) -> str:
 def _g1_lines(
     suites: list[EvalSuite],
     metrics: dict[tuple[str, str], Metrics],
+    embedder_id: str = EvalEmbedder.model_id,
 ) -> list[str]:
     total_queries = sum(len(suite.queries) for suite in suites)
     repo_count = len({suite.repo_path.resolve() for suite in suites})
@@ -354,51 +378,51 @@ def _g1_lines(
         "vocab_gap" in query.tags for suite in suites for query in suite.queries
     )
     overall_hybrid = metrics.get(("hybrid", "overall"), Metrics(0, 0.0, 0.0, 0.0))
-    overall_baseline = metrics.get(
-        ("token_baseline", "overall"), Metrics(0, 0.0, 0.0, 0.0)
-    )
+    overall_baseline = metrics.get(("ripgrep", "overall"), Metrics(0, 0.0, 0.0, 0.0))
     vocab_hybrid = metrics.get(("hybrid", "vocab_gap"), Metrics(0, 0.0, 0.0, 0.0))
-    vocab_baseline = metrics.get(
-        ("token_baseline", "vocab_gap"), Metrics(0, 0.0, 0.0, 0.0)
-    )
+    vocab_baseline = metrics.get(("ripgrep", "vocab_gap"), Metrics(0, 0.0, 0.0, 0.0))
 
     dataset_ok = total_queries >= 30 and repo_count >= 2 and vocab_queries >= 10
+    real_model = embedder_id != EvalEmbedder.model_id
     criteria = [
         (
-            "hybrid recall@5 >= token_baseline recall@5 overall",
+            "hybrid recall@5 >= ripgrep recall@5 overall",
             overall_hybrid.recall_at_5 >= overall_baseline.recall_at_5,
         ),
         (
-            "hybrid recall@5 >= token_baseline recall@5 + 0.15 on vocab_gap",
+            "hybrid recall@5 >= ripgrep recall@5 + 0.15 on vocab_gap",
             vocab_hybrid.recall_at_5 >= vocab_baseline.recall_at_5 + 0.15,
         ),
         (
-            "hybrid MRR > token_baseline MRR overall",
+            "hybrid MRR > ripgrep MRR overall",
             overall_hybrid.mrr > overall_baseline.mrr,
         ),
     ]
-    smoke_passed = all(passed for _label, passed in criteria)
-    verdict = "PASS" if dataset_ok and smoke_passed else "INELIGIBLE"
+    quality_passed = all(passed for _label, passed in criteria)
+    if dataset_ok and real_model:
+        verdict = "PASS" if quality_passed else "FAIL"
+    else:
+        verdict = "INELIGIBLE"
     lines = [
         f"G1 Verdict: **{verdict}**",
-        f"Starter smoke result: **{'PASS' if smoke_passed else 'FAIL'}**",
+        f"Quality criteria result: **{'PASS' if quality_passed else 'FAIL'}**",
         "",
-        "Dataset requirement check:",
+        "Eligibility check:",
         f"- >=30 queries: {'yes' if total_queries >= 30 else 'no'} ({total_queries})",
         f"- >=2 repositories: {'yes' if repo_count >= 2 else 'no'} ({repo_count})",
         f"- >=10 vocab_gap queries: {'yes' if vocab_queries >= 10 else 'no'} ({vocab_queries})",
+        f"- real embedding model: {'yes' if real_model else 'no'} (`{embedder_id}`)",
         "",
-        "Starter smoke quality criteria:",
+        "Quality criteria:",
     ]
     for label, passed in criteria:
         lines.append(f"- {'PASS' if passed else 'FAIL'} — {label}")
-    if not dataset_ok:
+    if verdict == "INELIGIBLE":
         lines.extend(
             [
                 "",
-                "Reason: dataset requirements unmet. The current committed starter set is "
-                "useful as a smoke test but is not eligible for an official G1 pass/fail "
-                "decision, so product Graphify work remains blocked.",
+                "Reason: eligibility requirements unmet. This run is a smoke test, not an "
+                "official G1 pass/fail decision, so product Graphify work remains blocked.",
             ]
         )
     return lines

@@ -1,0 +1,471 @@
+{
+  "suite": "flask",
+  "repo": "../../../flask",
+  "queries": [
+    {
+      "id": "flask-route-dispatch",
+      "query": "where does it pick which function runs for a given web address",
+      "expected": [
+        {
+          "file": "src/flask/app.py",
+          "start_line": 969,
+          "end_line": 993
+        },
+        {
+          "file": "src/flask/ctx.py",
+          "start_line": 405,
+          "end_line": 414
+        }
+      ],
+      "tags": [
+        "flask"
+      ]
+    },
+    {
+      "id": "flask-url-rule-register",
+      "query": "where are URL rules registered with converters like int and path",
+      "expected": [
+        {
+          "file": "src/flask/sansio/app.py",
+          "start_line": 604,
+          "end_line": 661
+        }
+      ],
+      "tags": [
+        "flask"
+      ]
+    },
+    {
+      "id": "flask-session-tamper",
+      "query": "where does it stop visitors from editing the info we stash in their browser",
+      "expected": [
+        {
+          "file": "src/flask/sessions.py",
+          "start_line": 303,
+          "end_line": 321
+        },
+        {
+          "file": "src/flask/sessions.py",
+          "start_line": 323,
+          "end_line": 335
+        }
+      ],
+      "tags": [
+        "flask",
+        "vocab_gap"
+      ]
+    },
+    {
+      "id": "flask-dict-to-json",
+      "query": "where is a JSON response built when a view returns a dict",
+      "expected": [
+        {
+          "file": "src/flask/app.py",
+          "start_line": 1227,
+          "end_line": 1367
+        }
+      ],
+      "tags": [
+        "flask"
+      ]
+    },
+    {
+      "id": "flask-return-value-processing",
+      "query": "what happens to the thing my page function hands back before the visitor sees it",
+      "expected": [
+        {
+          "file": "src/flask/app.py",
+          "start_line": 1227,
+          "end_line": 1367
+        },
+        {
+          "file": "src/flask/app.py",
+          "start_line": 1024,
+          "end_line": 1054
+        }
+      ],
+      "tags": [
+        "flask"
+      ]
+    },
+    {
+      "id": "flask-before-request",
+      "query": "where are the pre-request callbacks invoked before a view runs",
+      "expected": [
+        {
+          "file": "src/flask/app.py",
+          "start_line": 1369,
+          "end_line": 1395
+        }
+      ],
+      "tags": [
+        "flask"
+      ]
+    },
+    {
+      "id": "flask-render-template",
+      "query": "where does it find my page layouts and fill in the blanks with values",
+      "expected": [
+        {
+          "file": "src/flask/templating.py",
+          "start_line": 136,
+          "end_line": 148
+        },
+        {
+          "file": "src/flask/templating.py",
+          "start_line": 123,
+          "end_line": 133
+        },
+        {
+          "file": "src/flask/templating.py",
+          "start_line": 49,
+          "end_line": 120
+        }
+      ],
+      "tags": [
+        "flask",
+        "vocab_gap"
+      ]
+    },
+    {
+      "id": "flask-app-context",
+      "query": "where is the application context pushed and popped",
+      "expected": [
+        {
+          "file": "src/flask/ctx.py",
+          "start_line": 416,
+          "end_line": 444
+        },
+        {
+          "file": "src/flask/ctx.py",
+          "start_line": 446,
+          "end_line": 504
+        }
+      ],
+      "tags": [
+        "flask"
+      ]
+    },
+    {
+      "id": "flask-error-handler-lookup",
+      "query": "where does it pick my custom page to show when something breaks",
+      "expected": [
+        {
+          "file": "src/flask/sansio/app.py",
+          "start_line": 868,
+          "end_line": 891
+        },
+        {
+          "file": "src/flask/app.py",
+          "start_line": 833,
+          "end_line": 866
+        },
+        {
+          "file": "src/flask/app.py",
+          "start_line": 868,
+          "end_line": 898
+        }
+      ],
+      "tags": [
+        "flask"
+      ]
+    },
+    {
+      "id": "flask-blueprint-register",
+      "query": "where are blueprints registered onto the application",
+      "expected": [
+        {
+          "file": "src/flask/sansio/blueprints.py",
+          "start_line": 273,
+          "end_line": 377
+        },
+        {
+          "file": "src/flask/sansio/app.py",
+          "start_line": 569,
+          "end_line": 595
+        }
+      ],
+      "tags": [
+        "flask"
+      ]
+    },
+    {
+      "id": "flask-url-for",
+      "query": "where does it build a link to another page from just its nickname",
+      "expected": [
+        {
+          "file": "src/flask/app.py",
+          "start_line": 1105,
+          "end_line": 1225
+        },
+        {
+          "file": "src/flask/helpers.py",
+          "start_line": 200,
+          "end_line": 251
+        }
+      ],
+      "tags": [
+        "flask"
+      ]
+    },
+    {
+      "id": "flask-cli-run",
+      "query": "where does the dev server get started from the command line",
+      "expected": [
+        {
+          "file": "src/flask/cli.py",
+          "start_line": 882,
+          "end_line": 993
+        }
+      ],
+      "tags": [
+        "flask"
+      ]
+    },
+    {
+      "id": "flask-config-file",
+      "query": "where does it load my app's settings out of a separate file",
+      "expected": [
+        {
+          "file": "src/flask/config.py",
+          "start_line": 187,
+          "end_line": 216
+        },
+        {
+          "file": "src/flask/config.py",
+          "start_line": 256,
+          "end_line": 302
+        }
+      ],
+      "tags": [
+        "flask"
+      ]
+    },
+    {
+      "id": "flask-static-route",
+      "query": "where is the static files route set up and served with cache headers",
+      "expected": [
+        {
+          "file": "src/flask/app.py",
+          "start_line": 352,
+          "end_line": 364
+        },
+        {
+          "file": "src/flask/app.py",
+          "start_line": 393,
+          "end_line": 413
+        },
+        {
+          "file": "src/flask/app.py",
+          "start_line": 366,
+          "end_line": 391
+        }
+      ],
+      "tags": [
+        "flask"
+      ]
+    },
+    {
+      "id": "flask-send-file",
+      "query": "where does it hand a document from disk to the visitor as a download",
+      "expected": [
+        {
+          "file": "src/flask/helpers.py",
+          "start_line": 417,
+          "end_line": 540
+        },
+        {
+          "file": "src/flask/helpers.py",
+          "start_line": 543,
+          "end_line": 584
+        }
+      ],
+      "tags": [
+        "flask"
+      ]
+    },
+    {
+      "id": "flask-test-client",
+      "query": "where is the test client created for simulating requests",
+      "expected": [
+        {
+          "file": "src/flask/app.py",
+          "start_line": 758,
+          "end_line": 814
+        }
+      ],
+      "tags": [
+        "flask"
+      ]
+    },
+    {
+      "id": "flask-flash",
+      "query": "where does it show a one-time notice to the user on the next page",
+      "expected": [
+        {
+          "file": "src/flask/helpers.py",
+          "start_line": 326,
+          "end_line": 357
+        },
+        {
+          "file": "src/flask/helpers.py",
+          "start_line": 360,
+          "end_line": 399
+        }
+      ],
+      "tags": [
+        "flask"
+      ]
+    },
+    {
+      "id": "flask-cli-locate-app",
+      "query": "where does the CLI locate the app instance from the FLASK_APP environment variable",
+      "expected": [
+        {
+          "file": "src/flask/cli.py",
+          "start_line": 333,
+          "end_line": 372
+        },
+        {
+          "file": "src/flask/cli.py",
+          "start_line": 241,
+          "end_line": 264
+        }
+      ],
+      "tags": [
+        "flask"
+      ]
+    },
+    {
+      "id": "flask-redirect",
+      "query": "where does it bounce the visitor over to a different page",
+      "expected": [
+        {
+          "file": "src/flask/helpers.py",
+          "start_line": 254,
+          "end_line": 278
+        },
+        {
+          "file": "src/flask/sansio/app.py",
+          "start_line": 939,
+          "end_line": 958
+        }
+      ],
+      "tags": [
+        "flask",
+        "vocab_gap"
+      ]
+    },
+    {
+      "id": "flask-teardown",
+      "query": "where are teardown functions called after the request ends, even on errors",
+      "expected": [
+        {
+          "file": "src/flask/app.py",
+          "start_line": 1423,
+          "end_line": 1454
+        }
+      ],
+      "tags": [
+        "flask"
+      ]
+    },
+    {
+      "id": "flask-autoescape",
+      "query": "where does it keep user-typed text from injecting markup into my pages",
+      "expected": [
+        {
+          "file": "src/flask/sansio/app.py",
+          "start_line": 533,
+          "end_line": 547
+        }
+      ],
+      "tags": [
+        "flask",
+        "vocab_gap"
+      ]
+    },
+    {
+      "id": "flask-signal-request-started",
+      "query": "where does it shout out to anyone interested that a visit has begun",
+      "expected": [
+        {
+          "file": "src/flask/app.py",
+          "start_line": 995,
+          "end_line": 1022
+        },
+        {
+          "file": "src/flask/signals.py",
+          "start_line": 10,
+          "end_line": 10
+        }
+      ],
+      "tags": [
+        "flask",
+        "vocab_gap"
+      ]
+    },
+    {
+      "id": "flask-max-content-length",
+      "query": "where does it reject a visitor who sends way too much stuff in one go",
+      "expected": [
+        {
+          "file": "src/flask/wrappers.py",
+          "start_line": 59,
+          "end_line": 86
+        },
+        {
+          "file": "src/flask/wrappers.py",
+          "start_line": 92,
+          "end_line": 113
+        }
+      ],
+      "tags": [
+        "flask"
+      ]
+    },
+    {
+      "id": "flask-g-object",
+      "query": "where is the scratch space I can stash things in for only one visit",
+      "expected": [
+        {
+          "file": "src/flask/ctx.py",
+          "start_line": 30,
+          "end_line": 115
+        }
+      ],
+      "tags": [
+        "flask",
+        "vocab_gap"
+      ]
+    },
+    {
+      "id": "flask-shell",
+      "query": "where can I tinker live with my app preloaded and ready to go",
+      "expected": [
+        {
+          "file": "src/flask/cli.py",
+          "start_line": 999,
+          "end_line": 1045
+        }
+      ],
+      "tags": [
+        "flask"
+      ]
+    },
+    {
+      "id": "flask-methodview",
+      "query": "where do class-based views dispatch to a method based on the HTTP verb",
+      "expected": [
+        {
+          "file": "src/flask/views.py",
+          "start_line": 182,
+          "end_line": 191
+        }
+      ],
+      "tags": [
+        "flask"
+      ]
+    }
+  ]
+}

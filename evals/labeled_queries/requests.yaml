@@ -1,0 +1,433 @@
+{
+  "suite": "requests",
+  "repo": "../../../requests",
+  "queries": [
+    {
+      "id": "requests-redirects",
+      "query": "where does it automatically follow a page that says go look over there instead",
+      "expected": [
+        {
+          "file": "src/requests/sessions.py",
+          "start_line": 186,
+          "end_line": 307
+        }
+      ],
+      "tags": [
+        "requests"
+      ]
+    },
+    {
+      "id": "requests-adapter-retries",
+      "query": "where is retry behavior configured on the HTTP adapter",
+      "expected": [
+        {
+          "file": "src/requests/adapters.py",
+          "start_line": 201,
+          "end_line": 221
+        }
+      ],
+      "tags": [
+        "requests"
+      ]
+    },
+    {
+      "id": "requests-cookie-store",
+      "query": "where does it keep the little tokens a website gives me for the next call",
+      "expected": [
+        {
+          "file": "src/requests/cookies.py",
+          "start_line": 135,
+          "end_line": 150
+        },
+        {
+          "file": "src/requests/models.py",
+          "start_line": 699,
+          "end_line": 720
+        }
+      ],
+      "tags": [
+        "requests",
+        "vocab_gap"
+      ]
+    },
+    {
+      "id": "requests-basic-auth",
+      "query": "where is the basic auth header encoded",
+      "expected": [
+        {
+          "file": "src/requests/auth.py",
+          "start_line": 34,
+          "end_line": 75
+        }
+      ],
+      "tags": [
+        "requests"
+      ]
+    },
+    {
+      "id": "requests-cert-verify",
+      "query": "where does it make sure the site I'm talking to is really who it claims to be",
+      "expected": [
+        {
+          "file": "src/requests/adapters.py",
+          "start_line": 307,
+          "end_line": 363
+        }
+      ],
+      "tags": [
+        "requests",
+        "vocab_gap"
+      ]
+    },
+    {
+      "id": "requests-multipart",
+      "query": "where is the request body encoded for multipart file uploads",
+      "expected": [
+        {
+          "file": "src/requests/models.py",
+          "start_line": 182,
+          "end_line": 251
+        }
+      ],
+      "tags": [
+        "requests"
+      ]
+    },
+    {
+      "id": "requests-query-params",
+      "query": "where does it turn my dictionary of search terms into the end of the web address",
+      "expected": [
+        {
+          "file": "src/requests/models.py",
+          "start_line": 150,
+          "end_line": 180
+        },
+        {
+          "file": "src/requests/models.py",
+          "start_line": 483,
+          "end_line": 563
+        }
+      ],
+      "tags": [
+        "requests",
+        "vocab_gap"
+      ]
+    },
+    {
+      "id": "requests-raise-for-status",
+      "query": "where does it raise an exception for 4xx and 5xx status codes",
+      "expected": [
+        {
+          "file": "src/requests/models.py",
+          "start_line": 1144,
+          "end_line": 1171
+        }
+      ],
+      "tags": [
+        "requests"
+      ]
+    },
+    {
+      "id": "requests-encoding-guess",
+      "query": "where does it guess how the reply's letters were written so it shows readable text",
+      "expected": [
+        {
+          "file": "src/requests/models.py",
+          "start_line": 896,
+          "end_line": 904
+        },
+        {
+          "file": "src/requests/models.py",
+          "start_line": 1053,
+          "end_line": 1089
+        }
+      ],
+      "tags": [
+        "requests"
+      ]
+    },
+    {
+      "id": "requests-env-proxies",
+      "query": "where are proxy settings read from environment variables",
+      "expected": [
+        {
+          "file": "src/requests/utils.py",
+          "start_line": 873,
+          "end_line": 882
+        },
+        {
+          "file": "src/requests/utils.py",
+          "start_line": 911,
+          "end_line": 939
+        }
+      ],
+      "tags": [
+        "requests"
+      ]
+    },
+    {
+      "id": "requests-timeout",
+      "query": "where does it give up if the server takes too long to answer",
+      "expected": [
+        {
+          "file": "src/requests/adapters.py",
+          "start_line": 634,
+          "end_line": 748
+        }
+      ],
+      "tags": [
+        "requests"
+      ]
+    },
+    {
+      "id": "requests-strip-auth-redirect",
+      "query": "where does it strip the Authorization header when redirecting to a different host",
+      "expected": [
+        {
+          "file": "src/requests/sessions.py",
+          "start_line": 309,
+          "end_line": 332
+        },
+        {
+          "file": "src/requests/sessions.py",
+          "start_line": 154,
+          "end_line": 184
+        }
+      ],
+      "tags": [
+        "requests"
+      ]
+    },
+    {
+      "id": "requests-netrc",
+      "query": "where does it pick up my saved passwords file from my home folder",
+      "expected": [
+        {
+          "file": "src/requests/utils.py",
+          "start_line": 231,
+          "end_line": 280
+        }
+      ],
+      "tags": [
+        "requests"
+      ]
+    },
+    {
+      "id": "requests-digest-auth",
+      "query": "where is the digest authentication challenge parsed and answered",
+      "expected": [
+        {
+          "file": "src/requests/auth.py",
+          "start_line": 273,
+          "end_line": 319
+        },
+        {
+          "file": "src/requests/auth.py",
+          "start_line": 157,
+          "end_line": 266
+        }
+      ],
+      "tags": [
+        "requests"
+      ]
+    },
+    {
+      "id": "requests-stream-chunks",
+      "query": "where does it read a big download a little piece at a time",
+      "expected": [
+        {
+          "file": "src/requests/models.py",
+          "start_line": 914,
+          "end_line": 977
+        }
+      ],
+      "tags": [
+        "requests"
+      ]
+    },
+    {
+      "id": "requests-connection-pool",
+      "query": "where are connection pools reused across requests to the same host",
+      "expected": [
+        {
+          "file": "src/requests/adapters.py",
+          "start_line": 239,
+          "end_line": 267
+        },
+        {
+          "file": "src/requests/adapters.py",
+          "start_line": 455,
+          "end_line": 510
+        }
+      ],
+      "tags": [
+        "requests"
+      ]
+    },
+    {
+      "id": "requests-merge-settings",
+      "query": "where does it combine the defaults I set once with options passed on each call",
+      "expected": [
+        {
+          "file": "src/requests/sessions.py",
+          "start_line": 76,
+          "end_line": 105
+        },
+        {
+          "file": "src/requests/sessions.py",
+          "start_line": 511,
+          "end_line": 555
+        }
+      ],
+      "tags": [
+        "requests",
+        "vocab_gap"
+      ]
+    },
+    {
+      "id": "requests-link-header",
+      "query": "where does it parse the Link header into a dict",
+      "expected": [
+        {
+          "file": "src/requests/utils.py",
+          "start_line": 965,
+          "end_line": 999
+        },
+        {
+          "file": "src/requests/models.py",
+          "start_line": 1126,
+          "end_line": 1142
+        }
+      ],
+      "tags": [
+        "requests"
+      ]
+    },
+    {
+      "id": "requests-hooks",
+      "query": "where does it let me run my own code every time a reply comes back",
+      "expected": [
+        {
+          "file": "src/requests/hooks.py",
+          "start_line": 32,
+          "end_line": 48
+        }
+      ],
+      "tags": [
+        "requests",
+        "vocab_gap"
+      ]
+    },
+    {
+      "id": "requests-user-agent",
+      "query": "where is the default User-Agent header built",
+      "expected": [
+        {
+          "file": "src/requests/utils.py",
+          "start_line": 942,
+          "end_line": 948
+        }
+      ],
+      "tags": [
+        "requests"
+      ]
+    },
+    {
+      "id": "requests-requote-url",
+      "query": "where does it fix up web addresses that contain spaces or weird characters",
+      "expected": [
+        {
+          "file": "src/requests/utils.py",
+          "start_line": 704,
+          "end_line": 723
+        }
+      ],
+      "tags": [
+        "requests"
+      ]
+    },
+    {
+      "id": "requests-status-code-names",
+      "query": "where can I refer to reply numbers by friendly nicknames instead of digits",
+      "expected": [
+        {
+          "file": "src/requests/status_codes.py",
+          "start_line": 23,
+          "end_line": 104
+        },
+        {
+          "file": "src/requests/status_codes.py",
+          "start_line": 109,
+          "end_line": 125
+        }
+      ],
+      "tags": [
+        "requests",
+        "vocab_gap"
+      ]
+    },
+    {
+      "id": "requests-case-insensitive-headers",
+      "query": "where does it ignore capital letters when I look up reply labels",
+      "expected": [
+        {
+          "file": "src/requests/structures.py",
+          "start_line": 20,
+          "end_line": 93
+        }
+      ],
+      "tags": [
+        "requests"
+      ]
+    },
+    {
+      "id": "requests-elapsed",
+      "query": "where does it measure how long it waited between asking and hearing back",
+      "expected": [
+        {
+          "file": "src/requests/sessions.py",
+          "start_line": 752,
+          "end_line": 829
+        }
+      ],
+      "tags": [
+        "requests",
+        "vocab_gap"
+      ]
+    },
+    {
+      "id": "requests-mount-adapter",
+      "query": "where can I swap in custom plumbing for certain websites only",
+      "expected": [
+        {
+          "file": "src/requests/sessions.py",
+          "start_line": 888,
+          "end_line": 897
+        },
+        {
+          "file": "src/requests/sessions.py",
+          "start_line": 870,
+          "end_line": 881
+        }
+      ],
+      "tags": [
+        "requests",
+        "vocab_gap"
+      ]
+    },
+    {
+      "id": "requests-json-body",
+      "query": "where is the JSON body serialized and Content-Type set when passing json=",
+      "expected": [
+        {
+          "file": "src/requests/models.py",
+          "start_line": 576,
+          "end_line": 652
+        }
+      ],
+      "tags": [
+        "requests"
+      ]
+    }
+  ]
+}
