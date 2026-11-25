@@ -46,6 +46,24 @@ def test_local_embedder_rejects_invalid_batch_size() -> None:
         LocalEmbedder(batch_size=0)
 
 
+def test_default_model_loads_its_pinned_remote_code(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Regression: without trust_remote_code, jina-v2 silently loads as a random BertModel.
+    import sentence_transformers
+
+    calls: list[tuple[str, dict]] = []
+    monkeypatch.setattr(
+        sentence_transformers, "SentenceTransformer", lambda name, **kw: calls.append((name, kw))
+    )
+
+    LocalEmbedder()._load_model()
+
+    (name, kwargs), = calls
+    assert name == DEFAULT_LOCAL_MODEL_ID
+    assert kwargs["trust_remote_code"] is True
+    assert len(kwargs["revision"]) == 40
+    assert len(kwargs["model_kwargs"]["code_revision"]) == 40
+
+
 def test_local_embedder_batches_by_text_size_and_preserves_order() -> None:
     class RecordingModel:
         def __init__(self) -> None:

@@ -83,3 +83,16 @@ def test_typescript_tsx_and_javascript_are_registered_by_suffix() -> None:
     assert language_for_path("example.tsx") == "tsx"
     assert language_for_path("example.js") == "javascript"
     assert chunk_source("javascript", "example.js", "const run = () => 1;")[1].name == "run"
+
+
+def test_chunking_large_real_world_tsx_does_not_crash_the_process() -> None:
+    # Regression: tree-sitter 0.26.0 segfaulted walking this (anonymized, real-world) TSX file.
+    import subprocess
+    import sys
+
+    fixture = Path(__file__).parent / "fixtures" / "typescript" / "tsx_segfault_repro.tsx"
+    code = "import sys; from csearch.core.chunker import chunk_file; print(len(chunk_file(sys.argv[1])))"
+    proc = subprocess.run([sys.executable, "-c", code, str(fixture)], capture_output=True, text=True)
+
+    assert proc.returncode == 0, proc.stderr[-500:]
+    assert int(proc.stdout) > 10

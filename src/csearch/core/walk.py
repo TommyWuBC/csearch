@@ -23,6 +23,7 @@ _ALWAYS_IGNORED_DIRS = frozenset(
         "coverage",
         "dist",
         "node_modules",
+        "vendor",
         ".csearch",
         "graphify-out",
     }

@@ -15,6 +15,14 @@ Embedding = tuple[float, ...]
 
 DEFAULT_LOCAL_MODEL_ID = "jinaai/jina-embeddings-v2-base-code"
 DEFAULT_LOCAL_DIMS = 768
+# jina-v2 needs its own modeling code (without it, transformers silently loads a randomly
+# initialized BertModel). Pin both the weights and the remote code so nothing unreviewed runs.
+_PINNED_REMOTE_CODE = {
+    "jinaai/jina-embeddings-v2-base-code": {
+        "revision": "516f4baf13dec4ddddda8631e019b5737c8bc250",
+        "code_revision": "3baf9e3ac750e76e8edd3019170176884695fb94",
+    },
+}
 DEFAULT_LOCAL_BATCH_SIZE = 16
 MEDIUM_TEXT_CHARS = 2_000
 LONG_TEXT_CHARS = 6_000
@@ -133,7 +141,18 @@ class LocalEmbedder:
         _quiet_transformer_startup_logs()
         from sentence_transformers import SentenceTransformer
 
-        self._model = SentenceTransformer(self._model_id)
+        pinned = _PINNED_REMOTE_CODE.get(self._model_id)
+        if pinned is None:
+            self._model = SentenceTransformer(self._model_id)
+        else:
+            code = {"code_revision": pinned["code_revision"]}
+            self._model = SentenceTransformer(
+                self._model_id,
+                revision=pinned["revision"],
+                trust_remote_code=True,
+                model_kwargs=code,
+                config_kwargs=code,
+            )
         return self._model
 
 
