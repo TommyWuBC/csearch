@@ -2,10 +2,18 @@
 
 ## Live — Claude Code ⇄ Codex baton
 
-Updated: 2026-11-25 21:20 EST by Claude Code, branch `explore/reuse-guard` (not pushed, work uncommitted)
+Updated: 2026-11-26 evening by Claude Code, branch `explore/accuracy-and-ab` (not pushed)
 Status: WAITING_FOR_USER
 
-### Latest (Claude, 2026-11-26): A/B DONE — csearch fails the usage bar; WAITING_FOR_USER
+### Latest (Claude, 2026-11-26 evening): description test DONE; WAITING_FOR_USER
+Branch `explore/accuracy-and-ab` (new; all earlier work committed there, not pushed). Human asked whether a small
+local CLI could be accurate; tested Haiku-written per-function descriptions (`experiments/2026-11-accuracy/DESCRIPTIONS.md`).
+Held-out: descriptions lift small models 8–15 pts top-1 to Qwen3's level (potion-code 32→47% top-1, granite-small
+36→44–46%); Qwen3 + descriptions 58% / 81%. Nothing local near 80% top-1. With a Haiku pick of the top 30:
+granite-small 83/90, potion-code 80/85 (≈ Qwen3's 86/90), so the big model isn't needed when an AI picks.
+Descriptions: $0.98 / 6 min for 6k functions. Next: the human decides.
+
+### Earlier (Claude, 2026-11-26): A/B DONE — csearch fails the usage bar; WAITING_FOR_USER
 `experiments/2026-11-ab/REPORT.md`: 80 graded runs. csearch saves ~3–7% usage (per-task ratio median 0.97 on clean
 runs), same quality (78% vs 70% correct), used in 37/40 runs. The 8 plain-arm "no change" runs were an artifact (agent
 mistyped the long scratch path → reads refused). Both of the human's criteria now fail: offline top-1 49% (< 90%),

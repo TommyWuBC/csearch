@@ -20,7 +20,7 @@ def parse(spec: str) -> dict:
     cfg = {"tpl": "path", "fuse": "dense"}
     for tok in spec.split():
         k, v = tok.split("=")
-        ints = ("prior", "nomodule", "rrn", "win", "sum", "skiplow")
+        ints = ("prior", "nomodule", "rrn", "win", "sum", "skiplow", "lexsum")
         cfg[k] = float(v) if k in ("w", "sat", "rrb") else int(v) if k in ints else v
     return cfg
 

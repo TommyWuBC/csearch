@@ -97,6 +97,13 @@ for suite in suites(*sets):
             summaries = json.loads((CACHE / f"{suite.repo_path.name}.summaries.json").read_text())
             texts = [f"{c['file']} :: {c['name']}\n{summaries.get(str(i), '')}\n{TEMPLATES['doc'](c).split(chr(10), 1)[1]}"
                      for i, c in enumerate(chunks(suite.repo_path))]
+        elif template in ("descimpl", "sumimpl"):  # implementation chunks only: description alone / description + code
+            from first_stage import path_prior
+
+            summaries = json.loads((CACHE / f"{suite.repo_path.name}.summaries.json").read_text())
+            texts = [(f"{c['file']} :: {c['name']}\n{summaries.get(str(i), '')}"
+                      + (f"\n{TEMPLATES['doc'](c).split(chr(10), 1)[1]}" if template == "sumimpl" else ""))
+                     if path_prior(c["file"]) == 1.0 and c["kind"] != "module" else "" for i, c in enumerate(chunks(suite.repo_path))]
         elif template == "docimpl":  # only implementation code gets a vector; tests/examples/generated stay zero
             from first_stage import path_prior
 

@@ -147,3 +147,11 @@ repos not more duplicated), `docs/DIRECTION.md` now opens with an evening update
 recommendation and lists three options for the human. Added a usage watch to the relay: the status line records
 Claude's 5-hour usage, a PostToolUse hook tells Claude to checkpoint at 95%, and at 99% the relay starts Codex after
 a 2-minute grace period (tests added). Whether the VS Code extension runs status-line commands is unverified.
+
+## 2026-11-26 (evening) — Claude Code — Small models + index-time descriptions
+
+Committed all prior research to the new branch `explore/accuracy-and-ab`. The human asked whether a smaller, fully
+local csearch could be accurate. Tested Haiku-written per-function descriptions (6k held-out functions, 6 min,
+$0.98): they lift small models 8–15 points top-1 to Qwen3's level (potion-code static 32→47%, granite-small 36→46%),
+and Qwen3 to 58% top-1 / 81% top-5. No local setup approaches 80% top-1. With a Haiku pick from the top 30, a 47M
+first stage reaches 83% / 90%, matching Qwen3's 86% / 90%. Details in `experiments/2026-11-accuracy/DESCRIPTIONS.md`.

@@ -82,6 +82,14 @@ class Repo:
         self.prior = np.array([path_prior(c["file"]) for c in self.chunks], dtype=np.float32)
         self._dense: dict[str, np.ndarray] = {}
 
+    def bm25_sum(self) -> BM25:
+        """Keyword index that also covers the index-time descriptions (CACHE/<repo>.summaries.json)."""
+        if not hasattr(self, "_bm25_sum"):
+            summ = json.loads((CACHE / f"{self.name}.summaries.json").read_text())
+            self._bm25_sum = BM25([toks(f"{c['file']} {c['name']} {summ.get(str(i), '')} {c.get('doc', '')} {c['text']}")
+                                   for i, c in enumerate(self.chunks)])
+        return self._bm25_sum
+
     def win_parents(self) -> np.ndarray:
         if not hasattr(self, "_win"):
             self._win = np.array(json.loads((CACHE / f"{self.name}.win.json").read_text()), dtype=np.int64)
@@ -112,10 +120,12 @@ def stage1(repo: Repo, qtext: str, qvec: np.ndarray | None, cfg: dict, k: int = 
                 np.maximum.at(one, repo.win_parents(), repo.dense(model, "win") @ qv)
             if cfg.get("sum"):  # mix in the description-augmented vector
                 one = np.maximum(one, repo.dense(model, "sum") @ qv)
+            if cfg.get("alt"):  # alt=<template>: a chunk scores as the better of its two vectors
+                one = np.maximum(one, repo.dense(model, cfg["alt"]) @ qv)
             dense += one / len(models)
         if cfg.get("skiplow"):  # simulate not embedding down-weighted files (tests/examples/generated) at all
             dense = np.where(repo.prior < 1.0, -1.0, dense)
-    lex = repo.bm25.scores(toks(qtext, drop_stop=True))
+    lex = (repo.bm25_sum() if cfg.get("lexsum") else repo.bm25).scores(toks(qtext, drop_stop=True))
     fuse, w = cfg.get("fuse", "dense"), cfg.get("w", 0.5)
     if fuse == "dense":
         score = dense.copy()
