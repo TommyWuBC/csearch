@@ -16,6 +16,7 @@ def test_tsx_chunker_returns_exact_spans_for_generics_and_react() -> None:
         for chunk in chunks
     ] == [
         ("module", "components", 1, 2),
+        ("type", "RowProps", 4, 7),
         ("function", "DataRow", 9, 14),
         ("function", "CheckoutSummary", 16, 23),
         ("class", "CheckoutController", 25, 29),
@@ -35,6 +36,26 @@ def test_javascript_chunker_returns_functions_arrows_classes_and_methods() -> No
         ("function", "formatCurrency", 7, 9),
         ("class", "Receipt", 11, 15),
         ("method", "Receipt.render", 12, 14),
+    ]
+
+
+def test_javascript_chunker_covers_assignments_callbacks_and_top_level_blocks() -> None:
+    chunks = chunk_file(FIXTURE_DIR / "server_shapes.js")
+
+    assert [
+        (chunk.kind, chunk.name, chunk.start_line, chunk.end_line)
+        for chunk in chunks
+    ] == [
+        ("module", "server_shapes", 1, 1),
+        ("function", "res.send", 4, 7),
+        ("function", 'app.get("/users/:id")', 9, 14),
+        ("function", "POST", 16, 18),
+        ("block", "handlers", 20, 24),
+        ("function", "onClick", 21, 23),
+        ("class", "Store", 26, 30),
+        ("method", "Store.reset", 27, 29),
+        ("function", "default", 32, 34),
+        ("block", 'if (process.env.NODE_ENV !== "test") {', 36, 39),
     ]
 
 

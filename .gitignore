@@ -7,3 +7,12 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .DS_Store
+
+# agent working state (caches, cloned eval repos, relay runtime)
+.work/
+.relay/
+.claude/settings.local.json
+# raw per-repo outputs of the prevalence study (third-party code excerpts, ~400MB); summaries are committed
+experiments/2026-11-prevalence/results/
+experiments/2026-11-prevalence/results_strict/
+experiments/2026-11-prevalence/discover/

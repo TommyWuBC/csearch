@@ -26,6 +26,28 @@ is not authorization to start the adapter. The engine must be fully functional
 with no product-facing dependency on that file, forever, regardless of whether it
 happens to be sitting in the repo for dev-tool reasons.
 
+## Relay protocol (Claude Code ⇄ Codex) — applies to every session
+
+Claude Code and Codex take turns on this repo: when one hits its usage limit the other continues,
+sometimes headless with nobody watching (`scripts/relay.py`). On this machine Claude Code's status line
+watches the 5-hour usage: at 95% Claude is told to checkpoint and wrap up, at 99% the relay starts Codex after a
+2-minute grace period, and a StopFailure hook covers an actual limit hit. Any session can be cut off at any
+moment, so the work must always be resumable from files.
+
+1. **Start:** read `HANDOFF.md` first; its **Live** section is the baton. Run
+   `python3 scripts/relay.py status`. If a relay run is active and you are an interactive session,
+   tell the human and run `python3 scripts/relay.py stop` before editing anything.
+2. **Checkpoint continuously:** after every meaningful step (a result, a decision, a file changed,
+   a job started or finished), update Live: Goal, `Status:` (`IN_PROGRESS` / `WAITING_FOR_USER` /
+   `DONE`), Done so far, Next step (exact commands), Running jobs (command, PID, output path, how to
+   check), Waiting on user. Overwrite Live; history goes to `DEVLOG.md`.
+3. **No state only in your head:** long jobs write their outputs under the repo (gitignored
+   `.work/` folders), never in a session-private temp dir. A delegated sub-task gets its brief saved
+   to a file and checkpoints its progress to a file, so the other agent can finish it.
+4. **Headless takeover:** don't wait for the human. Decisions only the human can make go under
+   "Waiting on user" with `Status: WAITING_FOR_USER`, then stop. Never push or merge.
+5. **The human is a PM, not a coder:** explain results in plain language, no ticket numbers.
+
 ---
 
 ## 1. Mission (context for every session)

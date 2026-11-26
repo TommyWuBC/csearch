@@ -85,3 +85,65 @@ Built the eligible G1 dataset without contaminating it: a subagent instructed to
 ## 2026-11-25 — Claude Code — Overnight re-think: from search to duplicate guard
 
 The human asked whether the 5-month-old plan is still the right one, and whether anyone would use the tool in an AI-first world. Fixed two serious product bugs along the way: the default embedder ran with random weights, and tree-sitter 0.26 segfaulted on real TSX. Research found that coding agents moved to grep (Claude Code; Cursor phasing out its semantic index), that agent-facing semantic search is crowded, and that AI-driven duplication is a growing, documented problem (GitClear; RepoReuse; an Anthropic feature request closed as not planned). Experiments with headless Claude Code on the human's own repos showed that Sonnet finds and reuses helpers 87–97% of the time, but deliberately re-creates known duplicates 72% of the time when real incidents are replayed. A precision-first PostToolUse near-copy warning cut that to 50%, a vague FYI warning did not (67%), and the precise warning fires in about 9% of ordinary runs. Haiku duplicated 12/12 without the guard and 11/12 with it (it ignores the warning). Recommendation and plan are in `docs/DIRECTION.md`; awaiting the human's decision.
+
+## 2026-11-25 — Claude Code — Accuracy push, bigger-sample validation, Claude⇄Codex relay
+
+The human asked for (1) a bigger-sample check of the duplicate-guard idea on public AI-built repos, (2) search
+accuracy of at least 80% or the idea gets dropped, (3) a way for Codex and Claude to hand work to each other on usage
+limits. Built `experiments/2026-11-accuracy/` (chunk → embed → rerank → evaluate, separate processes) with three
+test sets: dev (52 blind Flask/Requests questions), Semble's public benchmark subset (304 questions, 15 repos), and a
+held-out blind set (59 questions on umami/httpie/fastify/apptrack, written from docs only and labeled by a separate
+agent that never saw engine output). Down-weighting test/example/generated files was the biggest single win (jina-v2
+44%→65%, qwen3-0.6b 73% recall@5 on dev). Found and fixed a large TS/JS chunker coverage gap (assignment functions,
+inline route handlers, wrapped handlers, types, leftover top-level code; JSDoc as docstring): TS coverage 29–48% →
+91–97%, Semble-set BM25 JS 73%→90%, TS 53%→72%. Relay: `scripts/relay.py` + AGENTS.md "Relay protocol" + a local
+StopFailure hook in `.claude/settings.local.json`; HANDOFF.md now has a Live section that both agents keep current.
+Smoke-tested Codex headless reading the baton, and a dry run of the hand-over loop with a fake Codex.
+
+
+## 2026-11-25 — Codex — Research takeover and reliable rerank checkpoints
+
+Continued Claude's live accuracy study rather than the older ticket queue. Relay was idle. Preserved the running
+held-out embedding worker and all prior uncommitted changes; stopped obsolete waiting shells, including loops
+whose `pgrep -f` matched their own command text indefinitely. Found a research-integrity bug in the LLM reranker:
+it ignored subprocess exit codes and converted missing/malformed JSON to an empty selection, then cached that
+as an all-zero successful ranking. A usage-limit failure could silently look like a retrieval miss and would
+never be retried. The script now rejects failures, validates five distinct candidate IDs, fingerprints the full
+request and config for safe resume, and checkpoints each completed query with wall time and cost metadata via
+atomic replacement. A separate held-out cache preserves the old development evidence. Tests cover failure
+responses, candidate validation, interrupted progress, resuming, and config changes: eight pass. Full keyless
+pytest: 69 passed / 1 opt-in slow test skipped; Ruff clean. Legacy dev cache has 52 nonempty selections. Cached
+agent baseline reproduces 59/59 held-out hits even with exact paths instead of permissive suffix matching.
+
+Added a generated comparison report with exact-path agent scoring, public/private aggregate splits, clear
+function-vs-file definitions, fixed held-out settings, and local label/cache hashes plus repository commits.
+Avoided another experiment performance bug: `dict.setdefault(key, Repo(...))` rebuilt the full BM25 index on
+every question even when already cached; switched to explicit lazy construction without changing ranking.
+A durable supervisor under `.work/confirmation/` waits for the inherited embedding job, then runs offline
+evaluation, fingerprinted Haiku reranking, and report generation sequentially, stopping on failure. Full
+garbage-key suite: 70 passed / 1 opt-in slow skipped; Ruff, diff checks, starter smoke, and Graphify update pass.
+Independently recomputed prevalence headline counts/medians from its CSVs (53/56/38 repos, 1.15/5.09/1.98%
+copy-paste) and harmful hand-label totals (16/50 and 10/30), matching the existing report.
+
+Additional metric audit: the scratch evaluator's `ndcg10` double-counts overlapping accepted alternatives.
+A single result spanning `a.py:1–100` with accepted spans `10–20` and `30–40` produces 1.2263 (>1), because each
+label gets a rank-one gain. Did not alter metrics (AGENTS §12 requires approval). Final comparison uses existing
+span/file recall, not nDCG; recorded the caveat for Claude. Semble's distinct-file labels do not trigger this
+specific overlap case. No product code or approved labels were changed.
+
+Hardened the same rerank failure path further before the held-out API run: ordered `pool.map` would wait for
+all queued calls after one failure and discard successes arriving afterward. Switched to completion-order
+collection, cancels pending calls on failure, and checkpoints any successful calls already in flight before
+raising the error. The interruption test now deliberately completes a success after another query fails,
+proving paid work survives that ordering too. Nine focused tests remain green.
+
+## 2026-11-25 (evening) — Claude Code — Held-out confirmation, direction update, usage watch
+
+Took the baton back from Codex. Its confirmation supervisor had failed at the first step (system python without
+numpy), so the fixed-config steps were run by hand: held-out (59 blind questions) local qwen3-0.6b + path prior +
+20-line windows = 78.0% top-5 / 49.2% top-1 / 89.8% file; plus Haiku top-30 rerank = 89.8% / 86.4% (3.9 s, $0.004
+per query); Claude Code Sonnet asked directly = 100% / 100% (~7 s, ~$0.13). Combined with the prevalence study (AI
+repos not more duplicated), `docs/DIRECTION.md` now opens with an evening update that supersedes the duplicate-guard
+recommendation and lists three options for the human. Added a usage watch to the relay: the status line records
+Claude's 5-hour usage, a PostToolUse hook tells Claude to checkpoint at 95%, and at 99% the relay starts Codex after
+a 2-minute grace period (tests added). Whether the VS Code extension runs status-line commands is unverified.

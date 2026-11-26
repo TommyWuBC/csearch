@@ -1,5 +1,34 @@
 # csearch: where we are and where to go (2026-11-25)
 
+## Evening update: the evidence changed, and the morning recommendation no longer holds
+
+| Question | Result | Source |
+|---|---|---|
+| Do AI-built repos have more duplicated code? | **No.** 53 AI-heavy public repos vs 56 human repos from before AI tools and 38 recent repos with no AI: the AI-heavy ones have *less* copy-paste (median 1.15% vs 5.09% and 1.98%). Inside the same repos, AI-written changes add copies at about the same rate as human ones. Only "same job, different code" duplicates weren't measured. | `experiments/2026-11-prevalence/REPORT.md` |
+| How accurate is csearch now? | On 59 fresh blind questions (4 repos, settings fixed before seeing results), the exact function is in the top 5: **78% fully offline** (was ~45%), **90% with Haiku picking the best of 30** (~4 s, ~$0.004 per search). Right file in top 5: 90% / 92%. | `experiments/2026-11-accuracy/REPORT.md` |
+| What were the wins? | Down-ranking test/example/generated files; the Qwen3-Embedding-0.6B model; extra embeddings for slices of long functions; a TS/JS parser fix that raised the share of TypeScript code that is searchable at all from 29–48% to 91–97%. | same |
+| Does "just ask Claude Code" beat it? | **Yes.** Sonnet found the right function first on 59 of 59 held-out questions (including the private apptrack), median ~7 s, ~$0.13 per question. Caveat: a similar Claude model wrote the answer key. | same |
+
+**What this means.** The duplicate guard's "AI makes more copies" premise isn't supported by public data. Plain-English
+search now works (78% offline, 90% with a cheap model), but an AI agent answers "where is X?" perfectly in a few
+seconds, so the people this was for (AI-first developers) already have a better option. csearch's remaining edge is
+being free, instant and offline.
+
+**Options for the human:**
+1. **Stop building; publish what we learned.** The duplication comparison looks new (no prior study compared
+   AI-heavy repos with matched human repos), and "agents already solve code search" is a measured, citable result.
+   About a week. Useful to others, but not a tool people run.
+2. **Release csearch small and honest:** a free, offline, private code search (78%, or 90% with an optional cheap
+   model), for people who can't or won't send code to an AI. Low effort since the engine work is done; likely few users.
+3. **Re-brainstorm a different problem, evidence first:** measure the pain (as we did today) before building.
+   Leads from today: "same job, different code" duplicates (the one untested AI-specific angle); checking what
+   agents built, for people who don't read code. Handing work between Claude and Codex at usage limits is a real pain
+   but already crowded (10+ tools).
+
+---
+
+## Morning memo (superseded by the update above)
+
 Written overnight after a full re-think. Every number here comes from experiments run last night.
 The scripts are in `experiments/2026-11-reuse/` and the raw runs were kept local.
 

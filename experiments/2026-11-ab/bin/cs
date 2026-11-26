@@ -1,0 +1,13 @@
+#!/bin/sh
+# csearch client for the A/B test: cs "what you are looking for, in plain words"
+exec python3 -c '
+import json, os, sys, urllib.request
+query = " ".join(sys.argv[1:]).strip()
+if not query:
+    sys.exit("usage: cs \"what you are looking for\"")
+req = urllib.request.Request("http://127.0.0.1:8765", data=json.dumps({"root": os.getcwd(), "q": query}).encode())
+try:
+    print(urllib.request.urlopen(req, timeout=300).read().decode())
+except OSError as exc:
+    sys.exit(f"cs: search service unavailable ({exc}); use Grep/Glob instead")
+' "$@"

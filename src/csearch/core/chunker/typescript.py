@@ -16,15 +16,18 @@ from csearch.core.chunker.base import Chunk, language_for_path, register_languag
 DEFAULT_MAX_TOKENS = 1_500
 DEFAULT_OVERLAP_TOKENS = 150
 
-_DIRECT_DEFINITIONS = frozenset(
-    {
-        "class_declaration",
-        "function_declaration",
-        "generator_function_declaration",
-        "method_definition",
-    }
+_NAMED_FUNCTIONS = frozenset(
+    {"function_declaration", "generator_function_declaration", "method_definition"}
 )
+_CLASS_NODES = frozenset({"class_declaration", "abstract_class_declaration"})
+_TYPE_NODES = frozenset({"interface_declaration", "type_alias_declaration", "enum_declaration"})
+_FIELD_NODES = frozenset({"public_field_definition", "field_definition"})
 _FUNCTION_VALUES = frozenset({"arrow_function", "function_expression", "generator_function"})
+_SKIPPED_TOP_LEVEL = frozenset({"import_statement", "comment", "empty_statement"})
+# Inline callbacks (route handlers, test blocks, event listeners) at least this long get their own chunk.
+_MIN_CALLBACK_LINES = 5
+# Leftover top-level statements / multi-line top-level constants at least this long get a "block" chunk.
+_MIN_BLOCK_LINES = 3
 _IDENTIFIER_NODES = frozenset(
     {
         "identifier",
@@ -57,35 +60,140 @@ def chunk_typescript_source(
         raise ValueError(f"unsupported Tree-sitter language: {language}")
 
     source_bytes = source.encode("utf-8")
+    # Parse errors are tolerated: tree-sitter recovers locally, and dropping the whole file loses more.
     root = get_parser(language).parse(source_bytes).root_node
-    if root.has_error:
-        raise SyntaxError(f"tree-sitter could not parse {file_path} as {language}")
 
     lines = source.splitlines()
     file_path_text = str(file_path)
     chunks = [_module_chunk(file_path_text, root, source_bytes, lines)]
 
-    definitions = _definitions(root)
-    definitions.sort(key=lambda node: (node.start_point.row, node.end_point.row, node.type))
-    for node in definitions:
-        chunk = _definition_chunk(file_path_text, node, source_bytes, lines)
+    definitions = _definitions(root, source_bytes)
+    definitions += _leftover_blocks(root, definitions, lines)
+    definitions.sort(key=lambda item: (item[0].start_point.row, item[0].end_point.row, item[1]))
+    for span, kind, name in definitions:
+        chunk = _definition_chunk(file_path_text, span, kind, name, source_bytes, lines)
         chunks.extend(_split_chunk(chunk, max_tokens, overlap_tokens))
     return chunks
 
 
-def _definitions(root: Node) -> list[Node]:
-    definitions: list[Node] = []
-    pending = [root]
+def _definitions(root: Node, source: bytes) -> list[tuple[Node, str, str]]:
+    """Walk the tree and return (span node, kind, name) for every chunkable definition."""
+
+    definitions: list[tuple[Node, str, str]] = []
+    pending: list[tuple[Node, bool]] = [(root, False)]
     while pending:
-        node = pending.pop()
-        if node.type in _DIRECT_DEFINITIONS:
-            definitions.append(node)
-        elif node.type == "variable_declarator":
-            value = node.child_by_field_name("value")
-            if value is not None and value.type in _FUNCTION_VALUES:
-                definitions.append(node)
-        pending.extend(reversed(node.named_children))
+        node, inside_function = pending.pop()
+        found = _definition(node, source, inside_function)
+        if found is not None:
+            definitions.append(found[:3])
+        # Callbacks nested in a named function stay part of that function's chunk.
+        inside = inside_function or (found is not None and found[3])
+        pending.extend((child, inside) for child in reversed(node.named_children))
     return definitions
+
+
+def _definition(node: Node, source: bytes, inside_function: bool) -> tuple[Node, str, str, bool] | None:
+    """Return (span node, kind, name, is a named function) if ``node`` starts a chunk."""
+
+    kind = node.type
+    if kind in _NAMED_FUNCTIONS:
+        chunk_kind = "method" if kind == "method_definition" else "function"
+        return _declaration_span(node), chunk_kind, _qualified_name(node, source), True
+    if kind in _CLASS_NODES or kind in _TYPE_NODES:
+        chunk_kind = "class" if kind in _CLASS_NODES else "type"
+        return _declaration_span(node), chunk_kind, _qualified_name(node, source), False
+    if kind == "variable_declarator":
+        value = node.child_by_field_name("value")
+        if value is None:
+            return None
+        if value.type in _FUNCTION_VALUES or _has_function_argument(value):
+            return _declaration_span(node), "function", _qualified_name(node, source), True
+        span = _declaration_span(node)
+        top_level = span.parent is not None and span.parent.type == "program"
+        if top_level and _line_count(span) >= _MIN_BLOCK_LINES:
+            return span, "block", _qualified_name(node, source), False
+        return None
+    if kind == "assignment_expression":
+        right = node.child_by_field_name("right")
+        left = node.child_by_field_name("left")
+        if right is not None and left is not None and right.type in _FUNCTION_VALUES:
+            span = node.parent if node.parent is not None and node.parent.type == "expression_statement" else node
+            return span, "function", _node_text(left, source), True
+        return None
+    if kind in ("pair", *_FIELD_NODES):
+        value = node.child_by_field_name("value")
+        key = (
+            node.child_by_field_name("key")
+            or node.child_by_field_name("name")
+            or node.child_by_field_name("property")
+        )
+        if value is not None and key is not None and value.type in _FUNCTION_VALUES:
+            chunk_kind = "function" if kind == "pair" else "method"
+            name = _node_text(key, source)
+            if kind != "pair":
+                name = ".".join([*_class_owners(node, source), name])
+            return node, chunk_kind, name, True
+        return None
+    if kind == "export_statement":
+        value = node.child_by_field_name("value")
+        if value is not None and value.type in _FUNCTION_VALUES:
+            return node, "function", "default", True
+        return None
+    if kind == "call_expression" and not inside_function and _has_function_argument(node):
+        callback = next(arg for arg in _arguments(node) if arg.type in _FUNCTION_VALUES)
+        if _line_count(callback) < _MIN_CALLBACK_LINES:
+            return None
+        span = node
+        while span.parent is not None and span.parent.type in ("await_expression", "expression_statement"):
+            span = span.parent
+        return span, "function", _callback_name(node, source), False
+    return None
+
+
+def _arguments(call: Node) -> list[Node]:
+    arguments = call.child_by_field_name("arguments")
+    return list(arguments.named_children) if arguments is not None else []
+
+
+def _has_function_argument(node: Node) -> bool:
+    return node.type == "call_expression" and any(
+        arg.type in _FUNCTION_VALUES for arg in _arguments(node)
+    )
+
+
+def _callback_name(call: Node, source: bytes) -> str:
+    function = call.child_by_field_name("function")
+    callee = " ".join(_node_text(function, source).split())[:60] if function is not None else "<call>"
+    first = next(iter(_arguments(call)), None)
+    if first is not None and first.type in ("string", "template_string"):
+        return f"{callee}({' '.join(_node_text(first, source).split())[:60]})"
+    return callee
+
+
+def _line_count(node: Node) -> int:
+    return node.end_point.row - node.start_point.row + 1
+
+
+def _leftover_blocks(
+    root: Node,
+    definitions: list[tuple[Node, str, str]],
+    lines: list[str],
+) -> list[tuple[Node, str, str]]:
+    """Chunk multi-line top-level statements that no definition covers, so no code is unsearchable."""
+
+    covered: set[int] = set()
+    for span, _kind, _name in definitions:
+        covered.update(range(span.start_point.row, span.end_point.row + 1))
+    blocks: list[tuple[Node, str, str]] = []
+    for statement in root.named_children:
+        if statement.type in _SKIPPED_TOP_LEVEL or _line_count(statement) < _MIN_BLOCK_LINES:
+            continue
+        rows = range(statement.start_point.row, statement.end_point.row + 1)
+        if sum(row in covered for row in rows) * 2 >= len(rows):
+            continue
+        name = " ".join(lines[statement.start_point.row].split())[:60] or statement.type
+        blocks.append((statement, "block", name))
+    return blocks
 
 
 def _module_chunk(
@@ -121,25 +229,31 @@ def _module_chunk(
 
 def _definition_chunk(
     file_path: str,
-    node: Node,
+    span: Node,
+    kind: str,
+    name: str,
     source: bytes,
     lines: list[str],
 ) -> Chunk:
-    span = _declaration_span(node)
     start_line = span.start_point.row + 1
     end_line = span.end_point.row + 1
     text = _line_range_text(lines, start_line, end_line)
     identifiers: list[str] = []
     _collect_identifiers(span, source, identifiers, set())
-    return _make_chunk(
-        file_path,
-        start_line,
-        end_line,
-        _definition_kind(node),
-        _qualified_name(node, source),
-        text,
-        tuple(identifiers),
-    )
+    chunk = _make_chunk(file_path, start_line, end_line, kind, name, text, tuple(identifiers))
+    return replace(chunk, docstring=_leading_comment(span, source))
+
+
+def _leading_comment(span: Node, source: bytes) -> str:
+    """Return the comment block directly above a definition (JSDoc etc.), its natural-language summary."""
+
+    comments: list[str] = []
+    node, next_row = span.prev_named_sibling, span.start_point.row
+    while node is not None and node.type == "comment" and node.end_point.row >= next_row - 2:
+        comments.append(_node_text(node, source))
+        node, next_row = node.prev_named_sibling, node.start_point.row
+    text = "\n".join(reversed(comments))
+    return re.sub(r"(?m)^\s*(/\*\*?|\*/|\*|//)\s?", "", text).replace("*/", "").strip()
 
 
 def _declaration_span(node: Node) -> Node:
@@ -151,26 +265,22 @@ def _declaration_span(node: Node) -> Node:
     return span
 
 
-def _definition_kind(node: Node) -> str:
-    if node.type == "class_declaration":
-        return "class"
-    if node.type == "method_definition":
-        return "method"
-    return "function"
-
-
 def _qualified_name(node: Node, source: bytes) -> str:
     name_node = node.child_by_field_name("name")
     name = _node_text(name_node, source) if name_node is not None else "<anonymous>"
+    return ".".join([*_class_owners(node, source), name])
+
+
+def _class_owners(node: Node, source: bytes) -> list[str]:
     owners: list[str] = []
     parent = node.parent
     while parent is not None:
-        if parent.type == "class_declaration":
+        if parent.type in _CLASS_NODES:
             owner = parent.child_by_field_name("name")
             if owner is not None:
                 owners.append(_node_text(owner, source))
         parent = parent.parent
-    return ".".join([*reversed(owners), name])
+    return list(reversed(owners))
 
 
 def _collect_identifiers(
