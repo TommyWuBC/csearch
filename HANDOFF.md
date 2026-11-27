@@ -2,10 +2,36 @@
 
 ## Live — Claude Code ⇄ Codex baton
 
-Updated: 2026-11-26 evening by Claude Code, branch `explore/accuracy-and-ab` (not pushed)
-Status: WAITING_FOR_USER
+Updated: 2026-11-27 ~03:30 EST by Claude Code, branch `explore/accuracy-and-ab` (committed, not pushed)
+Status: WAITING_FOR_USER. The overnight research milestone is done; the summary is in
+`experiments/2026-11-research/RESULTS.md`.
 
-### Latest (Claude, 2026-11-26 evening): description test DONE; WAITING_FOR_USER
+### Current state
+Research per `experiments/2026-11-research/PLAN.md`: notebook in `LOG.md`, final tables in `RESULTS.md`.
+
+Test (481), scored once per frozen configuration, acc@1 / acc@5:
+- Local only (granite-small + keywords): 27% / 54%.
+- One Haiku call (`pick=g0-100x10-think`, frozen on dev): 54% / 75%, $0.006, 5.2 s.
+- Two Haiku calls (expansion + `pick=gh-50x20`): 59% / 81%, $0.006, 8.7 s. Significantly better than one call
+  on test (p = 0.01).
+- Agent (Sonnet, 45 sampled): 89% / 96%, $0.116, 12 s.
+- Fair grading (blind judge, `judge.py`): agent 96%, pipelines 82–87%.
+- Dev-only candidate for the next milestone: expansion + reasoning pick 100 × 10 (`pick=gh-100x10-think`),
+  59% / 83% on dev. Do NOT score it on the current test split; that split already informed the choice. Use a new
+  held-out set.
+
+### Running jobs
+None. The PACE jobs (16205966 embed, 16205967 train) finished. **Free `embers` QOS only; the human said not to use
+the lab's paid accounts.**
+
+### Next steps (the human decides)
+- A new held-out set (commits after 2026-11-22, or new repos) to test the dev-only candidate.
+- Or stop the research and write it up (blog / README benchmark table), and ship the winning pipeline as an
+  opt-in `--pick` mode of the CLI. That needs sign-off: it would be csearch's first runtime use of an LLM.
+
+## Historical handoffs (not current running-job instructions)
+
+### Earlier (Claude, 2026-11-26 evening): description test DONE
 Branch `explore/accuracy-and-ab` (new; all earlier work committed there, not pushed). Human asked whether a small
 local CLI could be accurate; tested Haiku-written per-function descriptions (`experiments/2026-11-accuracy/DESCRIPTIONS.md`).
 Held-out: descriptions lift small models 8–15 pts top-1 to Qwen3's level (potion-code 32→47% top-1, granite-small

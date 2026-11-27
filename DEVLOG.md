@@ -155,3 +155,74 @@ local csearch could be accurate. Tested Haiku-written per-function descriptions 
 $0.98): they lift small models 8–15 points top-1 to Qwen3's level (potion-code static 32→47%, granite-small 36→46%),
 and Qwen3 to 58% top-1 / 81% top-5. No local setup approaches 80% top-1. With a Haiku pick from the top 30, a 47M
 first stage reaches 83% / 90%, matching Qwen3's 86% / 90%. Details in `experiments/2026-11-accuracy/DESCRIPTIONS.md`.
+
+
+## 2026-11-26 — Codex — Independent benchmark integrity pass (in progress)
+
+Continued the newer 702-question research plan on `explore/accuracy-and-ab`, superseding older product-direction
+waits. Relay idle; preserved the running small-Granite embedding worker. Read research PLAN/LOG and existing
+results before coding. The immediate Done condition is a fair development-only comparison with reproducible
+numbers, fixed query denominators, source-snapshot isolation, resumable model calls, and a current handoff.
+
+Found two ways the new baseline could mislead. First, keyword candidates came from the correct pre-change commit,
+but BM25's IDF and average document length were precomputed over every snapshot. Later/test code therefore changed
+scores for earlier requests. The fix keeps the shared term-frequency cache and computes statistics from only
+active snapshot keys. A regression appends large future documents and proves the earlier scores cannot change.
+Second, missing model picks were silently skipped during scoring: three earlier files contained 220, 214, and 163
+rows instead of 221. The evaluator now rejects incomplete caches and checks the picked candidate/source list
+against current retrieval. Old numbers and scripts were copied to `.work/pre-codex-20261126/` before changes.
+
+The model runner also allowed incomplete ID lists, retained stale answers when a refresh failed, and only wrote
+progress every ten successes. It now requires exactly five distinct valid IDs, checks subprocess failure, writes
+each success atomically, drops stale rows before retry, cancels queued work on failure, and preserves successful
+in-flight calls. Source text has a character cap because a single minified line bypasses line-only limits.
+Failure/resume tests verify completed calls survive and are not purchased again. Description content now invalidates
+its BM25 cache, avoiding stale scores after more descriptions arrive. All changes are research-only; no product
+retrieval behavior, dependency, schema, labels, or test split changed. Verification and final measured delta follow.
+
+
+Finished the baseline correction pass (2026-11-26 19:09 EST). `experiments/2026-11-research/BASELINES.md` is generated from
+full dev runs and includes evidence hashes plus a paired 45-question agent comparison. Keyword top-1/top-5 now
+19.0%/42.5%; query-expanded keyword top-1/top-5 30.8%/63.8%.
+The final-pick refresh exercised the real failure path: subscription limit until 9 PM Eastern, five failed calls,
+216 queued calls cancelled, no stale result retained and no partial-denominator score published. Extracting the
+CLI envelope's `result` now preserves the useful reset reason instead of logging its trailing metadata. Added a
+regression; final keyless suite 84 passed / 1 existing opt-in skip, 11 focused regressions, Ruff clean and Graphify
+updated. Frozen benchmark hash verified unchanged. Updated HANDOFF with exact resume/evaluation commands and the
+only remaining worker (Granite PID 23477). No push, merge, product-default change, or new dependency.
+
+## 2026-11-27 overnight (Claude Code): research milestone, test split scored
+
+Overnight, autonomous, per the human's request. Branch `explore/accuracy-and-ab`, not pushed.
+
+**PACE (free embers QOS only):**
+- SweRank-Small and CodeRank embeddings: 2h23 on an L40S.
+- ModernBERT reranker fine-tune: 24 min.
+
+**Dev experiments:**
+- One Haiku pick over the no-AI pool:
+  - 50 × 20 lines: 52% / 73%.
+  - 100 × 10: 54% / 79%.
+  - Reasoning-first (`pick.py think=1`), 100 × 10: 57% / 81%.
+- Negative results:
+  - SweRank (gains only on SWE-bench).
+  - CodeRank.
+  - The trained ModernBERT reranker: 25% / 53% vs 28% / 52% with no reranking.
+
+**Test split, scored once per frozen configuration** (agent and judge on 45 sampled questions):
+- One call: 54% / 75%.
+- Two calls: 59% / 81%, significantly better (p = 0.01).
+- Agent: 89% / 96%.
+- Judge-lenient top-1: agent 96%, pipelines 82–87%.
+- Write-up: `experiments/2026-11-research/RESULTS.md`.
+
+**Fixes:**
+- *BM25 summation order was set-order dependent,* so rankings differed per process (PYTHONHASHSEED). It is now
+  sorted. A regression test runs six hash seeds and fails without the fix. All pick caches were refreshed (1
+  re-ask) and everything was rescored.
+- *agent.py cached usage-limit errors as empty answers* (10 test rows, removed and rerun). It now raises on
+  `is_error`; qx.py has the same guard.
+- *judge.py* takes `split=`.
+
+**Verification:** 13 research integrity tests pass. No product code, dependency, default or benchmark change. The
+frozen benchmark hash is unchanged.
