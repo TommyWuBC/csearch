@@ -40,7 +40,8 @@ moment, so the work must always be resumable from files.
 2. **Checkpoint continuously:** after every meaningful step (a result, a decision, a file changed,
    a job started or finished), update Live: Goal, `Status:` (`IN_PROGRESS` / `WAITING_FOR_USER` /
    `DONE`), Done so far, Next step (exact commands), Running jobs (command, PID, output path, how to
-   check), Waiting on user. Overwrite Live; history goes to `DEVLOG.md`.
+   check), Waiting on user. Overwrite Live; history goes to `DEVLOG.md`. For research work, also append a
+   dated entry to `experiments/RESEARCH_RECORD.md` (the process record the final write-up is rebuilt from).
 3. **No state only in your head:** long jobs write their outputs under the repo (gitignored
    `.work/` folders), never in a session-private temp dir. A delegated sub-task gets its brief saved
    to a file and checkpoints its progress to a file, so the other agent can finish it.
@@ -396,6 +397,9 @@ jina-code-v2 default vs Qwen3-Embedding-0.6B vs one open code-specialist) on the
 harness; record recall/MRR + index throughput (chunks/sec) + query latency per model.
 Changing the shipped default = human sign-off (§12), presented with this table.
 *Done:* bake-off table in REPORT.md; recommendation written; G1 re-run with best local.
+*Outcome (2026-12-19, owner sign-off):* default switched from jina-code-v2 to granite-small-r2, together with
+the research keyword index and the path prior; evidence in `experiments/2026-11-research/LOG.md` (D2, D3) and
+`evals/REPORT_G1.md` (hybrid r@5 0.481 -> 0.635; G1 still FAIL on vocab_gap by one query).
 
 **T14B — Keyed ceiling, part 1: API embedder (A1).** Implement `ApiEmbedder` behind
 `--embedder api:NAME` (index + query symmetric, I7 enforced); run the harness with one
@@ -421,7 +425,12 @@ with justification, (b) reposition the product (e.g. lexical-first with semantic
 ## 18. M4 ticket set — skill release v1 (requires M2 done + M3 branch resolved)
 
 **T17 — SKILL.md + installer.** Skill template: trigger phrasing ("where/how/does the
-codebase…"), exact invocation (`csearch query "<question>" --json --repo <root>`), rendering
+codebase…"), exact invocation (`csearch query "<question>" --json --repo <root>`), where
+`<question>` is the user's whole request — the question plus any error text, stack trace or code they
+pasted, links removed, up to ~1,200 characters — never a shortened keyword rewrite (owner sign-off
+2026-12-08; evidence: held-out lookup set, best pipeline 65% -> 83% acceptable, offline research
+config (granite-small + path prior, the shipped default since 2026-12-19) 27% -> 37%,
+`experiments/2026-11-research/LOG.md` 2026-12-07; long-message robustness test in `tests/test_lexical.py`), rendering
 rules (show `file_path:start_line`, explanation, related; offer `open.vscode`; never
 paraphrase code the user can jump to), error playbook (exit 2 → run `csearch index`; exit
 4 → re-index instructions). `skill install --target claude|codex|all` writes to the right

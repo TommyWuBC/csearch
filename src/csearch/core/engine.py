@@ -15,7 +15,7 @@ from csearch.core.index.store import IndexStore
 from csearch.core.schema import IndexMeta, OpenCommands, QueryResult, ResultItem
 from csearch.core.search.explain import explain_match
 from csearch.core.search.fuse import is_confident, reciprocal_rank_fuse
-from csearch.core.search.retrieve import retrieve_candidates
+from csearch.core.search.retrieve import path_weights, retrieve_candidates
 from csearch.core.walk import RepoWalker
 
 logger = logging.getLogger(__name__)
@@ -57,6 +57,8 @@ def index_repository(
     """Chunk, embed, and store supported source files under repo_root."""
 
     config.db_path.parent.mkdir(parents=True, exist_ok=True)
+    if force:  # a clean rebuild, which is also the way to move an index to a different embedding model
+        config.db_path.unlink(missing_ok=True)
     walker = RepoWalker(config.repo_root)
     source_files = list(walker.iter_source_files())
     seen_paths: set[str] = set()
@@ -181,6 +183,7 @@ def query_repository(
             retrieved.dense,
             retrieved.lexical,
             limit=limit,
+            weights=path_weights(store, retrieved),
         )
 
         results: list[ResultItem] = []
@@ -320,8 +323,8 @@ class EmbedderMismatchError(RuntimeError):
         super().__init__(
             "index was built with embedding model "
             f"{indexed_model!r}{dimension_detail}; query requested "
-            f"{requested_model!r}. Re-run `csearch index --force` with the same "
-            "embedder or delete the index"
+            f"{requested_model!r}. Re-run `csearch index --force` to rebuild the "
+            "index with the requested model"
         )
 
 

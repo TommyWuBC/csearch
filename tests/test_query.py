@@ -11,7 +11,7 @@ from csearch.cli.main import app
 from csearch.core.config import RepoConfig
 from csearch.core.engine import index_repository, query_repository
 from csearch.core.index.embedder import Embedding, FakeEmbedder
-from csearch.core.search.fuse import RankedCandidate, reciprocal_rank_fuse
+from csearch.core.search.fuse import RankedCandidate, is_confident, path_prior, reciprocal_rank_fuse
 
 FIXTURE_REPO = Path(__file__).parent / "fixture_repo"
 RUNNER = CliRunner()
@@ -55,6 +55,31 @@ def test_rrf_combines_and_normalizes_sources() -> None:
     assert hits[0].chunk_id == 20
     assert hits[0].score == 1.0
     assert hits[0].matched_via == ["vector", "lexical"]
+
+
+def test_path_prior_demotes_tests_examples_and_reexports() -> None:
+    assert path_prior("src/flask/app.py") == 1.0
+    assert path_prior("tests/test_app.py") == 0.3
+    assert path_prior("src/checkout/form.test.ts") == 0.3
+    assert path_prior("examples/tutorial/app.py") == 0.3
+    assert path_prior("src/flask/__init__.py") == 0.6
+    assert path_prior("src/index.ts") == 0.6
+    assert path_prior("src/latest.py") == 1.0  # "test" inside a name is not a test file
+
+
+def test_rrf_weights_reorder_but_keep_raw_match_strength() -> None:
+    dense = [
+        RankedCandidate(chunk_id=1, rank=1, matched_via="vector"),
+        RankedCandidate(chunk_id=2, rank=2, matched_via="vector"),
+    ]
+    lexical = [RankedCandidate(chunk_id=1, rank=1, matched_via="lexical")]
+
+    hits = reciprocal_rank_fuse(dense, lexical, limit=2, weights={1: 0.3})
+
+    assert [hit.chunk_id for hit in hits] == [2, 1]
+    assert hits[0].score == 1.0
+    assert hits[1].raw_score == 2 / 61  # unweighted, so a demoted strong match still counts as confident
+    assert is_confident(hits, floor=hits[1].raw_score)
 
 
 def test_query_repository_returns_schema_result_spanning_target(tmp_path: Path) -> None:

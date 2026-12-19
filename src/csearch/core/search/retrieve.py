@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from csearch.core.index.embedder import Embedder
 from csearch.core.index.lexical import search_bm25
 from csearch.core.index.store import IndexStore
-from csearch.core.search.fuse import RankedCandidate
+from csearch.core.search.fuse import RankedCandidate, path_prior
 
 TOP_K_PER_LEG = 40
 
@@ -42,3 +42,13 @@ def retrieve_candidates(
         for rank, hit in enumerate(search_bm25(store, query, limit=limit_per_leg), start=1)
     ]
     return RetrievedCandidates(dense=dense, lexical=lexical)
+
+
+def path_weights(store: IndexStore, retrieved: RetrievedCandidates) -> dict[int, float]:
+    """Path-prior weight for every candidate, for ``reciprocal_rank_fuse(weights=...)``."""
+
+    weights: dict[int, float] = {}
+    for candidate in [*retrieved.dense, *retrieved.lexical]:
+        if candidate.chunk_id not in weights and (stored := store.get_chunk(candidate.chunk_id)):
+            weights[candidate.chunk_id] = path_prior(stored.chunk.file_path)
+    return weights

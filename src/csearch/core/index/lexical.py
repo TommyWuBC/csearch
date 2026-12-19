@@ -1,4 +1,4 @@
-"""Identifier splitting and FTS5 BM25 lexical retrieval."""
+"""Keyword tokenization and FTS5 BM25 lexical retrieval."""
 
 from __future__ import annotations
 
@@ -17,9 +17,8 @@ _CAMEL_BOUNDARY = re.compile(
     r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|(?<=[A-Za-z])(?=[0-9])|(?<=[0-9])(?=[A-Za-z])"
 )
 _SEPARATORS = re.compile(r"[_\-.]+")
-_TOKEN = re.compile(r"[A-Za-z0-9]+")
-_COMMENT_LINE = re.compile(r"(?m)^\s*#\s?(.*)$")
-_TRIPLE_STRING = re.compile(r'"""[\s\S]*?"""|\'\'\'[\s\S]*?\'\'\'')
+_WORD = re.compile(r"[A-Za-z_$][A-Za-z0-9_$]*")
+_WORD_PARTS = re.compile(r"[_$]+")
 _STOPWORDS = frozenset(
     {
         "a",
@@ -48,6 +47,13 @@ _STOPWORDS = frozenset(
 )
 
 
+# Keyword-search stopwords: the set above plus question filler (the lookup research's tokenizer, 2026-11).
+_KEYWORD_STOPWORDS = _STOPWORDS | frozenset(
+    "can do does has have i if its our so their them then there this us was we what when which who why will code "
+    "function functions logic handle handles handled happen happens get gets make makes".split()
+)
+
+
 @dataclass(frozen=True, slots=True)
 class LexicalHit:
     """One BM25 hit from the lexical index."""
@@ -56,16 +62,6 @@ class LexicalHit:
     score: float
     name: str
     file_path: str
-
-
-@dataclass(frozen=True, slots=True)
-class FtsDocument:
-    """Column values written into chunks_fts."""
-
-    name: str
-    identifiers: str
-    docstring: str
-    comments: str
 
 
 def split_identifier(identifier: str) -> list[str]:
@@ -91,52 +87,40 @@ def split_identifier(identifier: str) -> list[str]:
     return _unique(tokens)
 
 
-def split_identifiers(identifiers: Sequence[str]) -> list[str]:
-    """Split many identifiers and return unique lowercase tokens."""
+def words(text: str, *, drop_stopwords: bool = False) -> list[str]:
+    """Keyword tokens, the same for documents and queries: every word with its counts, plus the camelCase /
+    snake_case parts of compound words, lowercased and lightly stemmed (checkCheckoutFields -> checkcheckoutfield,
+    check, checkout, field)."""
 
     tokens: list[str] = []
-    for identifier in identifiers:
-        tokens.extend(split_identifier(identifier))
-    return _unique(tokens)
+    for word in _WORD.findall(text):
+        parts = [part for part in _WORD_PARTS.split(_CAMEL_BOUNDARY.sub("_", word)) if part]
+        for part in [word, *parts] if len(parts) > 1 else parts:
+            part = part.casefold()
+            if not (drop_stopwords and part in _KEYWORD_STOPWORDS):
+                tokens.append(_stem(part))
+    return tokens
 
 
-def extract_comments(source: str) -> str:
-    """Extract #-style comments from source text for FTS (triple-quoted strings skipped)."""
+def _stem(token: str) -> str:
+    for suffix in ("ing", "ed", "es", "s"):
+        if len(token) > len(suffix) + 3 and token.endswith(suffix):
+            return token[: -len(suffix)]
+    return token
 
-    without_strings = _TRIPLE_STRING.sub(" ", source)
-    parts = [match.group(1).strip() for match in _COMMENT_LINE.finditer(without_strings)]
-    return " ".join(part for part in parts if part)
 
+def build_fts_document(chunk: Chunk) -> str:
+    """The FTS text for a chunk: path, name, docstring and the whole code, so BM25 sees term counts and comments."""
 
-def build_fts_document(chunk: Chunk) -> FtsDocument:
-    """Build FTS column values: split name/identifiers + docstring + comments."""
-
-    name_tokens: list[str] = []
-    for segment in chunk.name.split("."):
-        name_tokens.extend(split_identifier(segment))
-    name_tokens = _unique(name_tokens)
-
-    identifier_tokens = _unique([*split_identifiers(chunk.identifiers), *name_tokens])
-
-    return FtsDocument(
-        name=" ".join(name_tokens),
-        identifiers=" ".join(identifier_tokens),
-        docstring=chunk.docstring,
-        comments=extract_comments(chunk.text),
-    )
+    return " ".join(words(f"{chunk.file_path} :: {chunk.name}\n{chunk.docstring}\n{chunk.text}"))
 
 
 def prepare_fts_query(query: str) -> str | None:
     """Turn a natural-language query into an FTS5 MATCH expression."""
 
-    tokens: list[str] = []
-    for raw_token in _TOKEN.findall(query):
-        split_tokens = split_identifier(raw_token) or [raw_token.casefold()]
-        tokens.extend(token for token in split_tokens if token not in _STOPWORDS)
-    if not tokens:
-        return None
-    # OR semantics keeps natural-language filler words from zeroing out useful hits.
-    return " OR ".join(_unique(tokens))
+    tokens = dict.fromkeys(words(query, drop_stopwords=True))
+    # OR semantics keeps filler words from zeroing out useful hits; quoting makes any pasted text a valid query.
+    return " OR ".join(f'"{token}"' for token in tokens) or None
 
 
 def search_bm25(

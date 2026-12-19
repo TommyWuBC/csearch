@@ -83,7 +83,7 @@ def index(
         Path | None,
         typer.Option("--repo", help="Repository root to index (defaults to git root of cwd)."),
     ] = None,
-    force: Annotated[bool, typer.Option("--force", help="Re-embed all files.")] = False,
+    force: Annotated[bool, typer.Option("--force", help="Rebuild the index from scratch (also moves it to a new embedding model).")] = False,
     embedder: Annotated[
         str,
         typer.Option("--embedder", help="Embedder spec: local or api:NAME."),

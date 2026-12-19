@@ -135,6 +135,20 @@ def test_embedder_mismatch_raises(tmp_path: Path) -> None:
         index_repository(config, FakeEmbedder(model_id="model-b", dims=4))
 
 
+def test_force_rebuilds_an_index_for_a_new_model(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "sample.py").write_text("def one():\n    return 1\n", encoding="utf-8")
+    config = RepoConfig(repo_root=repo)
+    index_repository(config, FakeEmbedder(model_id="model-a", dims=4))
+
+    stats = index_repository(config, FakeEmbedder(model_id="model-b", dims=6), force=True)
+
+    snapshot = get_index_status(config)
+    assert stats.chunks_embedded >= 1
+    assert (snapshot.embedding_model, snapshot.embedding_dims) == ("model-b", 6)
+
+
 def _copy_fixture_repo(tmp_path: Path) -> Path:
     repo = tmp_path / "fixture_repo"
     repo.mkdir()

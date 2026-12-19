@@ -13,11 +13,13 @@ logger = logging.getLogger(__name__)
 
 Embedding = tuple[float, ...]
 
-DEFAULT_LOCAL_MODEL_ID = "jinaai/jina-embeddings-v2-base-code"
-DEFAULT_LOCAL_DIMS = 768
-# jina-v2 needs its own modeling code (without it, transformers silently loads a randomly
-# initialized BertModel). Pin both the weights and the remote code so nothing unreviewed runs.
-_PINNED_REMOTE_CODE = {
+DEFAULT_LOCAL_MODEL_ID = "ibm-granite/granite-embedding-small-english-r2"
+DEFAULT_LOCAL_DIMS = 384
+# Pin weights so an index never changes underneath. jina-v2 (the default until 2026-12) also needs
+# its own modeling code (without it, transformers silently loads a randomly initialized
+# BertModel); pin that remote code too so nothing unreviewed runs.
+_PINNED = {
+    DEFAULT_LOCAL_MODEL_ID: {"revision": "2ab6fa8ea2d674564defd37171ae19079b864b33"},
     "jinaai/jina-embeddings-v2-base-code": {
         "revision": "516f4baf13dec4ddddda8631e019b5737c8bc250",
         "code_revision": "3baf9e3ac750e76e8edd3019170176884695fb94",
@@ -141,9 +143,11 @@ class LocalEmbedder:
         _quiet_transformer_startup_logs()
         from sentence_transformers import SentenceTransformer
 
-        pinned = _PINNED_REMOTE_CODE.get(self._model_id)
+        pinned = _PINNED.get(self._model_id)
         if pinned is None:
             self._model = SentenceTransformer(self._model_id)
+        elif "code_revision" not in pinned:
+            self._model = SentenceTransformer(self._model_id, revision=pinned["revision"])
         else:
             code = {"code_revision": pinned["code_revision"]}
             self._model = SentenceTransformer(

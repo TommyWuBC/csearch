@@ -20,8 +20,8 @@ def test_store_migrates_expected_tables_and_records_embedder(tmp_path: Path) -> 
         assert {"files", "chunks", "chunks_fts", "vectors", "meta"}.issubset(
             store.table_names()
         )
-        assert store.get_meta("embedding_model") == "jinaai/jina-embeddings-v2-base-code"
-        assert store.get_meta("embedding_dims") == "768"
+        assert store.get_meta("embedding_model") == "ibm-granite/granite-embedding-small-english-r2"
+        assert store.get_meta("embedding_dims") == "384"
 
 
 def test_store_round_trips_chunks_and_vectors(tmp_path: Path) -> None:
@@ -85,3 +85,28 @@ def test_store_replaces_file_chunks_and_cleans_auxiliary_tables(tmp_path: Path) 
         assert store.get_vector(replacement_ids[0]) == pytest.approx(
             embedder.embed_texts([replacement[0].text])[0]
         )
+
+
+def test_v2_index_upgrades_its_keyword_table_in_place(tmp_path: Path) -> None:
+    from dataclasses import replace
+
+    from csearch.core.index.lexical import search_bm25
+
+    store_path = tmp_path / "csearch.db"
+    chunks = [replace(c, file_path="nasty.py") for c in chunk_python_file(FIXTURE_PATH)]
+    with IndexStore(store_path) as store:
+        store.migrate()
+        store.replace_file_chunks("nasty.py", chunks)
+        # Recreate the v2 layout: the old four-column keyword table, empty
+        store._conn.execute("DROP TABLE chunks_fts")
+        store._conn.execute(
+            "CREATE VIRTUAL TABLE chunks_fts USING fts5(chunk_id UNINDEXED, name, identifiers, docstring, comments)"
+        )
+        store._conn.execute("PRAGMA user_version = 2")
+        store._conn.commit()
+
+    with IndexStore(store_path) as store:
+        store.migrate()
+        hits = search_bm25(store, chunks[1].name, limit=3)
+
+    assert hits and hits[0].name == chunks[1].name

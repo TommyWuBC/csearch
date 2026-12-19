@@ -17,7 +17,7 @@ from csearch.core.chunker import Chunk
 from csearch.core.index.embedder import Embedder, Embedding
 from csearch.core.index.lexical import build_fts_document
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 _VECTOR_DIMENSION_RE = re.compile(r"embedding\s+float\[(\d+)\]", re.IGNORECASE)
 
 
@@ -76,6 +76,8 @@ class IndexStore:
             self._migrate_v1()
         if version < 2:
             self._migrate_v2()
+        if version < 3:
+            self._migrate_v3()
         if version < SCHEMA_VERSION:
             self._conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
         self._conn.commit()
@@ -414,19 +416,12 @@ class IndexStore:
         )
 
     def _migrate_v2(self) -> None:
-        self._conn.execute("DROP TABLE IF EXISTS vectors")
+        self._conn.execute("DROP TABLE IF EXISTS vectors")  # its keyword table is rebuilt by v3
+
+    def _migrate_v3(self) -> None:
+        # One column of every code word with counts (lexical.build_fts_document), rebuilt from stored chunks.
         self._conn.execute("DROP TABLE IF EXISTS chunks_fts")
-        self._conn.execute(
-            """
-            CREATE VIRTUAL TABLE chunks_fts USING fts5(
-                chunk_id UNINDEXED,
-                name,
-                identifiers,
-                docstring,
-                comments
-            )
-            """
-        )
+        self._conn.execute("CREATE VIRTUAL TABLE chunks_fts USING fts5(chunk_id UNINDEXED, words)")
         rows = self._conn.execute(
             """
             SELECT * FROM chunks
@@ -468,19 +463,9 @@ class IndexStore:
         return int(cursor.lastrowid)
 
     def _insert_chunk_fts(self, chunk_id: int, chunk: Chunk) -> None:
-        document = build_fts_document(chunk)
         self._conn.execute(
-            """
-            INSERT INTO chunks_fts(chunk_id, name, identifiers, docstring, comments)
-            VALUES (?, ?, ?, ?, ?)
-            """,
-            (
-                chunk_id,
-                document.name,
-                document.identifiers,
-                document.docstring,
-                document.comments,
-            ),
+            "INSERT INTO chunks_fts(chunk_id, words) VALUES (?, ?)",
+            (chunk_id, build_fts_document(chunk)),
         )
 
     def _insert_vector(

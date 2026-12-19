@@ -21,11 +21,11 @@ from pathlib import Path
 
 from csearch.core.config import RepoConfig
 from csearch.core.engine import index_repository
-from csearch.core.index.embedder import Embedder, Embedding, create_embedder
+from csearch.core.index.embedder import Embedder, Embedding, LocalEmbedder, create_embedder
 from csearch.core.index.lexical import _STOPWORDS, search_bm25, split_identifier
 from csearch.core.index.store import IndexStore, StoredChunk
 from csearch.core.search.fuse import reciprocal_rank_fuse
-from csearch.core.search.retrieve import retrieve_candidates
+from csearch.core.search.retrieve import path_weights, retrieve_candidates
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_QUERIES_DIR = PROJECT_ROOT / "evals" / "queries"
@@ -114,14 +114,20 @@ def main() -> None:
     parser.add_argument("--report", type=Path, default=DEFAULT_REPORT_PATH)
     parser.add_argument(
         "--embedder",
-        choices=("eval", "local"),
+        choices=("eval", "local", "jina"),
         default="eval",
-        help="eval = fake zero-download CI embedder; local = the shipped model (required for G1)",
+        help="eval = fake zero-download CI embedder; local = the shipped model (required for G1); "
+        "jina = the default before 2026-12, for before/after comparisons",
     )
+    parser.add_argument("--no-prior", action="store_true", help="hybrid without the path prior (ablation)")
     args = parser.parse_args()
 
-    embedder = EvalEmbedder() if args.embedder == "eval" else create_embedder("local")
-    report = run_evaluation(args.queries_dir, args.report, embedder=embedder)
+    embedder = {
+        "eval": EvalEmbedder,
+        "local": lambda: create_embedder("local"),
+        "jina": lambda: LocalEmbedder("jinaai/jina-embeddings-v2-base-code", 768),
+    }[args.embedder]()
+    report = run_evaluation(args.queries_dir, args.report, embedder=embedder, prior=not args.no_prior)
     print(f"Wrote {report}")
 
 
@@ -130,6 +136,7 @@ def run_evaluation(
     report_path: Path = DEFAULT_REPORT_PATH,
     *,
     embedder: Embedder | None = None,
+    prior: bool = True,
 ) -> Path:
     """Run every suite and write a Markdown report."""
 
@@ -160,7 +167,7 @@ def run_evaluation(
                     "ripgrep": lambda query: _run_ripgrep(working_repo, files, query),
                     "lexical": lambda query: _run_lexical(store, query),
                     "dense": lambda query: _run_dense(store, embedder, query),
-                    "hybrid": lambda query: _run_hybrid(store, embedder, query),
+                    "hybrid": lambda query: _run_hybrid(store, embedder, query, prior),
                 }
                 for eval_query in suite.queries:
                     for runner_name, runner in runners.items():
@@ -181,7 +188,7 @@ def run_evaluation(
         else None
     )
     report_path.write_text(
-        _render_report(suites, metrics, embedder_id=embedder.model_id, performance=performance),
+        _render_report(suites, metrics, embedder_id=embedder.model_id, performance=performance, prior=prior),
         encoding="utf-8",
     )
     return report_path
@@ -260,9 +267,10 @@ def _run_dense(store: IndexStore, embedder: Embedder, query: str) -> list[Ranked
     return spans
 
 
-def _run_hybrid(store: IndexStore, embedder: Embedder, query: str) -> list[RankedSpan]:
+def _run_hybrid(store: IndexStore, embedder: Embedder, query: str, prior: bool = True) -> list[RankedSpan]:
     retrieved = retrieve_candidates(store, embedder, query)
-    hits = reciprocal_rank_fuse(retrieved.dense, retrieved.lexical, limit=5)
+    weights = path_weights(store, retrieved) if prior else None
+    hits = reciprocal_rank_fuse(retrieved.dense, retrieved.lexical, limit=5, weights=weights)
     spans: list[RankedSpan] = []
     for hit in hits:
         stored = store.get_chunk(hit.chunk_id)
@@ -303,6 +311,7 @@ def _render_report(
     *,
     embedder_id: str = EvalEmbedder.model_id,
     performance: dict[str, object] | None = None,
+    prior: bool = True,
 ) -> str:
     tags = sorted({tag for suite in suites for query in suite.queries for tag in query.tags})
     sections = [
@@ -318,6 +327,7 @@ def _render_report(
         f"- `vocab_gap` queries: {sum('vocab_gap' in query.tags for suite in suites for query in suite.queries)}",
         f"- Embedder: `{embedder_id}`"
         + (" (fake deterministic CI embedder; not valid for G1)" if embedder_id == EvalEmbedder.model_id else ""),
+        f"- Hybrid path prior: {'on (shipped)' if prior else 'off (ablation)'}",
         "- Baseline: `ripgrep` = literal `rg -i -F` for each non-stopword query word over the "
         "indexed files; matching lines ranked by distinct words matched.",
         "- Query files: JSON-compatible YAML to avoid adding a YAML parser dependency.",

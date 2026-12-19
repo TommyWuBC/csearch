@@ -9,11 +9,10 @@ from csearch.core.engine import index_repository
 from csearch.core.index.embedder import FakeEmbedder
 from csearch.core.index.lexical import (
     build_fts_document,
-    extract_comments,
     prepare_fts_query,
     search_bm25,
     split_identifier,
-    split_identifiers,
+    words,
 )
 from csearch.core.index.store import IndexStore
 
@@ -30,39 +29,23 @@ def test_split_identifier_handles_camel_snake_kebab_and_digits() -> None:
     assert split_identifier("") == []
 
 
-def test_split_identifiers_deduplicates() -> None:
-    assert split_identifiers(["checkCheckoutFields", "check_checkout_fields"]) == [
-        "check",
-        "checkout",
-        "fields",
-    ]
+def test_words_keep_counts_compound_words_parts_and_light_stems() -> None:
+    assert words("checkCheckoutFields retries") == ["checkcheckoutfield", "check", "checkout", "field", "retri"]
+    assert words("retry retry") == ["retry", "retry"]  # counts kept: BM25 needs term frequency
+    assert words("where is the code to validate", drop_stopwords=True) == ["validate"]
 
 
-def test_extract_comments_skips_docstrings() -> None:
-    source = '''
-def f():
-    """docstring with # not a comment"""
-    # real comment about checkout
-    return 1
-'''
-    assert "real comment about checkout" in extract_comments(source)
-    assert "docstring" not in extract_comments(source)
-
-
-def test_build_fts_document_splits_symbol_name() -> None:
+def test_build_fts_document_covers_path_name_docstring_code_and_comments() -> None:
     chunks = chunk_python_file(CHECKOUT_PATH)
-    target = next(chunk for chunk in chunks if chunk.name == "checkCheckoutFields")
-    document = build_fts_document(target)
+    target = replace(next(chunk for chunk in chunks if chunk.name == "checkCheckoutFields"), file_path="shop/checkout.py")
+    document = build_fts_document(target).split()
 
-    assert "checkout" in document.name.split()
-    assert "fields" in document.name.split()
-    assert "checkout" in document.identifiers.split()
-    assert "form" in document.docstring.casefold()
-    assert "checkout form" in document.comments.casefold()
+    assert {"shop", "checkout", "field", "form"} <= set(document)
+    assert document.count("checkout") > 1  # name, path, code and comment occurrences all count
 
 
 def test_prepare_fts_query_removes_stopwords_and_uses_or() -> None:
-    assert prepare_fts_query("where is the checkout form") == "checkout OR form"
+    assert prepare_fts_query("where is the checkout form") == '"checkout" OR "form"'
     assert prepare_fts_query("   ") is None
 
 
@@ -89,6 +72,32 @@ def test_checkout_form_finds_check_checkout_fields_without_embeddings(
         store.migrate()
         for hit in hits:
             assert store.get_vector(hit.chunk_id) is None
+
+
+def test_pasted_full_message_is_a_valid_query(tmp_path: Path) -> None:
+    """Agents pass the user's whole message (LOG 2026-12-07): code, tracebacks and FTS5 syntax must not break it."""
+
+    message = '''Where do we validate the checkout form?
+
+Submitting with an empty email still goes through:
+
+```
+Traceback (most recent call last):
+  File "app.py", line 12, in submit
+ValueError: missing "email"
+```
+I tried NEAR(checkout form) AND "quotes" OR {braces} [x] ~tilde* ^caret: col:on -- no luck.'''
+    store_path = tmp_path / "csearch.db"
+    chunks = [
+        replace(chunk, file_path="checkout.py") for chunk in chunk_python_file(CHECKOUT_PATH)
+    ]
+    with IndexStore(store_path) as store:
+        store.migrate()
+        store.replace_file_chunks("checkout.py", chunks)
+        hits = search_bm25(store, message, limit=5)
+
+    assert hits
+    assert hits[0].name == "checkCheckoutFields"
 
 
 def test_lexical_retrieval_end_to_end_on_fixture_repo(tmp_path: Path) -> None:

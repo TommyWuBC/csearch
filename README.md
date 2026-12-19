@@ -47,14 +47,14 @@ see [evals](#evals) below, which are honest about that.
 ```mermaid
 flowchart LR
     W["walk<br/>.gitignore + vendor filters"] --> C["chunk<br/>ast / tree-sitter"]
-    C --> L["FTS5 table<br/>split identifiers, docstrings, comments"]
-    C --> E["embed<br/>jina-embeddings-v2-base-code"]
+    C --> L["FTS5 table<br/>path, name and every code word"]
+    C --> E["embed<br/>granite-embedding-small-english-r2"]
     E --> V["sqlite-vec table"]
     Q(["query"]) --> BM["BM25 top 40"]
     Q --> VS["vector top 40"]
     L --> BM
     V --> VS
-    BM --> F["reciprocal rank fusion<br/>k = 60"]
+    BM --> F["reciprocal rank fusion<br/>k = 60, path prior"]
     VS --> F
     F --> X["explain + JSON schema v1.0"]
 ```
@@ -64,9 +64,9 @@ flowchart LR
 | Walk | Supported suffixes only (`.py .ts .tsx .js .jsx`). Honors `.gitignore`; always skips `node_modules/`, `dist/`, `build/`, `coverage/`, `.venv/`, lockfiles and `*.min.js`. | `core/walk.py` |
 | Chunk | Python via the stdlib `ast`; TS/TSX/JS via tree-sitter. One module chunk per file plus one chunk per function, class and method. Long definitions are split at 1,500 tokens with 150 tokens of overlap. | `core/chunker/` |
 | Index | SHA-256 per file; unchanged files are skipped, changed files have their chunk, FTS and vector rows replaced, deleted files are removed. The embedding model name and dimension are recorded, and a mismatched query is refused. | `core/engine.py`, `core/index/store.py` |
-| Lexical | Identifiers split on camelCase, snake_case, kebab-case and digit boundaries. Queries drop stopwords and are OR-joined so filler words don't zero out results. | `core/index/lexical.py` |
-| Dense | `jinaai/jina-embeddings-v2-base-code` (768-d) through sentence-transformers. Texts are batched by length (16 / 4 / 1) after a long-context batch tried to allocate about 103 GB. | `core/index/embedder.py` |
-| Fuse | RRF over the top 40 from each leg. | `core/search/fuse.py` |
+| Lexical | One FTS5 column per chunk holding its path, name, docstring and every code word with its counts: whole compound words plus their camelCase / snake_case parts, lowercased and lightly stemmed. Queries go through the same tokenizer, drop stopwords and question filler, and are OR-joined so filler words don't zero out results. | `core/index/lexical.py` |
+| Dense | `ibm-granite/granite-embedding-small-english-r2` (47M parameters, 384-d, revision pinned) through sentence-transformers. Texts are batched by length (16 / 4 / 1) after a long-context batch tried to allocate about 103 GB. | `core/index/embedder.py` |
+| Fuse | RRF over the top 40 from each leg, then a path prior: tests, examples, docs and generated code ×0.3, `__init__.py` / `index.ts` / `.d.ts` re-export files ×0.6. | `core/search/fuse.py` |
 | Explain | Deterministic, not generated: "Matched by matching identifiers or documentation terms and semantic similarity." | `core/search/explain.py` |
 
 `core/` is headless: it never prints, reads argv or assumes a working directory. The CLI is
@@ -115,7 +115,7 @@ defined in `core/schema.py` (abridged):
 {
   "schema_version": "1.0",
   "query": "where do we validate the checkout form",
-  "index_meta": { "embedding_model": "jinaai/jina-embeddings-v2-base-code", "stale_files": 0, "...": "..." },
+  "index_meta": { "embedding_model": "ibm-granite/granite-embedding-small-english-r2", "stale_files": 0, "...": "..." },
   "results": [
     {
       "rank": 1,
@@ -165,7 +165,7 @@ How to read this:
   will call a result. That labeled dataset is the next ticket.
 - **The CI "dense" leg is not the real model.** To stay key-free and download-free, CI
   embeds with `eval-token-hashing-v1`, a deterministic token-hashing embedder. The dense
-  and hybrid rows measure the plumbing, not jina-code's semantic quality.
+  and hybrid rows measure the plumbing, not the real model's semantic quality.
 - The baseline is token overlap, not literal ripgrep. A ripgrep baseline and a
   human-labeled dataset are the next open ticket.
 
