@@ -1,8 +1,9 @@
 """Build benchmark v1 (see PLAN.md): instances → snapshot manifests, chunks (product tree-sitter chunker) and ground
 truth = the innermost non-module chunks a real change edited, at the commit before the change.
 
-  uv run --with pyarrow python experiments/2026-11-research/build.py [swe] [poly] [fresh]
-Writes .work/bench/queries.jsonl (rows for the sets built in this run replace earlier rows of those sets).
+  uv run --with pyarrow python experiments/2026-11-research/build.py [swe] [poly] [fresh]  (or: train, or: hold)
+Writes .work/bench/queries.jsonl (rows for the sets built in this run replace earlier rows of those sets); train and
+hold go to their own files, and every hold question is in split "hold".
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from lib import BENCH, SNAP, TRAIN, chunk_db, git, path_prior, repo_dir, slug
+from lib import BENCH, HOLD, HOLD2, HOLD3, SNAP, TRAIN, chunk_db, git, path_prior, repo_dir, slug
 
 from csearch.core.chunker import registered_suffixes
 from csearch.core.chunker.base import chunk_source, language_for_path
@@ -23,8 +24,8 @@ from csearch.core.walk import _ALWAYS_IGNORED_DIRS, _ALWAYS_IGNORED_FILES
 
 DATA = Path(__file__).resolve().parent / ".work/datasets"
 SUFFIXES = registered_suffixes()
-MAX_GOLD = {"swe": 5, "poly": 5, "fresh": 3, "train": 3}
-CAP = {"swe": 30, "poly": 30, "fresh": 40, "train": 250}
+MAX_GOLD = {"swe": 5, "poly": 5, "fresh": 3, "train": 3, "hold": 3, "hold2": 3, "hold3": 3}
+CAP = {"swe": 30, "poly": 30, "fresh": 40, "train": 250, "hold": 40, "hold2": 40, "hold3": 40}
 FRESH = ["django/django", "pandas-dev/pandas", "pydantic/pydantic", "scikit-learn/scikit-learn", "sveltejs/svelte",
          "vitejs/vite", "n8n-io/n8n", "excalidraw/excalidraw"]
 FRESH_SINCE, FRESH_UNTIL = "2026-08-01", "2026-11-22"
@@ -221,6 +222,33 @@ def train_instances():
     yield from fresh_instances(TRAIN_REPOS, "2022-03-01", "2026-07-31", "train")
 
 
+HOLD_REPOS = ["ansible/ansible", "sqlalchemy/sqlalchemy", "wagtail/wagtail", "streamlit/streamlit",
+              "microsoft/playwright", "nuxt/nuxt", "vitest-dev/vitest", "facebook/react"]  # mermaid: merge commits only
+
+
+def hold_instances():
+    # Same mining as the fresh set, on repos never used for any decision (clone_hold.sh).
+    yield from fresh_instances(HOLD_REPOS, "2026-08-01", "2026-11-26", "hold")
+
+
+HOLD2_REPOS = ["apache/airflow", "zulip/zulip", "saleor/saleor", "mitmproxy/mitmproxy", "tldraw/tldraw", "babel/babel",
+               "outline/outline", "directus/directus"]  # never used before 2026-11-29 (clone_hold2.sh)
+
+
+def hold2_instances():
+    # Same mining and window as the first holdout, on 8 further unused repos.
+    yield from fresh_instances(HOLD2_REPOS, "2026-08-01", "2026-11-26", "hold2")
+
+
+HOLD3_REPOS = ["python/mypy", "mlflow/mlflow", "PrefectHQ/prefect", "langchain-ai/langchain", "puppeteer/puppeteer",
+               "bokeh/bokeh", "TryGhost/Ghost", "payloadcms/payload"]  # LOG.md 2026-11-29 (day); storybook: merge commits only; optuna: 1 question
+
+
+def hold3_instances():
+    # Same mining and window as both holdouts, on 8 further unused repos.
+    yield from fresh_instances(HOLD3_REPOS, "2026-08-01", "2026-11-26", "hold3")
+
+
 def fresh_instances(repos=None, since=None, until=None, set_name="fresh"):
     for repo in repos or FRESH:
         try:
@@ -264,10 +292,12 @@ def _selfcheck() -> None:
 def main() -> None:
     _selfcheck()
     sets = sys.argv[1:] or ["swe", "poly", "fresh"]
-    loaders = {"swe": swe_instances, "poly": poly_instances, "fresh": fresh_instances, "train": train_instances}
-    if "train" in sets and sets != ["train"]:
-        raise SystemExit("build the train set on its own: it goes to a separate file")
-    out = TRAIN if sets == ["train"] else BENCH
+    loaders = {"swe": swe_instances, "poly": poly_instances, "fresh": fresh_instances, "train": train_instances,
+               "hold": hold_instances, "hold2": hold2_instances, "hold3": hold3_instances}
+    for own in ("train", "hold", "hold2", "hold3"):
+        if own in sets and sets != [own]:
+            raise SystemExit(f"build the {own} set on its own: it goes to a separate file")
+    out = {"train": TRAIN, "hold": HOLD, "hold2": HOLD2, "hold3": HOLD3}.get(sets[0], BENCH) if len(sets) == 1 else BENCH
     kept = [json.loads(line) for line in out.read_text().splitlines()] if out.exists() else []
     kept = [r for r in kept if r["set"] not in sets]
     for name in sets:
@@ -291,7 +321,8 @@ def main() -> None:
                     drops["no_gold" if not gold else "too_many_gold"] += 1
                     continue
                 inst = {k: v for k, v in inst.items() if k != "patch"}
-                inst.update(gold=gold, split="dev" if h("split:" + inst["id"]) % 3 == 0 else "test",
+                split = name if name in ("hold", "hold2", "hold3") else "dev" if h("split:" + inst["id"]) % 3 == 0 else "test"
+                inst.update(gold=gold, split=split,
                             tags=tags_for(inst["query"], gold))
                 kept.append(inst)
                 n += 1

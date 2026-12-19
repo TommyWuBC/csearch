@@ -14,7 +14,7 @@ import time
 
 import numpy as np
 from index import Units
-from lib import VEC, queries, slug
+from lib import VEC, lookup_all, queries, slug
 
 CR_Q = "Represent this query for searching relevant code: "
 QWEN_Q = "Instruct: Given a question about a codebase, retrieve the code that implements it\nQuery: "
@@ -26,11 +26,36 @@ MODELS = {  # name: (hf id, query prefix, max tokens; None = static model2vec)
     # 137M nomic-bert models with custom modeling code: pinned revisions (trust_remote_code runs that file)
     "swerank-small": ("Salesforce/SweRankEmbed-Small@745d2a06103a66d3cfa600aa52fc0d3523010daa", CR_Q, 512),
     "coderank": ("nomic-ai/CodeRankEmbed@3c4b60807d71f79b43f3c4363786d9493691f8b1", CR_Q, 512),
+    # csearch's shipped default, loaded through the product's own LocalEmbedder (same pinned weights + remote code)
+    "jina-code": ("csearch:LocalEmbedder", "", None),
 }
 
 
 def load(name: str):
     hf, qp, max_len = MODELS[name]
+    if hf == "csearch:LocalEmbedder":
+        # Shipped weights + pinned remote code, but fp16, capped length and small slices: the product's fp32/8192-token
+        # settings exhausted laptop memory on long texts (2026-12-08). Chunks are split near 1,500 tokens anyway.
+        import torch
+        from csearch.core.index.embedder import _PINNED
+        from sentence_transformers import SentenceTransformer
+
+        jina = "jinaai/jina-embeddings-v2-base-code"  # by name: the product default may change (2026-12-09)
+        pin, code = _PINNED[jina], {}
+        code["code_revision"] = pin["code_revision"]
+        m = SentenceTransformer(jina, device="mps", revision=pin["revision"], trust_remote_code=True,
+                                model_kwargs={**code, "torch_dtype": torch.float16}, config_kwargs=code)
+        m.max_seq_length = int(os.environ.get("MAXLEN", 2048))
+        bs = int(os.environ.get("BATCH", 4))
+
+        def enc(xs, q=False):
+            out = []
+            for i in range(0, len(xs), 256):
+                out.append(m.encode(list(xs[i:i + 256]), batch_size=bs, normalize_embeddings=True))
+                torch.mps.empty_cache()
+            return np.concatenate(out) if out else np.zeros((0, 768), np.float32)
+
+        return enc
     if max_len is None:
         from model2vec import StaticModel
 
@@ -53,7 +78,9 @@ def norm(a) -> np.ndarray:
 
 def main() -> None:
     name, tpl, *repos = sys.argv[1:]
-    qs = queries()
+    qs = queries() + queries("hold") + queries("hold2") + queries("hold3") + lookup_all()
+    if os.environ.get("QSPLITS"):  # embed only these splits' queries (keeps a one-off model run small)
+        qs = [q for q in qs if q.get("split") in os.environ["QSPLITS"].split(",")]
     repos = repos or sorted({q["repo"] for q in qs})
     enc = None
     qpath = VEC / f"q.{name}.npz"
@@ -67,11 +94,16 @@ def main() -> None:
 
         qx = json.loads((CACHE / f"qx.{hyde}.json").read_text())
         hpath = VEC / f"q.{name}.hyde-{hyde}.npz"
-        sel = [q for q in qs if q["id"] in qx]
-        enc = enc or load(name)
-        texts = [" ".join(qx[q["id"]]["terms"]) + "\n" + qx[q["id"]]["code"] for q in sel]
-        np.savez(hpath, ids=np.array([q["id"] for q in sel]), v=norm(enc(texts)).astype(np.float16))
-        print(f"hyde {hyde}: {len(sel)} query snippets embedded", flush=True)
+        # Append only: re-embedding in new batches shifts existing vectors slightly and would stale every pick cache.
+        have_h = dict(np.load(hpath, allow_pickle=True).items()) if hpath.exists() else {"ids": np.array([]), "v": None}
+        known = set(have_h["ids"].tolist())
+        sel = [q for q in qs if q["id"] in qx and q["id"] not in known]
+        if sel:
+            enc = enc or load(name)
+            v = norm(enc([" ".join(qx[q["id"]]["terms"]) + "\n" + qx[q["id"]]["code"] for q in sel])).astype(np.float16)
+            ids = np.concatenate([have_h["ids"], np.array([q["id"] for q in sel])])
+            np.savez(hpath, ids=ids, v=v if have_h["v"] is None else np.concatenate([have_h["v"], v]))
+        print(f"hyde {hyde}: {len(sel)} new query snippets embedded ({len(known)} kept)", flush=True)
         return
     if todo_q:
         enc = enc or load(name)

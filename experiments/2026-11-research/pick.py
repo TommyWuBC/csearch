@@ -3,6 +3,8 @@ failed calls are never cached; a changed candidate list (fingerprint) is re-aske
 
   uv run python experiments/2026-11-research/pick.py <name> <dev|test|all> '<first-stage spec>' [n=30] [model=haiku]
         [sets=swe,poly,fresh] [workers=6] [lines=40] [think=1: a few sentences of reasoning before the JSON]
+        [lean=1: minimal CLI context, see lib.claude] [focus=1: signature + query-matching lines instead of the
+        first lines, same line budget]
 Then score with: run.py <split> '<same spec> pick=<name>'
 """
 
@@ -10,15 +12,16 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
-import subprocess
 import sys
-import time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from lib import CACHE, queries
-from run import Repo, candidate_fingerprint, parse, rank
+import numpy as np
+from index import toks
+from lib import CACHE, claude, queries
+from run import Repo, candidate_fingerprint, parse, qx_cache, rank
 
 PROMPT = """A developer searched the "{repo}" codebase with this request:
 <request>
@@ -36,42 +39,93 @@ THINK = ("First, in at most three short sentences, reason about which behaviour 
          "where it would be fixed or implemented. Then, on the last line, output JSON:")
 
 
-def prompt_for(repo: str, query: str, cands: list[tuple[int, dict]], lines: int, think: bool = False) -> str:
+def excerpt(text: str, lines: int, weight: dict[str, float] | None = None, name: str = "") -> str:
+    """The first `lines` lines; with `weight` (query token -> idf), the first line, the signature (first line
+    defining `name`) and the best-matching lines with their neighbours, in source order, "..." marking skipped lines.
+    Never uses the gold answer."""
+    rows = text.splitlines()
+    if weight is None or len(rows) <= lines:
+        return "\n".join(rows[:lines])
+    short = re.escape(name.rsplit(".", 1)[-1])
+    defines = re.compile(rf"(?<![\w$]){short}\s*[(:=<{{]|\bclass\s+{short}\b") if short else None
+    # The index puts a dedented docstring before the code, so the signature is not always the first line.
+    sig = next((i for i, r in enumerate(rows) if defines and defines.search(r)), 1)
+    keep = {0, sig} if lines > 1 else {0}
+    # sorted: set order changes with PYTHONHASHSEED, and float sums in that order flipped near-ties between runs
+    score = [sum(weight.get(t, 0.0) for t in sorted(set(toks(r)))) for r in rows]
+    for i in sorted(range(1, len(rows)), key=lambda i: (-score[i], i)):
+        if len(keep) >= lines or score[i] <= 0:
+            break
+        keep.update(j for j in (i, i - 1, i + 1)[:lines - len(keep)] if 0 <= j < len(rows))
+    for i in range(len(rows)):  # unused budget (few matches) goes to the top lines
+        if len(keep) >= lines:
+            break
+        keep.add(i)
+    out, prev = [], -1
+    for i in sorted(keep):
+        if i != prev + 1:
+            out.append("    ...")
+        out.append(rows[i])
+        prev = i
+    return "\n".join(out + (["    ..."] if prev < len(rows) - 1 else []))
+
+
+def focus_weights(repo: Repo, text: str, keys: np.ndarray) -> dict[str, float]:
+    """Query token -> idf over the queried snapshot's unit texts only (keys), like BM25.scores."""
+    bm = repo.bm25(False)
+    active = np.zeros(bm.n, bool)
+    active[keys] = True
+    n, out = int(active.sum()), {}
+    for t in set(toks(text, drop_stop=True)):
+        df = int(active[bm.post[t][0]].sum()) if t in bm.post else 0
+        if df:
+            out[t] = math.log(1 + (n - df + 0.5) / (df + 0.5))
+    return out
+
+
+def prompt_for(repo: str, query: str, cands: list[tuple[int, dict]], lines: int, think: bool = False,
+               weight: dict[str, float] | None = None) -> str:
     limit = min(6000, MAX_CODE_CHARS // max(len(cands), 1))
-    body = "\n\n".join(f"### id={i} {c['file']}:{c['start']} {c['name']}\n" + "\n".join(c["text"].splitlines()[:lines])[:limit]
+    body = "\n\n".join(f"### id={i} {c['file']}:{c['start']} {c['name']}\n" + excerpt(c["text"], lines, weight, c["name"])[:limit]
                        for i, c in cands)
     q = query if len(query) <= MAX_QUERY else query[:MAX_QUERY] + "\n[...]"
     p = PROMPT.format(repo=repo, query=q, n=len(cands), body=body)
     return p.replace("Output only JSON:", THINK, 1) if think else p
 
 
-def ask(prompt: str, n: int, model: str) -> dict:
-    """One retry for a malformed reply (e.g. an out-of-range id); quota and CLI errors still stop the run."""
-    try:
-        return _ask_once(prompt, n, model)
-    except ValueError:
-        return _ask_once(prompt, n, model)
-
-
-def _ask_once(prompt: str, n: int, model: str) -> dict:
-    t0 = time.monotonic()
-    out = subprocess.run(["claude", "-p", "--model", model, "--tools", "", "--no-session-persistence",
-                          "--setting-sources", "user", "--output-format", "json"], input=prompt, capture_output=True, text=True, timeout=600)
-    try:
-        env = json.loads(out.stdout)
-    except json.JSONDecodeError as exc:
-        raise RuntimeError(f"Claude returned no JSON (exit {out.returncode}): {(out.stderr or out.stdout)[-200:]}") from exc
-    if out.returncode or env.get("is_error"):
-        raise RuntimeError(f"Claude failed (exit {out.returncode}): {str(env.get('result') or out.stderr)[:200]}")
-    found = re.findall(r'\{\s*"best"\s*:\s*\[[^\]]*\]\s*\}', env.get("result", ""))  # last one; reasoning may hold braces
+def parse_best(text: str, n: int) -> list[int]:
+    found = re.findall(r'\{\s*"best"\s*:\s*\[[^\]]*\]\s*\}', text)  # last one; reasoning may hold braces
     if not found:
         raise ValueError("No ranking JSON returned")
     best = json.loads(found[-1])["best"]
+    if isinstance(best, list):  # small local models sometimes quote the ids ("12"); same ids, same meaning
+        best = [int(i) if isinstance(i, str) and i.isdigit() else i for i in best]
     if (not isinstance(best, list) or len(best) != min(5, n)
             or any(type(i) is not int or not 0 <= i < n for i in best) or len(set(best)) != len(best)):
         raise ValueError(f"bad ids {best}")
-    return {"ids": best, "wall_s": round(time.monotonic() - t0, 2), "cost_usd": env.get("total_cost_usd"),
-            "usage": env.get("usage")}
+    return best
+
+
+def ask(prompt: str, n: int, model: str, lean: bool = False) -> dict:
+    """One retry for a malformed reply (e.g. an out-of-range id); quota and CLI errors still stop the run.
+    Cost and time include the failed attempt."""
+    cost = wall = 0.0
+    for attempt in (1, 2):
+        env, seconds = claude(prompt, model, lean)
+        cost, wall = cost + (env.get("total_cost_usd") or 0.0), wall + seconds
+        try:
+            ids = parse_best(env.get("result", ""), n)
+        except ValueError:
+            if attempt == 2:
+                raise
+            continue
+        return {"ids": ids, "wall_s": round(wall, 2), "cost_usd": cost, "usage": env.get("usage"), "attempts": attempt}
+
+
+def candidate(u, r: int) -> dict:
+    text = u.texts[u.key[r]]
+    return {"file": u.file[r], "start": int(u.start[r]), "name": u.name[r],
+            "text": text.split("\n", 1)[1] if "\n" in text else ""}
 
 
 def save(path, cache):
@@ -84,6 +138,7 @@ def main() -> None:
     name, split, spec = sys.argv[1:4]
     args = dict(a.split("=", 1) for a in sys.argv[4:] if "=" in a)
     n, model, lines = int(args.get("n", 30)), args.get("model", "haiku"), int(args.get("lines", 40))
+    lean = args.get("lean") == "1"
     sets = tuple(args["sets"].split(",")) if "sets" in args else None
     path = CACHE / f"pick.{name}.json"
     cache = json.loads(path.read_text()) if path.exists() else {}
@@ -97,11 +152,14 @@ def main() -> None:
         u = repo.u
         for q in qs:
             top = rank(repo, q, cfg, k=n)
-            cands = [(j, {"file": u.file[r], "start": int(u.start[r]), "name": u.name[r],
-                          "text": u.texts[u.key[r]].split("\n", 1)[1] if "\n" in u.texts[u.key[r]] else ""})
-                     for j, r in enumerate(top)]
-            prompt = prompt_for(repo_name.split("/")[1], q["query"], cands, lines, args.get("think") == "1")
-            fp = hashlib.sha1(f"{model}\n{prompt}".encode()).hexdigest()
+            cands = [(j, candidate(u, r)) for j, r in enumerate(top)]
+            weight = None
+            if args.get("focus") == "1":
+                x = qx_cache(cfg["qx"]).get(q["id"], {}) if cfg.get("qx") else {}
+                weight = focus_weights(repo, "\n".join([q["query"], " ".join(x.get("terms", [])), x.get("code", "")]),
+                                       u.key[u.rows(q["commit"])])
+            prompt = prompt_for(repo_name.split("/")[1], q["query"], cands, lines, args.get("think") == "1", weight)
+            fp = hashlib.sha1(f"{model}{' lean' if lean else ''}\n{prompt}".encode()).hexdigest()
             candidates = candidate_fingerprint(u, q, top)
             if cache.get(q["id"], {}).get("fingerprint") == fp:
                 cache[q["id"]]["candidates"] = candidates
@@ -111,7 +169,7 @@ def main() -> None:
     save(path, cache)
     failures, completed = [], 0
     with ThreadPoolExecutor(int(args.get("workers", 6))) as pool:
-        futures = {pool.submit(ask, prompt, len(units), model): (qid, units, fp, candidates)
+        futures = {pool.submit(ask, prompt, len(units), model, lean): (qid, units, fp, candidates)
                    for qid, prompt, units, fp, candidates in jobs}
         for future in as_completed(futures):
             if future.cancelled():
@@ -125,7 +183,7 @@ def main() -> None:
                     pending.cancel()
                 continue
             cache[qid] = {"best": [list(units[i]) for i in res.pop("ids")], "fingerprint": fp, "spec": spec,
-                          "model": model, "n": n, "lines": lines, "candidates": candidates, **res}
+                          "model": model, "n": n, "lines": lines, "lean": lean, "candidates": candidates, **res}
             save(path, cache)
             completed += 1
     print(f"pick.{name}: queued {len(jobs)}, completed {completed}, failed {len(failures)}, "

@@ -226,3 +226,312 @@ Overnight, autonomous, per the human's request. Branch `explore/accuracy-and-ab`
 
 **Verification:** 13 research integrity tests pass. No product code, dependency, default or benchmark change. The
 frozen benchmark hash is unchanged.
+
+
+## 2026-11-27 — Codex — Independent assessment of the overnight search experiment
+
+Read Claude's latest RESULTS/LOG/PLAN and the relevant retrieval, picker, agent, judge, and reranker implementation.
+Recomputed the existing 481-question test caches without running any new configuration or model: headline numbers
+and paired sign tests reproduce. The two-call picker misses first place on 144 questions whose gold function is
+already in its 50-candidate pool; 92 first-place misses are in the correct file. Recommended a bounded pass on
+measurement, inference overhead, richer excerpts, and inspecting finalists, followed by a new frozen holdout and
+an end-to-end agent A/B. Full evidence, six proposed research tasks with difficulty/verification, and sources are
+appended to experiments/2026-11-research/LOG.md; machine-computed checks are in its .work/review-20261127.json.
+
+Flagged reporting/accounting limits without silently changing metrics or scores: overly narrow uncertainty,
+strict versus lenient accuracy, unequal headline sample sizes, partial timing scope, retry cost/time discarded on
+malformed model responses, and the undocumented training-cutoff assumption. Confirmed installed CLI supports a
+custom system prompt; bare mode requires API/provider credentials, so it is not a subscription shortcut. No model
+calls, training, product changes, new benchmark, push, or merge. Documentation-only pass; no test suite rerun.
+
+
+## 2026-11-27 — Codex — Resume the frozen new-repository holdout study
+
+Claude's day experiments had progressed beyond the stale HANDOFF: finalist reading improved dev accuracy and six
+configurations were frozen for 303 new-repository questions. All embeddings/expansions were complete; quota stopped
+the agent reference at 51/60 and the new pick runs had not started. Verified frozen hashes, repository separation,
+and candidate readiness, preserved source snapshots, and completed the local baselines. Details and exact counts
+are in the research LOG. No inference settings changed and no old test split was retuned.
+
+Fixed partial-reference reporting and concurrent cache writing in agent.py, and silent question-set intersection
+in compare.py. Added tests for safe interrupted resume and matching denominators. Added confirm_holdout.py with a
+single-run lock, benchmark/source hashes, per-stage logs/status, stop-on-failure behavior, and a generated report
+that refuses partial data and includes expansion/pick/finalist costs. Generator tests also verify finalist top-five
+invariance and full-stage totals. Full keyless and garbage-key suites: 95 passed / 1 existing opt-in skip; Ruff,
+diff check and Graphify update pass. Five new focused regressions; 22 research tests total.
+
+Detached coordinator PID 48522 waits for 4:05 PM Eastern Nov 27, then resumes the exact frozen H0–H5 plan.
+Authoritative state is experiments/2026-11-research/.work/hold-confirmation/state.json; complete output will be
+experiments/2026-11-research/HOLDOUT.md. It stops on another quota/error; completed calls remain resumable. No paid
+cluster jobs, product changes, default changes, commits, pushes, or merges. HANDOFF now points to the live state.
+
+
+## 2026-11-27 — Codex — Frozen holdout completed and verified
+
+Coordinator completed at 4:32 PM Eastern: all six stages, six complete 303-question configurations, and the full
+60-question agent reference. It exited successfully; no jobs remain. Regenerated HOLDOUT.md byte-for-byte without
+new model calls and verified all scheduled research source hashes. The primary frozen configuration comparison
+cleared its observed +5-point goal (+9.2 points); stronger Sonnet finalist added 6.9 points. The report contains
+same-question comparisons: accuracy gains hold, but recorded model latency does not beat the agent and full-task
+cost savings are still unmeasured. This is not G1 or approval to ship an LLM query mode. Updated HANDOFF to DONE
+and appended the generated tables and limitations to research LOG. No code changes or new tests in this status pass.
+
+
+## 2026-11-27 — Claude Code — Codex's proposals tested; holdout confirmed; clean timing
+
+The human asked to test Codex's review and push accuracy as far as possible. Dev-only work, then a new holdout.
+- **Lean calls** (`lib.claude`): ~21.5k → ~1k fixed tokens per call; cost −13–35% per stage, time unchanged on
+  real prompts, accuracy within noise. Also removes user plugins/hooks leaking into experiment calls.
+- **Noise floor:** an identical Haiku pick rerun moved dev top-1 by 5 points (59 → 54); 25% of top answers
+  change. Several earlier dev decisions were within this noise.
+- **Finalist pass** (`finalists.py`): the model reads the full code of the top 5 and re-orders them. Dev +11 points on
+  average; holdout +7.5 (Haiku) / +14.5 (Sonnet) over the same pick. Focused excerpts, voting and a 10-candidate
+  Haiku finalist did not help. Hidden thinking cannot be turned off through the CLI.
+- **Holdout** (303 questions, 8 new repos, predeclared; run to completion by Codex after my quota ran out, then
+  re-verified): best pipeline 65.7% top-1, about 1/6 of the agent's model cost; agent leads on the same 60 questions
+  (78% vs 62%). Clean timing: finalist pipelines take 14–16 s vs the agent's 12–13 s.
+- Fixed retry cost accounting (all attempts count), made HyDE embedding append-only, added `compare.py`,
+  `timing.py`, `clone_hold.sh`, the `hold` split, and tests (22 research tests; full suite 95 passed, 1 skipped).
+  Split two lines in `confirm_holdout.py` for Ruff; its report regenerates byte-for-byte.
+No product, default, schema or dependency change; nothing committed or pushed.
+
+
+## 2026-11-28 — Claude Code — First-principles and literature review (no experiments)
+
+The human asked to step back from trial and error and reason academically about code search. Wrote
+`experiments/2026-11-theory/`:
+- `REVIEW.md`: concept vs change localization; information and evidence sources; how each retrieval component works
+  and its theoretical limit; our pipeline as a cascade; hardware physics for local speed and memory; whether the
+  goals are achievable; a research agenda with stop rules.
+- `SOURCES.md`: about 25 papers, each marked by verification level.
+- `analysis.py`: reproduces our numbers from existing caches, with no model calls.
+
+Web reading was done through fetch agents; two PDFs were extracted to text as data. No product, default,
+dependency or benchmark change; nothing committed or pushed.
+
+
+## 2026-11-28 — Codex — Independent feasibility and literature review
+
+The human asked for a separate academic perspective alongside Claude, explicitly stepping back from method
+sweeps. Read the existing experiment code/results and method/evaluation sections of 12 primary papers, including
+CodeSearchNet, CoIR, SweRank, SweRank+, LocAgent, Agentless, HyDE, SPLADE v2, ColBERTv2, PLAID, Matryoshka, and
+FrugalGPT. Saved `experiments/2026-11-theory-codex/REVIEW.md`; left Claude's theory files untouched and unopened.
+The required shared handoff/devlog contained his short summary, disclosed in the review rather than claiming
+full blinding.
+
+Generated `EVIDENCE.md` from cached scored runs, with source hashes and assertions for question-set equality,
+finalist membership, and pool-coverage invariance. The exact partition is 28 initial-pool misses, 58 shortlist
+losses, 18 final ordering errors, and 199 successes. Perfect reordering of the same five cannot exceed 71.6%;
+the fixed 100-pool reaches only 90.8%, requiring 99.3% conditional selection to achieve 90% top-1 on this sample.
+These are finite-sample ceilings, not causal diagnoses or predictions of future accuracy.
+
+The review corrects an overstrong interpretation of earlier optimism: unexhausted architectural options do not
+prove the joint accuracy/latency/cost/memory target is attainable. It separates navigation from intervention
+localization, formalizes evidence loss and the value of another observation, and accounts for cold-start memory,
+index amortization, serial inference, conditional routing, and whole-task savings. Literature checks matter:
+SweRank's 12.5-second result uses a 7B reranker on an 80 GB A100; PLAID's reported search latency excludes query
+encoding. Neither establishes the desired laptop operating point. Existing shortlist losses also do not prove
+that longer snippets alone fix them.
+
+Recommendation: define the workload and resource contract, identify the evidence needed for unresolved choices,
+then select one falsifiable mechanism. No new experiments, training, inference, code changes, defaults, schemas,
+dependencies, or label changes. No pytest or Graphify update needed for documentation-only work; cached arithmetic,
+local links, and diff formatting checked. HANDOFF updated for later synthesis; nothing committed or pushed.
+
+## 2026-11-28 — Claude Code — Peer review of Codex's theory review
+Owner asked for a peer review of Codex's independent review and a combined direction. Wrote
+`experiments/2026-11-theory/PEER_REVIEW.md`. Codex's partition (28/58/18/199), matched-60 counts, arithmetic and
+spot-checked citations replicate. Accepted Codex's critique that Claude's "selection is limited by evidence" was
+confounded (list length 100 vs 5, thinking, prompt; dev excerpt tweaks were within noise) and corrected `REVIEW.md`
+summary point 5 and section 4. Adopted: task contract, the no-LLM-in-query-path conflict, SPLADE-doc. Objections:
+Codex omits the names-target split and agent cross-table, sets history aside unmeasured, and sizes vector payloads
+rather than reranker reading cost. Proposed: owner sets a task contract → one no-model diagnostic pass (hidden
+evidence, reachability, history AUC, unanswerable share) on dev + spent holdout → one mechanism → training only if
+misses are decisions over visible code. Documentation only; no model calls, code, or commits.
+
+## 2026-11-29 — Claude Code — Diagnostic pass, focused excerpts confirmed on a second holdout
+Owner said to continue overnight on the peer review's recommended direction. No-model diagnostics
+(`experiments/2026-11-theory/diagnose.py`, `dose.py`, hand labels in `LABELS.md`) showed the Haiku pick drops answers
+whose request-matching text sits below its 10-line excerpt (a dose-response that the full-code finalist does not
+share), file-level git history adds nothing over text, and pool misses are mostly unanswerable. Predicted and tested
+one fix, focused excerpts (`pick.py focus=1`; idf made snapshot-only per Codex's note, with a test): on the spent
+holdout, pick top-5 71.6 → 76.9% as predicted. Built `hold2` (8 unused repos, 300 questions, predeclared in LOG.md):
+pick top-5 76.0 → 82.3% (p<0.001), top-1 51 → 64%; with the Sonnet finalist 70.7 → 74.0% (p=0.10). Write-ups:
+`experiments/2026-11-theory/DIAGNOSIS.md`, RESULTS.md "Latest result". Tests 96 passed / 1 skipped; Ruff clean.
+About $26 of model calls (API-price estimates). Nothing committed or pushed.
+
+## 2026-11-29 day → 2026-11-30 (Claude Code): cheap agent beside the pipeline, confirmed on hold3
+
+Owner: "keep pushing… see how far we can realistically push it". Branch `explore/accuracy-and-ab`, uncommitted.
+- Free diagnostics (`experiments/2026-11-theory/remaining.py`, `pool.py`): the Sonnet agent's lead is answers
+  outside the 100-candidate pool; a deeper pool adds 1–5 points (`run.py depth=` option; the earlier "no gain past
+  100" was an RRF-top-100 artifact).
+- Haiku as a Claude Code agent: ~$0.008/search, ties the focused two-call pipeline (hold 63.0 vs 60.1, hold2 64.0
+  vs 64.0, hold3 57.5 vs 59.4).
+- Seeded agents (pipeline five in the prompt) failed: Haiku 37/60 vs pipeline 42; Sonnet 48 vs 47 at the same cost.
+- Union finalist (pick five + Haiku agent citations, Sonnet chooses): dev 69.3 → 75.9 / 74.0 → 78.3; **hold3
+  (new 320-question split, predeclared) 71.2 → 74.7%, p = 0.043**; Sonnet agent's 60: 45 vs 45 at a third of the
+  cost. Haiku finalist variant dropped (64.4%).
+- Fixed after scoring: focused excerpts depended on PYTHONHASHSEED (test added). Code: `agent.py seed=/locate`,
+  `finalists.py union=/reuse=`, `run.apply_pick(rows)`, hold3 support in build/lib/index/embed.
+- Spend ≈ $52 API-price estimates; one usage limit and one network outage, resumed from cache.
+
+## 2026-11-30 (Claude Code): running research record
+Owner asked for the process to be written up as we go. Created `experiments/RESEARCH_RECORD.md`: methods, timeline,
+per-phase details (11-25 product checks → hold3), integrity log, negative results, cost–accuracy frontier, threats to
+validity, pending decisions, artifact index, and a running log to append to. HANDOFF now tells every agent to update it.
+Also explained the "AI in search" decision (v1 rule: no generative LLM in the query path) to the owner.
+
+## 2026-11-30 evening (Claude Code): routed-design feasibility, multi-agent readiness
+- **Owner's ambition:** offline when confident with at least 90% right first, an agent otherwise also at least 90%,
+  and about 20 s max.
+- **Free analysis** (`experiments/2026-11-theory/route.py`, deadline simulation):
+  - no offline confidence rule reaches 90% (best 53–82% on 3–9% of requests);
+  - strict 90% on hard requests is unsupported (all methods ~75–78%);
+  - a 16 s agent deadline keeps U within 1–2 points at a ~18 s median.
+- **Readiness for Codex:** AGENTS.md points to `experiments/RESEARCH_RECORD.md`; HANDOFF Live is in the relay
+  format; chain scripts moved into the repo; a note that experiment model calls use the owner's Claude login (shared
+  limit).
+
+
+## 2026-12-04 — Codex — Integrity audit and lookup continuation started
+Owner requested an audit for possible sabotage, repair of verified issues, and continuation of Claude's work.
+Read current handoff/log and primary research on sabotage evaluations; neither the news nor a code defect alone
+establishes malicious intent. Baseline keyless tests: 98 passed, 1 skipped. Lookup O1 finished on Dec 1; Live was
+stale. Reviewing Qwen reranker truncation and unnecessary all-position logits before accepting its negative result.
+Input/label hashes saved under `.work/audit-2026-12-04/before.json`. No fresh-test scoring or label changes.
+
+
+## 2026-12-04 — Codex — Verified defects repaired; corrected dev experiment running
+Reranker now reserves its answer suffix, computes last-position logits only, disables unused KV cache, holds one
+repo index at a time, and checkpoints fingerprinted scores. Tests prove suffix survival, small real-Qwen equivalence,
+resume after interruption, and invalidation on changed inputs. Token inspection finds 0/4,400 dev pairs exceeded
+1,536 tokens; truncation did not explain old accuracy. New output is version=2, with original O1 preserved.
+A second verified defect: agent.locate selected short class fragments over their methods, unlike lookup's gold
+resolver. Eight citations across six dev questions affected. Matched cached scoring: A3 strict 51.1% -> 54.5%,
+pooled 76.1% unchanged; no new model calls or label edits. Old union-finalist results used the old mapping and
+must not be relabeled as corrected without refreshing their prompts. Added a regression test.
+Fixed local hook commands pointing at a nonexistent Linux Graphify path. Verified commands with an empty event.
+Repository split audit: 177 questions, 88 dev / 89 test, zero repo overlap, no ltest runs or answer-cache entries.
+Pooled labels require independent review (one sampled accepted wrapper contradicts the written rule); labels frozen.
+
+
+## 2026-12-05 — Codex — Corrected O1 complete; integrity audit checkpoint
+All 88 dev queries completed offline. Generated `audit-2026-12-04/comparison.{json,md}`: corrected O1 strict
+21/88 top-1 (23.9%), 45/88 top-5 (51.1%), exactly the same top-1 and ordered top-5 as original O1. L3 remains
+23/88 top-1 (26.1%). Corrected rerank-only median 9.5 s, p90 12.0 s; old LOG reports 48 s / 209 s, but this is a
+historical comparison, not a controlled timing experiment. No accuracy gain; do not promote this reranker or infer
+that every small model must fail. Audit and repairs in `experiments/2026-12-lookup/AUDIT.md`.
+Validation: 102 passed / 1 explicit real-model skip, with keys unset and garbage keys; Ruff and diff check pass.
+Frozen labels/benchmark unchanged; test split unused; Graphify AST update done. No jobs or relay remain running.
+Owner renewed independent work on Dec 5. Next bounded step: independently inspect pooled judgments using full
+source evidence before trusting the claimed ~85% acceptable-answer rate; preserve original labels and all results.
+
+
+## 2026-12-05 — Codex — Predeclared independent pooled-label audit
+Question: are the current pooled judgments reliable enough to support the claimed lookup accuracy? Sample the
+24 smallest SHA-256 hashes of `2026-12-05|id|unit` from all 171 unique development judgments, without filtering by
+old decision or configuration. Freeze the sample before reading candidate source. Review cards hide the old `ok`
+value and system identity; use query, full maintainer answers, and snapshot source. Apply the existing LOG rule,
+including its explicit class/method exception. Record accept / reject / uncertain with source-based reasons,
+then reveal old decisions and count agreement. Earlier six inspected positive examples are a known blinding
+limitation if sampled. This is a disagreement audit, not authoritative replacement labels or a new test-set score.
+Prediction: broad agreement, with disputes around class-level answers, wrappers, and insufficient query context.
+No new model configuration, provider calls, benchmark edits or `ltest` inspection. Preserve hashes and sample.
+
+
+## 2026-12-05 — Codex — Independent labels reviewed; source inspection repaired
+Frozen 24-case review: 19 agreements, 3 disagreements (2 previously rejected / 1 previously accepted), 2 uncertain.
+`LABEL_AUDIT.md` records protocol, source citations and partial-blinding limits; `pooled_audit_2026-12-05.jsonl`
+is independent audit evidence, not replacement benchmark labels. One rejected MLA class explains the cache at
+line 423, over 100 lines below its start; the old 12-line preview omitted that evidence. Added read-only
+`pool.py inspect` for complete snapshot source/all class fragments and full maintainer context; cards link to it.
+103 tests pass, 1 explicit skip, with absent and garbage keys; live inspection shows the previously omitted line.
+Next free diagnostic, before any new model configuration: count whether L3's top 50 contain strict gold, and how
+much of those gold candidates survives O1's first-60-lines/3,000-character rendering. Prediction: clipping affects
+some gold candidates; this can identify a mechanism to test, not establish that clipping causes accuracy errors.
+
+
+## 2026-12-05 — Codex — O2 predeclaration: query-focused evidence, same local reranker
+Free diagnostic (`audit-2026-12-05/evidence_coverage.json`): L3 top 50 has strict gold for 67/88 questions.
+31 questions have only clipped gold candidates (6 top-1 successes); 36 have a full gold candidate (15 successes).
+34/74 reachable gold candidates are clipped; 32 exceed 60 lines, 2 are character-only clipping. These groups differ
+in difficulty: the association is not causal evidence. L3 recall at depth 5/10/20/50/100 is 42/54/62/67/72 of 88.
+
+O2 changes only evidence rendering: reuse the existing deterministic query-IDF focused excerpt selector, retaining
+path/signature, matching lines and neighbors in source order. Keep the 60 selected-line / 3,000-character caps,
+Qwen3-Reranker-0.6B, instruction, L3 top 50, fp16 batch 8, and 1,536-token cap. Compute IDF from the query snapshot,
+never gold labels. Separate `render=focus` artifact and checkpoint; preserve O1 version=2. `ldev` only, offline.
+Prediction: >=3 additional top-1 successes over O1 (21/88), without >20% median rerank latency increase (9.5 s).
+Report wins/losses and movement in the pre-existing clipping groups. If accuracy does not improve, stop this
+rendering variant; do not tune its thresholds or spend ltest. No claim that success solves the 21 pool misses.
+
+
+## 2026-12-05 — Codex — O2 complete; checkpoint for the next independent pass
+Generated comparison: O1 strict 21/88 top-1, 45/88 top-5 -> focused O2 25/88,
+48/88; paired +4/-0. Rerank-only median/p90 9.5/12.0 s -> 9.6/12.2 s.
+Predeclared prediction met. All model/query/candidate identities match. Three gains are from previously clipped
+gold groups; three are in TRL and one in Zustand. Two old answers were already pooled-acceptable; two unjudged.
+Therefore this is four more exact-function hits, not proven four more useful answers. One trace exposes the actual
+KL-estimator formula omitted before. Keep the option for reproduction, not product promotion (still ~10 s).
+`EXCERPT_STUDY.md` has generated tables, win-by-win evidence and limitations. L3 is 23/88 top-1 without reranking.
+Final checks: 104 passed / 1 explicit model-download skip, keys unset and garbage keys; Ruff/diff checks pass;
+Graphify AST refreshed. Labels and lookup benchmark unchanged; ltest remains unused. No provider calls, downloads,
+product/default/dependency changes, commits or publishing. All experiment jobs finished, relay idle.
+Next: source-based autopsy of the 14 dev queries lacking a known acceptable L3 top-50 candidate; do not infer that
+all are true pool misses. Adjudicate policy disagreements before changing labels or claiming held-out usefulness.
+
+
+### 2026-12-05 — Codex — Post-review qualification: one disagreement is an identity ambiguity
+Verified HTTPX BaseClient.base_url is two indexed methods (getter 267–272, setter 274–276) under the same
+`file:symbol` result/judgment key. Old pool preview shows only the getter; my full-source audit saw the setter too.
+Thus case 3's frozen accept vote versus old reject is not a proven bad label. Kept the frozen decision file and
+qualified the report explicitly. The inspector now lists all indexed spans and warns about same-name definitions.
+Filed a separate versioned-identity/annotation follow-up; no frozen labels or result metrics changed. This also
+limits exact-location claims made from symbol-only research scoring. Final suite/lint rechecked after the change.
+
+
+## 2026-12-05 — Claude — held-out lookup confirmation (`ltest`, predeclared, scored once)
+Read Codex's audit (AUDIT/LABEL_AUDIT/EXCERPT_STUDY) first and folded it in: tightened pooled-judging procedure
+before any ltest card (30-line previews, full source before rejecting a truncated unit, "uncertain" kept separate).
+`pool.py`: ltest preview size, `judge <ok> <uncertain>`, counts + Wilson intervals in `score`, `paired` sign test.
+New `chains/ltest_chain.sh`. Results (acc@1 strict / acceptable / upper): offline 17/22/29, cheap AI 42/61/78, Haiku
+agent 39/62/79, best AI U 49/74/90; U vs cheap AI +15/−3. $3.70. Details: LOG.md, RESEARCH_RECORD. ltest is spent.
+Tests: tests/test_research_integrity.py 31 passed; ruff clean. No product/default/schema/dependency changes.
+
+## 2026-12-06/07 — Claude — fresh lookup set, context variant, offline local model
+Fresh held-out set built with v1 rules on 150 new repos: 86 questions / 41 repos (`lfresh`) plus the full-question
+variant (`lfreshc`). C1 on dev: title + question body as the query keeps the exact-function rate (58 vs 59%) but
+raises acceptable first answers for the best AI to 93% (vs 87.5%, n.s.). Offline push with a local 9B model (MLX,
+throwaway env, no product dependency): expansion alone hurts top 1; local pick 52% acceptable vs 47% plain offline
+(n.s.), ~24 s per search. New: `fresh_review.py`, `context.py`, `lib.local_llm`, `qx.parse_expansion`,
+`pool.py cards A+B`, `chains/fresh_chain.sh`. Final fresh-set predeclaration written (LOG 2026-12-07) before any
+fresh run. No product/default/schema/dependency changes.
+
+## 2026-12-07 — Claude — fresh-set confirmation scored
+Ran the predeclared chain on `lfresh`/`lfreshc` (22 min, no failures, $7.44), one blind judging pass (295
+candidates: 60 ok / 67 uncertain / 168 not), scored once. Best AI with the asker's full message: 83% acceptable
+first answers (73–89), 62% exact; title-only 65%. Full message vs title +17/−2 (p = 0.0007). Details LOG/RESEARCH_RECORD.
+Tests: research integrity 31 passed earlier today; no code changes since besides `pool.py cards A+B`.
+
+## 2026-12-08 — Claude — full-message query written into the plan; D1 started
+Owner gave sign-off ("I trust your judgement, go ahead"). AGENTS.md T17: the skill passes the user's whole request
+(question + pasted errors/code, links removed, ~1,200 chars) to `csearch query`. Verified the shipped CLI on a
+608-character pasted message (3 s, valid JSON, FTS5 syntax characters harmless) and added
+`test_pasted_full_message_is_a_valid_query`. Started D1 (dev): offline first stage + Haiku pick / Sonnet finalist,
+to see how much of the AI gain survives under rule I2. Full suite: 105 passed, 1 skipped, keys unset.
+D1 done (dev): offline first stage + AI pick ties the best pipeline (92% vs 93% with the full question). Fixed a
+`pool.cards` bug from yesterday's combined-pass change (single `~c` split listed nothing; fresh scoring unaffected).
+D2 (dev, 69 questions): shipped jina model vs research granite-small + prior. Top-100 coverage close (88 vs 93%
+with the full question); offline top-1 weaker (19 vs 29–30%). First embedding attempt overloaded the laptop;
+`embed.py jina-code` now fp16, 2,048-token cap, small slices; `chains/d2_embed.sh` runs one repo per process.
+
+## 2026-12-09 — Claude — D3: proposed default search setup (uncommitted, needs owner's yes)
+Product working tree: default model granite-small-r2 (pinned, no remote code); research path prior on the fused
+score; research keyword index (`lexical.words`, schema v3 single-column FTS rebuilt in place); `index --force`
+deletes and rebuilds. `evals/run_eval.py` gained `--embedder jina` / `--no-prior`; `evals/REPORT_G1.md`
+regenerated (hybrid r@5 0.481 → 0.635; G1 still FAIL on vocab_gap). Product-path eval of 44 dev questions
+(`experiments/2026-12-lookup/product_eval.py`): acc@1 9 → 30% (title), 18 → 39% (full question). The gain is the
+keyword index + prior; the model is accuracy-neutral, but faster and smaller. Full suite 109 passed, 1 skipped.
+D2 finished on all 88 (vllm, airflow, sympy embedded throttled, free memory >= 67%): full-question cov@100 84 vs
+89%, acc@1 20 vs 28% (n.s.); D2 rule unchanged. Scratch worktree of HEAD removed.

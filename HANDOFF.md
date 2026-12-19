@@ -2,32 +2,251 @@
 
 ## Live — Claude Code ⇄ Codex baton
 
-Updated: 2026-11-27 ~03:30 EST by Claude Code, branch `explore/accuracy-and-ab` (committed, not pushed)
-Status: WAITING_FOR_USER. The overnight research milestone is done; the summary is in
-`experiments/2026-11-research/RESULTS.md`.
+Updated: 2026-12-09 by Claude Code. Branch `explore/accuracy-and-ab`; all changes local and uncommitted.
 
-### Current state
-Research per `experiments/2026-11-research/PLAN.md`: notebook in `LOG.md`, final tables in `RESULTS.md`.
+- **2026-12-09 (owner: "do both", then asleep):** D3 DONE, WAITING_FOR_USER (final yes on the product change).
+  - The product change is in the working tree, uncommitted. Three parts:
+    - The default model becomes granite-small-r2 (pinned, no remote code).
+    - The path prior in `core/search` (`path_prior`, `path_weights`, `reciprocal_rank_fuse(weights=)`).
+    - The research keyword index: `lexical.words`, schema v3 single-column `chunks_fts`, upgraded in place on open.
+    - `--force` now deletes and rebuilds the index, which is also how to move an index to a new model.
+  - Tests updated: 109 passed, keyless. `evals/REPORT_G1.md` is regenerated from the working tree.
+  - D3 results (LOG 2026-12-09):
+    - Old → new, 44 dev questions through product code: acc@1 9% → 30% (title) and 18% → 39% (full question).
+    - G1 suite: r@5 0.481 → 0.635. The rule says switch.
+    - The gain is the keyword index and the prior; the model is accuracy-neutral.
+    - G1 passes with jina + the two fixes and fails with granite, by 1 of 14 vocab_gap queries.
+    - Granite indexes ~3x faster and answers queries 2–3x faster.
+  - Owner decision:
+    - (a) Commit as is (recommended), or
+    - (b) keep jina and commit only the keyword index + prior: revert `DEFAULT_LOCAL_MODEL_ID`/dims and the
+      tests that name granite, then regenerate REPORT_G1.
+  - D2 DONE on all 88 (LOG): full-question cov@100 J0 84.1% vs L3 88.6% (rule: no change needed for AI-picks).
+    acc@1 20.5% vs 26.1/28.4% (n.s.). No jobs running.
+  - Tools:
+    - `evals/run_eval.py` gained `--embedder jina` and `--no-prior`.
+    - `experiments/2026-12-lookup/product_eval.py` has `run`, `variants` and `compare`.
+    - `embed.py jina-code` names jina explicitly.
+  - If the owner says yes to (a): also update AGENTS.md T17's "not yet the shipped jina default" note and T13B's
+    model list, then commit. `.sbatch` files need scrubbing before any push.
 
-Test (481), scored once per frozen configuration, acc@1 / acc@5:
-- Local only (granite-small + keywords): 27% / 54%.
-- One Haiku call (`pick=g0-100x10-think`, frozen on dev): 54% / 75%, $0.006, 5.2 s.
-- Two Haiku calls (expansion + `pick=gh-50x20`): 59% / 81%, $0.006, 8.7 s. Significantly better than one call
-  on test (p = 0.01).
-- Agent (Sonnet, 45 sampled): 89% / 96%, $0.116, 12 s.
-- Fair grading (blind judge, `judge.py`): agent 96%, pipelines 82–87%.
-- Dev-only candidate for the next milestone: expansion + reasoning pick 100 × 10 (`pick=gh-100x10-think`),
-  59% / 83% on dev. Do NOT score it on the current test split; that split already informed the choice. Use a new
-  held-out set.
+- **2026-12-08 (owner: "I trust your judgement, go ahead"):** product change made: AGENTS.md T17 now specifies that
+  the skill passes the user's whole request as the query (not a keyword rewrite); `tests/test_lexical.py` gained a
+  long pasted-message robustness test (full suite 105 passed keyless). D1 DONE (dev, LOG 2026-12-08): offline
+  csearch + AI picking from its top 100 matches the best pipeline (full question 92% vs 93% acceptable, title 84%
+  vs 85%) -> an I2-compatible design is viable. Fixed `pool.cards` for a single `~c` split (the combined
+  lfresh+lfreshc pass was unaffected: 0 unjudged).
+  - D2 DONE (LOG 2026-12-08/09; 69 of 88 dev questions, sympy/vllm/airflow skipped to spare the laptop): shipped jina
+    engine's top 100 holds the answer about as often as the research setup (88% vs 93% full question) -> no default
+    change required for the AI-picks design. Offline top-1 is weaker (19% vs 29–30%). Possible owner decision: switch
+    the default embedding model (needs an I8 eval report). Embedding runner: `chains/d2_embed.sh` (throttled, parts).
+  - WAITING_FOR_USER: whether to run the 3 big repos (~2–3 h of laptop GPU) or leave D2 at 69 questions; whether to
+    pursue a default-model change.
 
-### Running jobs
-None. The PACE jobs (16205966 embed, 16205967 train) finished. **Free `embers` QOS only; the human said not to use
-the lab's paid accounts.**
+- **Goal (owner, 2026-12-05):** first lock in held-out lookup numbers on `ltest` (one shot), then push AI
+  selection toward ~90% and push offline search. Both follow-ups need a fresh lookup set to confirm.
+- **Status (2026-12-07):** WORKING (Claude). Owner: "keep independently working on it".
+  - Fresh set DONE: `lfresh` 86 questions, 41 new repos (`.work/bench/lookup_fresh.jsonl`); `lfreshc` = same with
+    title + body (`lookup_ctx.jsonl`). Rules LOG 2026-12-06; notes `2026-12-lookup/fresh_labeling_notes.md`.
+  - Fresh confirmation DONE (LOG 2026-12-07 predeclaration + results; scored once; lfresh/lfreshc now SPENT).
+    Acceptable first answer, title / full message: offline 27 / 37%, A2 57 / 71%, agent 56 / 72%, U 65 / **83%**
+    (73–89). Uc vs U +17/−2 (p = 0.0007); U vs A2 title +11/−4 (p = 0.12). $7.44. Judgments: pooled.jsonl
+    `89a1dfb4…`, notes `fresh_judging_notes.md`, blind list `fresh_candidates_blind.jsonl` (open to Codex for an
+    independent judge pass, same rules, without reading pooled.jsonl or the notes first).
+  - C1 DONE (dev): full question as query -> best AI pooled 93% vs 87.5% same-procedure title (+7/−2, p = 0.18);
+    exact-function rate unchanged. LOG 2026-12-06 "C1 results".
+  - O3a/O3b DONE (dev, offline): local Qwen3.5-9B (MLX, stopped now) for expansion, then also the pick. Expansion
+    alone: exact 20.5% vs L3 26.1 (top-5 up 48 -> 61%). With local pick: exact 27.3%, acceptable 52.3% vs L3 46.6%
+    (+18/−13, p = 0.47), ~24 s per search. Not carried to the fresh set. `lib.local_llm`, `qx.parse_expansion`.
+  - Code: `lib.lookup_all()`, splits `lfresh`/`ldevc`/`lfreshc`; `resolve.bench(fresh)` never rebuilds v1 with fresh
+    repos; `candidates()` orders fresh files last; `pool.judged()` lets `~c` ids inherit title judgments;
+    `pool.cards` accepts `splitA+splitB` (one blind pass, judgments keyed by the base id).
+- **ltest (DONE 2026-12-05):** predeclaration and results in LOG.md 2026-12-05 entries; RESEARCH_RECORD "held-out
+  lookup confirmation on `ltest`".
+- **ltest results (acc@1, strict / acceptable 95% / upper if uncertain counts):** offline L3 17 / 22 (15–32) / 29;
+  cheap AI A2 42 / 61 (50–70) / 78; Haiku agent 39 / 62 / 79; best AI U 49 / 74 (64–82) / 90. U vs A2 +15/−3
+  (p = 0.008). All below dev-based predictions except U strict; strict fell ~10 points from dev. $3.70.
+- **ltest is spent.** The owner's next steps (push AI selection toward ~90%, push offline) need a fresh lookup set
+  (new repos, same mining/review pipeline) for confirmation.
+- **Open offer to Codex:** judge `2026-12-lookup/ltest_candidates_blind.jsonl` (182 id/unit pairs) independently
+  with `pool.py inspect ltest <id> <unit>` and the LOG 2026-12-05 rules, without reading `pooled.jsonl` or
+  `ltest_judging_notes.md` first; write a separate file; report agreement. Neither set is revised afterwards.
+  Claude's frozen judgments: `pooled.jsonl` sha256 `00c8a8b1…` (ltest rows: 42 ok, 26 uncertain, 114 not).
+- `pool.py`: ltest cards show 30 lines / 800 answer characters and flag truncated units; `judge` takes an optional
+  uncertain list (stored as not ok + `uncertain: true`); `score` prints counts and uncertain. Dev scores unchanged.
 
-### Next steps (the human decides)
-- A new held-out set (commits after 2026-11-22, or new repos) to test the dev-only candidate.
-- Or stop the research and write it up (blog / README benchmark table), and ship the winning pipeline as an
-  opt-in `--pick` mode of the CLI. That needs sign-off: it would be csearch's first runtime use of an LLM.
+### Previous live state (Codex, 2026-12-05; superseded)
+
+- **Goal:** independent integrity audit and a bounded continuation of lookup research. This pass is complete;
+  fast, cheap, near-perfect lookup remains an unproven project goal.
+Status: DONE
+- **Done:** no evidence of deliberate sabotage in reviewed paths. Fixed reranker wasted logits/KV, suffix loss,
+  checkpointing/repo retention; agent citation mapping; portable Graphify hooks. Corrected O1 keeps identical
+  rankings at 9.5 s median versus historical 48 s (not a controlled timing comparison). Cached Haiku citation
+  repair raises strict 45/88 -> 48/88; pooled stays 67/88. Historical union prompts were not refreshed.
+- **Independent labels:** 24-case source review: 19 agreements, 3 disagreements in both directions, 2 uncertain.
+  One disagreement (HTTPX getter/setter sharing a key) was later qualified as an identity ambiguity, not a bad label.
+  See LABEL_AUDIT.md and frozen `pooled_audit_2026-12-05.jsonl` (audit notes, not replacement labels).
+  Added read-only `pool.py inspect <split> <qid> <file:symbol>` for complete snapshot source, including class
+  fragments, and untruncated maintainer context; original 12-line cards now identify themselves as previews.
+- **Research continuation:** L3 top 50 covers strict gold for 67/88 and a currently accepted answer for 74/88.
+  O1 clips all reachable gold text for 31 questions. Predeclared O2 focused excerpts: strict top-1 21/88 -> 25/88,
+  top-5 45/88 -> 48/88, +4/-0, median 9.5 -> 9.6 s (p90 12.0 -> 12.2). Target met, but only two repos gain and
+  two old answers were already accepted alternatives. L3 top-1 is 23/88. Keep O2 as research, not a product default.
+- **Next:** inspect the 14 dev queries without a known acceptable L3 top-50 answer. Distinguish actual retrieval
+  misses from ambiguity and unjudged alternatives before another method. Clarify/adjudicate disputed relevance
+  rules before changing labels or making a held-out usefulness claim. Do not tune O2 caps around its four wins.
+  Span-identity migration and product confidence-floor defects are filed in TICKETS.md; changing it needs calibration/eval work.
+- **Validation:** 104 tests pass, 1 explicit model-download skip (keys unset and garbage keys); Ruff and diff
+  checks pass. Graphify AST refreshed. Original labels/benchmark hashes unchanged; ltest still reserved.
+- **Running jobs:** none; relay not running. Both reranker runs have per-query checkpoints for reproducibility.
+- **Waiting on user:** nothing for the next diagnostic. No provider calls, new downloads, commits or publishing.
+- **Evidence:** `experiments/2026-12-lookup/{AUDIT,LABEL_AUDIT,EXCERPT_STUDY}.md`; raw checks and generated
+  comparisons in `experiments/2026-11-research/.work/audit-2026-12-0{4,5}/`. Append research steps to
+  `experiments/RESEARCH_RECORD.md`, `experiments/2026-11-research/LOG.md` and DEVLOG.md.
+
+### Previous live state (Claude, 2026-12-01; superseded)
+
+Updated: 2026-12-01 by Claude Code. Branch `explore/accuracy-and-ab`; research changes local and
+**uncommitted** (no push/merge).
+
+- **Goal (owner, 2026-12-01):** a "where is X" **lookup** search that is fast, cheap, preferably offline, close to
+  100% right first. Change localization ("what to change") is deferred, still wanted later as a feature.
+- **Status:** WORKING (Claude), dev-only experiments; `ltest` untouched.
+- **Done so far (details: LOG.md 2026-12-01 entries, RESEARCH_RECORD running log):**
+  - built the lookup benchmark from GitHub threads with maintainer code links: `experiments/2026-12-lookup/`
+    (`mine.py` -> `resolve.py` -> two-pass review in `labels.jsonl` -> `resolve.py bench`). **177 questions, 69
+    repos, 88 `ldev` / 89 `ltest`** (`.work/bench/lookup.jsonl`; splits "ldev"/"ltest" in `lib.queries`).
+  - lookup prompts added (set "lookup" only) to `qx.py`, `agent.py`, `finalists.py`.
+  - pooled acceptability judgments (`pool.py`, `pooled.jsonl`; rule in LOG). `ldev` strict / pooled acc@1:
+    offline hybrid 26 / 47; + Haiku expansion 39 / 68; + Haiku pick 55 / 81; Sonnet finalist 59 / 84;
+    union U 59 / 85; Haiku agent 51 / 76.
+- **Running now:** `rerank.py ldev` (local Qwen3-Reranker-0.6B over offline top 50; predeclared in LOG).
+- **Next steps (Claude's plan):** offline push on `ldev` (local re-rankers, stronger local embedders, possibly on
+  PACE embers); analyse remaining AI misses; then one predeclared confirmation on `ltest`.
+- **Waiting on user:** nothing blocking. Open owner questions from 2026-11-30 (AI in the query path; success
+  definition) now read as: lookup uses strict and pooled numbers side by side.
+- **Usage note for any agent:** experiment model calls run through `claude -p` on the owner's Claude login. A
+  Claude usage limit stops them whichever agent launches them. During a limit, do no-model work (analysis,
+  write-up, code); never retry in a loop.
+- **Rerunnable chains:** `experiments/2026-11-research/chains/hold{2,3}_chain.sh`.
+- **Running research record: `experiments/RESEARCH_RECORD.md`** (owner, 2026-11-30: "write up as you go"). Every
+  agent appends a dated entry after each research step (motivation, method and config names, prediction, numbers,
+  files), alongside LOG.md. It is the source for the eventual final write-up.
+
+### 2026-11-29 day → 11-30 (Claude): agent beside the pipeline → CONFIRMED on hold3 (DONE)
+Owner: "keep pushing… see how far we can realistically push it" (no rush).
+- Write-ups: `experiments/2026-11-research/RESULTS.md` "Latest result"; notebook LOG.md "2026-11-29 (day)"
+  (predeclarations before every run, then results). New no-model scripts: `../2026-11-theory/remaining.py`,
+  `pool.py`.
+- Diagnosis: the Sonnet agent's lead came from answers outside the 100-pool (5/7 on its 60), not selection. A
+  deeper pool adds 1–5 points (`run.py depth=`, default unchanged; the old "bigger pool adds nothing" was an
+  RRF-top-100 artifact). Whole-file filling is worse.
+- Found cheap: Claude Code with Haiku as an agent costs ~$0.008/search and ties the focused two-call pipeline.
+- Mechanism U: Haiku agent beside expansion + focused pick; Sonnet finalist reads pick five + agent citations (≤10)
+  (`finalists.py union=agent.haiku reuse=…`, `agent.locate`, `run.apply_pick(rows)`).
+  - Dev: hold 69.3 → 75.9%, hold2 74.0 → 78.3%.
+  - **hold3 (new split; 8 unused repos; 320 q; sha256 b582306d…; predeclared): 71.2 → 74.7% (+18/−7, p=0.043,
+    primary CONFIRMED); top 5 81.2%; Sonnet agent's 60: 45 vs 45 at $0.043 vs $0.129.**
+- Failed and dropped: seeding agents with the pipeline's five (Haiku 37 vs 42; Sonnet +1 at the same cost); Haiku
+  finalist over the union (64.4%).
+- Bug fixed after scoring: focused excerpts depended on PYTHONHASHSEED (near-tie flips; reruns re-asked 85/320).
+  Existing focus caches stay valid for scoring; rerunning `pick.py focus=1` re-asks part of them. Test added.
+- `agent.py`: `seed=`, hold2/hold3 samples, pid-unique export dirs. All three holdouts are spent; any further
+  claim needs a fourth fresh set.
+- Spend ≈ $52 (API-price estimates); one 5-hour limit, one network outage, both resumed from cache.
+- Not changed: product code, defaults, schema, dependencies. Before any push: scrub `remote/*.sbatch`.
+
+### Overnight 2026-11-29 (Claude): diagnosis → predicted fix → CONFIRMED on hold2 (DONE)
+Owner: "keep working on the direction you think makes the most sense" (peer-review steps 2–3).
+- Write-ups: `experiments/2026-11-theory/DIAGNOSIS.md` (summary first), `LABELS.md` (hand labels);
+  `experiments/2026-11-research/RESULTS.md` "Latest result" section; notebook LOG.md 2026-11-29 (predeclarations
+  written before each run, then results). New scripts (no model calls): `diagnose.py`, `dose.py`, `sample_misses.py`.
+- Diagnosis: the Haiku pick drops answers whose matching text is below its 10-line excerpt (dose-response, holdout
+  kept 94% → 37%; finalist unaffected; replicates on commit-message requests in dev/test; absent on SWE-bench).
+  History signals are redundant with text (fusion hurt dev; dropped). Pool misses mostly unanswerable; ceiling ≈ 85%.
+- Fix: focused excerpts (`pick.py focus=1`; `focus_weights` idf now snapshot-only, test added).
+  - Spent holdout: pick top-5 71.6 → 76.9% (predicted ~78); + Sonnet finalist 65.7 → 69.3%.
+  - **hold2 (new split; 8 unused repos; 300 q; sha256 e64e69e7…; predeclared): pick top-5 76.0 → 82.3% (+22/−3,
+    p<0.001, primary CONFIRMED); pick top-1 51.0 → 64.0%; + Sonnet finalist 70.7 → 74.0% (+20/−10, p=0.10).**
+  - New best pipeline: expansion + focused pick + Sonnet finalist, ~$0.032/search. Two-call version: 64% for ~$0.009.
+- hold2 is now spent for confirmation too. Next confirmation needs another fresh set.
+- Shallow clones deepened to 2024-07-01; hold2 clones from 2024-07-01 (data only). Spend ≈ $26 API-price estimates;
+  hit the 5-hour plan limit once (finalists resumed from cache).
+- Not changed: product code, defaults, schema, dependencies. Before any push: scrub `remote/*.sbatch`.
+
+### Claude's peer review of Codex's review (2026-11-28)
+`experiments/2026-11-theory/PEER_REVIEW.md`: Codex's numbers and arithmetic replicate; its critique of Claude's
+"selection is limited by evidence" claim is right (confounded by 100-vs-5 list length, thinking, prompt), and
+Claude's `REVIEW.md` is corrected. Adopted from Codex: task contract, plan-of-record conflict (best pipeline puts LLM
+calls in the query path), SPLADE-doc route. Claude's objections: Codex omits the names-target split and agent
+cross-table, sets history aside without measuring it, and sizes vector payloads instead of reranker reading cost.
+Combined direction: (1) owner sets a task contract; (2) one no-model diagnostic pass on dev + spent holdout (hidden
+evidence, reachability, history AUC, unanswerable share), each tied to a mechanism; (3) one mechanism, paired dev
+test, new holdout; (4) training only if misses are decisions over visible code. Alternative: write up now.
+Status: WAITING_FOR_USER. Nothing run.
+
+### Independent Codex literature review complete
+The human separately requested an academic review, with no more trial-and-error runs. Codex wrote
+`experiments/2026-11-theory-codex/REVIEW.md` (12 primary papers, theory, limits, resource arithmetic, proposed
+direction) and `EVIDENCE.md` (generated counts from existing caches plus input hashes). Claude's review files
+were not opened; the required shared handoff/devlog did reveal his short summary, so independence is not full blinding.
+
+- Recomputed the 303-query partition: 28 outside the 100-pool, 58 discarded before the five finalists, 18 final
+  ordering errors, 199 successes. Reordering the same five can gain at most 5.94 points; 82.7% of remaining
+  failures are upstream. This locates losses but does not prove ten-line excerpts cause them.
+- Academic feasibility is conditional: specialization and adaptive evidence acquisition have supporting papers,
+  but their model sizes, metrics, and timing exclusions do not prove agent-level, subsecond, low-memory search.
+- Recommended next: define the task and resource budget, then identify which evidence the errors require before
+  selecting one mechanism. Preserve fast navigation as the primary promise; deeper change localization is a
+  separate operating point. No new model runs, product changes, defaults, dependencies, or benchmark edits.
+- Shared next step is the human's synthesis of the two reviews. No automatic restart of the old experiment queue.
+
+### Current task: theory/literature review (DONE, awaiting the human's direction)
+The human asked to stop trial-and-error and reason from first principles and the literature: why cheap search lags
+the agent, how code search works, and whether csearch's goals (fast, accurate, cheap, low memory, ideally offline)
+are possible. No new experiments or model calls were run for this.
+- `experiments/2026-11-theory/REVIEW.md`: the argument (summary first). `SOURCES.md`: annotated bibliography with
+  a verification level per claim ([V] verbatim, [S] summary-only, [A] abstract). `analysis.py`: reproduces every
+  number from our own runs.
+- Key conclusions:
+  - Concept location ("where is X") and change localization ("what must change") are different problems: 86% vs
+    50–66% for our cheap pipeline on held-out data.
+  - Our holdout loss is a cascade: recall 91% × selection 79% × judgement 92%. Missing evidence (10-line glimpses)
+    is a likely but unproven cause of selection losses; list length is the competing explanation (see peer review).
+  - The agent's edge is only on requests that don't name the target (78% vs 61%): adaptive search.
+  - We use only textual evidence. Version history is the untried classic source.
+  - Local + fast + agent-level change localization has no supporting evidence. Concept location locally is
+    plausible.
+- Proposed agenda (REVIEW section 7, with predictions and stop rules): measure the query mix; history priors; a
+  learning curve for a distilled local reranker; one bounded re-search round; measure the Amdahl bound before any
+  agent-assist work.
+
+### Previous live state (2026-11-27 evening)
+
+Updated: 2026-11-27 ~18:00 EST by Claude Code. Branch `explore/accuracy-and-ab`; today's research changes are
+local and **uncommitted** (no push/merge). Status: WAITING_FOR_USER. Relay idle; no jobs running.
+
+### Where things stand
+- Codex's frozen holdout confirmation (303 questions, 8 new repos) is complete and independently re-verified:
+  `experiments/2026-11-research/HOLDOUT.md` (authoritative). Top-1: two-call 49.5%, + Haiku finalist 58.7%,
+  + Sonnet finalist 65.7%; agent 78.3% vs Sonnet finalist 61.7% on the same 60 questions.
+- Clean one-at-a-time timing (`timing.py`, `.work/timing.json`): two-call 9.6 s, + Haiku finalist 16.4 s,
+  + Sonnet finalist 14.1 s p50; agent 12–13 s. **Finalists are not faster than the agent; the edge is cost
+  (~4× Sonnet, ~15× Haiku).** Hidden thinking cannot be disabled through the CLI; lean calls cut cost, not time.
+- `experiments/2026-11-research/RESULTS.md` rewritten around the holdout, with Codex's reporting corrections.
+- Main remaining bottleneck (holdout, analysis only): the Haiku pick's top 5 (71.6% coverage); 58 misses are in
+  the 100-pool but never reach the finalist.
+- Both benchmark files are frozen: v1 f6d26df5…, holdout aa8722b6…. The holdout is now spent: no tuning on it.
+
+### Next (human decides)
+1. Stop and write up (recommended baseline option: the evidence is clear).
+2. Push accuracy: a pick that passes on 10–15 candidates + Sonnet finalist (dev ceiling 87–89%); tune on dev,
+   confirm on a NEW holdout (new repos). Roughly $10–15 of dev calls plus ~$20 for the second holdout incl. agent.
+3. Speed needs a direct API call with thinking off (needs an API key: a product/cost decision) or dropping query
+   expansion (−5 points).
+Before any push: scrub the cluster account and username from `experiments/2026-11-research/remote/*.sbatch`.
+Only free `embers` QOS if cluster work is ever authorized. No product/default/schema/dependency change.
 
 ## Historical handoffs (not current running-job instructions)
 

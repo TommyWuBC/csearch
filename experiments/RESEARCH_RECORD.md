@@ -1,0 +1,785 @@
+# Research record: how far does cheap code search go? (Nov 2026)
+
+**What this file is.** A running, detailed record of the research process: what was done, in what order, why,
+what came out, and what went wrong. It exists so a final write-up can be reconstructed later without relying on
+chat history. It is not the write-up.
+
+**Rules for keeping it.**
+- Append a dated entry after every step that matters: a decision, a run, a result, a failure, a correction.
+- Each entry states the motivation, the method (with the exact config names), any prediction made beforehand, the
+  numbers, and the files involved.
+- Numbers here are copied from the authoritative sources:
+  - `2026-11-research/LOG.md`: the raw notebook, with predeclarations;
+  - `2026-11-research/RESULTS.md`: the current results;
+  - `2026-11-research/HOLDOUT.md`: the first holdout's generated report;
+  - `2026-11-theory/*.md`: the reviews and the diagnosis.
+  If anything here disagrees with them, they win; fix this file.
+- Authors are Claude Code ("Claude") and Codex, relaying through `HANDOFF.md`. The owner directs.
+
+Status at the last update (2026-11-30): the best cheap pipeline ties the Sonnet agent on a fresh-repo sample at about
+1/3 of its cost. All three holdouts are spent. Waiting for the owner's direction.
+
+---
+
+## 1. The question, the task, and the yardstick
+
+- **Research question** (`2026-11-research/PLAN.md`, started 2026-11-26): given a natural-language change request,
+  how often can a cheap search point to the function that has to change, compared with a coding agent searching by
+  itself, and at what cost and latency?
+- **Task definition: change localization.** The answer is the function(s) a real change edited. This is narrower
+  than "where is X" navigation (concept location), which earlier work found much easier.
+  - On the old code-derived questions, the agent scored ~100% and local search ~50%.
+  - On real change requests, the agent scores ~75–89% and local search ~20–27%.
+- **The reference** is Claude Code (Sonnet), headless, with read-only Read/Grep/Glob tools, in a plain export of the
+  snapshot (`agent.py`). Same prompt idea: "find the function(s) that would need to change"; up to 5 `path:line`
+  citations.
+- **Product context.** The plan of record (`CLAUDE.md`, `AGENTS.md`) forbids generative LLM calls in the query path
+  (v1: local, keyless, under 500 ms). The research pipelines break that rule. Whether to change it is an open
+  owner decision (section 9).
+
+## 2. How the evidence is built (methods)
+
+**Benchmark construction** (`2026-11-research/build.py`; details in LOG 2026-11-26):
+- **Sources.**
+  - SWE-bench Verified issues (Python, ≤30 per repo, requests/flask dropped as previously tuned on).
+  - SWE-PolyBench 500 JS/TS issues (≤30 per repo).
+  - "Fresh" human commit subjects from large active repos.
+- **Snapshot.** Each question is searched at the commit before the change; the fix is never visible.
+- **Ground truth.** The innermost non-module chunk (product tree-sitter chunker) around each edited line or insertion
+  point. Test and doc files are excluded.
+  - Commit sets: 1–3 gold functions.
+  - Issue sets: up to 5.
+- **Commit filters.** Drop docs/test/CI/chore/refactor/typo/dependency/release commits, more than 3 source files or
+  200 changed lines, and empty gold. Subjects are cleaned of tracker numbers, `type(scope):` prefixes and Django's
+  `Fixed #N --`.
+- **Hit rule** ("strict grading"): same file and same symbol name in the top k.
+  - Pipelines are scored by (file, name).
+  - Agents are scored by whether a cited line falls inside a gold function's span.
+- **Metrics.**
+  - acc@1 ("right first") and acc@5 ("in top 5");
+  - all@5;
+  - file@1 and file@5;
+  - cov@k (gold anywhere in the top k of the candidate pool);
+  - cost and latency per search.
+
+**Data hygiene.**
+- **Repos are data only.** Bare partial clones (blobs over 1 MB skipped), read through git plumbing, never checked
+  out or run. Python reading downloaded data runs with `-I`.
+- **Splits.**
+  - Benchmark v1: dev (1/3) and test (2/3), by a stable hash. One early keywords-only look at all splits of the
+    fresh set is disclosed.
+  - Three later holdouts, each built from 8 repos never used for any decision.
+- **Predeclaration protocol** (used for every holdout and every mechanism test since 2026-11-27): before any score,
+  LOG.md records
+  - the exact configurations;
+  - the primary endpoint;
+  - the predicted range;
+  - the contradiction criterion;
+  - the estimated spend.
+  Each configuration is scored once and every number is reported, failures included. Resuming after a usage limit
+  or outage (cached answers kept, failed calls never cached) is not a rerun.
+- **Spent sets** (no further tuning or confirmation): v1 test, holdout (`aa8722b6…`), hold2 (`e64e69e7…`) and hold3
+  (`b582306d…`). Spent holdouts may be used as development data.
+
+**Statistics.**
+- Paired two-sided exact sign tests on the same questions (`compare.py`), and 95% Wilson intervals.
+- Both assume independent questions. Questions share repos, so intervals are optimistic (Codex's note).
+
+**Cost and time.**
+- **Cost** is the `claude -p` CLI's `total_cost_usd`: an estimate at API prices. The runs actually used the owner's
+  subscription.
+- **Lean calls** (`lean=1`: short system prompt, no user settings or plugins) cut the fixed overhead from ~21k to
+  ~1k tokens.
+- **Times.** Clean, one-at-a-time timing exists only for dev (`timing.py`). Many other times were recorded under
+  6–13 concurrent calls and are rough.
+- **Hidden thinking.** Haiku and Sonnet use adaptive extended thinking that the CLI cannot switch off. It is the
+  main latency term.
+
+**Compute.**
+- The Mac (M5, MPS) for embeddings.
+- The GT PACE cluster, free `embers` QOS only, for SweRank embeddings and reranker training.
+- No paid lab accounts.
+
+## 3. Timeline at a glance
+
+| Date | Phase | Headline |
+|---|---|---|
+| 11-25/26 | Pre-research product checks | Old 59-question set: local 49%, + Haiku 86%, agent 100%. A real-task A/B: csearch saves only 3–7% of an agent's cost (bar: 25%). The owner switched to research mode. |
+| 11-26 | Benchmark v1 | 702 real questions (dev 221 / test 481). Keywords alone: 20% / 42%. |
+| 11-26 | Codex integrity pass | BM25 statistics leaked across snapshots; incomplete pick caches were silently scored. Both fixed. |
+| 11-26 late | First LLM stages | Local granite-small + keywords 28% / 52%; + Haiku query expansion + HyDE 40% / 68%; + Haiku pick 53–57% / 80%. |
+| 11-27 night | Test split, frozen | One call 54% / 75%; two calls 59% / 81% (dev picked the wrong one); agent 89% / 96% on 45. |
+| 11-27 | Codex review | R1–R6 queue: measurement, lean calls, better excerpts, finalist pass, fresh holdout, real-task value. |
+| 11-27 day | Claude tests R2–R5 | Noise floor ±5 points per dev run. Finalist pass +7 points. First holdout built and predeclared. |
+| 11-27 | Holdout 1 (Codex ran it) | Haiku finalist 58.7%; Sonnet finalist 65.7%; agent 78.3% on its 60. |
+| 11-27/28 | Theory reviews | Claude REVIEW, Codex REVIEW; peer reviews both ways. |
+| 11-29 night | Diagnosis → focused excerpts | Dose-response shows hidden evidence. Hold2 confirms: pick top 5 76.0 → 82.3%; best pipeline 70.7 → 74.0%. |
+| 11-29/30 | Agent beside the pipeline | Hold3 confirms: 71.2 → 74.7%. Ties the Sonnet agent on its 60 (45 vs 45) at $0.043 vs $0.129. |
+
+## 4. Phase details
+
+### 4.0 Before the research question (2026-11-25/26): product checks that set it up
+- **Accuracy confirmation** (`2026-11-accuracy/REPORT.md`) on the old, Claude-written 59-question set:
+  - local 49.2% top-1;
+  - local + Haiku 86.4%;
+  - agent 100%.
+  These questions turned out to be easy (code-derived). Kept as a sanity check only.
+- **Real-task A/B** (`2026-11-ab/REPORT.md`).
+  - *Design:* 20 replayed commits, 80 Sonnet runs, with and without a warm `cs` search tool.
+  - *Result:* csearch cut cost by about 3–7% at equal quality. The bar was 25%, so it **failed**.
+  - *Why:* Claude Code already reads files in sections, and grep finds the place in a step or two.
+- **Other studies** (context, not this research):
+  - duplication prevalence in AI-heavy repos (`2026-11-prevalence/`): not worse than human repos;
+  - code reuse experiments (`2026-11-reuse/`);
+  - usage accounting (`2026-11-usage/`);
+  - indexing speed (`2026-11-indexing/`);
+  - advisor brainstorm (`2026-11-brainstorm/`).
+- **Decision (owner, 2026-11-26):** research mode. Study how far cheap code search can go, with independent
+  decisions allowed.
+
+### 4.1 Benchmark v1 (2026-11-26, Claude)
+- 702 questions:
+  - fresh 308: human commits Aug–Nov 2026, 8 repos (django, pandas, pydantic, scikit-learn, svelte, vite, n8n,
+    excalidraw);
+  - swe 220: 10 repos;
+  - poly 174: 8 JS/TS repos.
+  - 23 repos cloned, 5.2 GB.
+- The benchmark hash `f6d26df5…` is pinned in `BASELINES.md`.
+- Among fresh questions, 19% name the target function (`names_target`, computed from the gold name).
+  - Keywords score 47% on those and 17% on the rest.
+- Index sizes: vscode 188k unique implementation texts, n8n 153k, material-ui 110k. Embedding all ~750k texts with
+  granite-small takes ~2.6 h on the Mac; Qwen3 would take ~15 h, so it was deferred.
+
+### 4.2 Baselines and first-stage retrieval (2026-11-26 night → 11-27)
+- Dev, keywords (BM25 + path prior): 20% / 42%.
+- **Negative results:**
+  - Tiny static embedder (potion-code): 10% alone; fused with keywords it is still below keywords.
+  - Call-graph expansion (insert callers/callees): acc@5 fell from 42% to 34–36%.
+- **Agent reference** on 45 sampled dev questions: 78% / 87%, $0.087, 12.5 s median.
+  - The earlier "agent = 100%" came from easy questions.
+- **Codex integrity pass** (LOG 19:03): BM25 pooled IDF across snapshots; `run.py` skipped questions with missing
+  picks (220, 214 and 163 of 221 rows). Both fixed.
+  - Picks now carry a candidate fingerprint checked at scoring.
+  - Corrected keywords 19.0% / 42.5%.
+- **granite-small (47M, local):** alone 20% / 43%; with keywords via RRF (w=1), 28% / 52%, cov@100 89%. This is the
+  best fully local setup.
+- **Query expansion (`qx.py`, Haiku guesses identifiers and a snippet):** 36% / 63%. With the snippet embedded
+  (HyDE), 40% / 68%, cov@100 94%. The fresh set gains too (23 → 34% top-1).
+- **Negative: index-time AI descriptions** on real requests gave no gain (they had helped "where is X" by 8–15
+  points). They cost about $38 for n8n alone. Dropped.
+- **Other local models:**
+  - SweRankEmbed-Small (137M, run on PACE after owner approval of remote code): better alone, no gain once fused.
+    Its gain was confined to SWE-bench.
+  - CodeRankEmbed: worse. Dropped.
+- **Negative: trained local rerankers** on 2,864 commit requests from 16 non-benchmark repos:
+  - MiniLM (Mac): 17% / 36% against no-rerank 28% / 52%.
+  - ModernBERT (PACE, 24 min): 25% / 53%.
+  - Conclusion: at this data size the "code to change" judgement needs an LLM.
+
+### 4.3 LLM selection stages on dev, and the test split (2026-11-26 late → 11-27)
+- **Haiku pick** (5 of the pool's top 30 × 40 lines): 53% / 75%. A Sonnet pick reaches 64% but costs as much as the
+  agent.
+- **Pool shape:** 50 × 20 lines gives 56% / 80%; 100 × 10 gives 57% / 80%; one call without expansion over
+  100 × 10, 54% / 79%.
+- **Reasoning first** (`think=1`): 57% / 81%.
+- **Lenient judge** (`judge.py`, blind Sonnet judge vs the real diff, 45 questions): agent 78% exact → 96%
+  "reasonable start"; pipeline 58% → 82%.
+  - Exact grading understates everyone by about 20 points.
+  - Kept secondary (Codex: a different criterion).
+- **Test split, frozen** (LOG "TEST:" entries):
+  - one call 54% / 75%;
+  - two calls (expansion + pick 50 × 20) 59% / 81%, p = 0.013 vs one call;
+  - agent on 45: 89% / 96%.
+  - **Lesson:** dev (221) could not resolve 5 points. The dev-chosen one-call pipeline lost on test.
+- **Bug** (Claude): BM25 summed float32 terms in set order, so rankings varied by hash seed (about 1 question in
+  481). Fixed with sorted order and a test. The fingerprint check is what caught it.
+- **Usage limit:** the agent script had cached limit errors as "found nothing"; those entries were removed and
+  guarded against.
+
+### 4.4 Codex review (2026-11-27)
+Independent audit of the numbers (reproduced) and a research queue:
+- R1: measurement;
+- R2: lean CLI;
+- R3: query-relevant excerpts;
+- R4: finalist pass;
+- R5: fresh holdout;
+- R6: real-task value.
+
+Reporting corrections were adopted: Wilson intervals, judge as secondary, cost as estimates, task scope, the hash
+location, and the dev-peek disclosure.
+
+### 4.5 Claude tests R2–R5 on dev; holdout 1 predeclared (2026-11-27 day)
+- **Lean calls:** fixed overhead 21.5k → 1k tokens. Real pick cost −13%; latency unchanged.
+- **Noise floor** (the key methodological finding): an identical rerun of the best dev pick scored 54.3% against
+  59.3%, agreeing on only 165 of 221 top answers.
+  - A single dev run swings about 5 points by sampling.
+  - Voting over runs did not help.
+- **Focused excerpts (R3)** on dev: 59.7% vs 56.1%, p = 0.19, within noise.
+  - *Later explained (11-29):* dev is one-third SWE-bench, where the mechanism is absent.
+- **Finalist pass (R4):** after the pick, one more call reads the full code (≤150 lines, ≤8k chars) of the top 5 and
+  re-orders them.
+  - Haiku: 59.3 → 66.5%. A no-reasoning variant gave 70.1%.
+  - Four finalist runs land at 66–70% whatever the base draw, so the finalist absorbs the pick's noise.
+  - Sonnet finalist: 75.1%, 91% of the re-order ceiling.
+- **Holdout 1 built:** 303 questions from ansible, sqlalchemy, wagtail, streamlit, playwright, nuxt, vitest and react
+  (mermaid dropped: merge commits only).
+- **Predeclared H0–H5:**
+  - H0: keywords;
+  - H1: local;
+  - H2: two-call pick of 50;
+  - H3: two-call pick of 100 with reasoning;
+  - H4 (primary): + Haiku finalist;
+  - H5: + Sonnet finalist;
+  - plus the agent on 60 by hash.
+
+### 4.6 Holdout 1 confirmation (2026-11-27, run by Codex's locked coordinator `confirm_holdout.py`)
+| H | Right first | Top 5 | Cost |
+|---|---|---|---|
+| H0 keywords | 23.8% | 48.5% | $0 |
+| H1 local | 27.4% | 54.1% | $0 |
+| H2 pick 50 | 49.5% | 71.6% | $0.0053 |
+| H3 pick 100 | 51.2% | 71.6% | $0.0063 |
+| H4 + Haiku finalist | 58.7% | 71.6% | $0.0075 |
+| H5 + Sonnet finalist | 65.7% | 71.6% | $0.0255 |
+- Primary: H4 vs H2 +9.2 points (+47/−19, p = 0.0008). H5 vs H4 +6.9 (+25/−4).
+- On the agent's 60: agent 78.3%, H5 61.7%.
+- New repos are harder than dev for every method.
+- **Clean timing** (Claude, `timing.py`, dev, one call at a time): two-call 9.6 s p50; + Sonnet finalist 14.1 s;
+  agent 12–13 s.
+  - The pipelines are not faster than the agent; their advantage is cost.
+- **Loss cascade** (H5, holdout): 199 right; 18 at ranks 2–5; 58 in the pool but dropped by the pick; 28 outside the
+  100-pool.
+
+### 4.7 Theory and literature reviews (2026-11-27/28)
+- **Owner:** stop trial and error; reason from first principles and the literature.
+- **Claude, `2026-11-theory/REVIEW.md`** (with `SOURCES.md`, a verification level per claim, and `analysis.py`):
+  - concept location and change localization are different problems;
+  - the loss cascade is recall 91% × selection 79% × judgement 92%;
+  - the agent's edge is on requests that don't name the target;
+  - history is an untried evidence source.
+- **Codex, `2026-11-theory-codex/REVIEW.md` + `EVIDENCE.md`:** independent review. Navigation-first product
+  hypothesis; task and resource contract first.
+- **Claude, `2026-11-theory/PEER_REVIEW.md`:** Codex's numbers replicate. Claude's "selection is limited by
+  evidence" claim was confounded (list length 100 vs 5, prompt, reasoning) and was corrected.
+  - Combined plan: task contract → no-model diagnostics → one predicted mechanism → new holdout.
+- **Codex, `2026-11-theory-codex/PEER_REVIEW.md`:**
+  - It disputes any numerical ceiling: an agent's score is achieved performance, not a bound. The pool ceiling is
+    275/303 = 90.8%.
+  - It disputes that adaptivity is necessary.
+  - It recommends a casebook audit, then one mechanism with a stated counterfactual.
+
+### 4.8 Diagnosis → focused excerpts → hold2 (2026-11-29 night, Claude)
+Write-up: `2026-11-theory/DIAGNOSIS.md`; labels in `LABELS.md`; scripts `diagnose.py`, `dose.py` and
+`sample_misses.py` make no model calls.
+- **Dose-response.** "Hidden share" is the idf-weighted share of the request's words present in the gold function's
+  full text but not in the pick's 10-line excerpt.
+  - On holdout 1 the pick keeps the answer 94% of the time at share 0, falling to 37% at share 0.9–1.
+  - The finalist shows no slope on the same questions. That is a within-stage control, answering Codex's confound.
+  - It replicates on commit-message requests in dev and test, and is absent on SWE-bench.
+- **History** (BugLocator-style similar past commits, recency, frequency; strictly before the snapshot): AUC 0.69–0.77
+  for the right file, but fusing it lowered dev accuracy at every weight. Dropped per the stop rule.
+- **Nearby code:** pick-dropped answers are mostly in a finalist's file. Pool misses are rarely nearby.
+- **Hand labels** (21 misses, one labeller): A more of the same function 7, B another search needed 2, C judgement 3,
+  D not answerable from the request 9.
+  - Extrapolated: about 15% of questions are unanswerable, so a strict ceiling near 85%.
+  - Rough; Codex disputes ceilings of this kind.
+  - Benchmark note: 93 of 303 stripped scopes named part of the answer.
+- **Predeclared test on the spent holdout 1** (`pick.py focus=1`: signature + best-matching lines, same 10-line
+  budget; `focus_weights` idf fixed to snapshot-only, per Codex):
+  - pick top 5 71.6 → 76.9% (predicted ~78);
+  - hidden-share ≥ 0.6 kept 34 → 52 (predicted 52);
+  - + Sonnet finalist 65.7 → 69.3%.
+- **Hold2** (300 questions; airflow, zulip, saleor, mitmproxy, tldraw, babel, outline, directus; predeclared before
+  the build):
+  - **pick top 5 76.0 → 82.3% (+22/−3, p < 0.001; primary CONFIRMED)**;
+  - pick top 1 51 → 64%;
+  - + Sonnet finalist 70.7 → 74.0% (+20/−10, p = 0.10, inside the predicted +2..+6, as expected not significant).
+- Spend about $26. One 5-hour limit, resumed.
+
+### 4.9 Agent beside the pipeline → hold3 (2026-11-29 day → 11-30, Claude)
+Owner: "keep pushing… see how far we can realistically push it". LOG section "2026-11-29 (day)".
+
+**Free diagnostics** (`2026-11-theory/remaining.py`, `pool.py`; focused pick + Sonnet finalist on hold and hold2):
+- Outcomes: hold pool 28 / select 42 / order 23 / ok 210; hold2 33 / 20 / 25 / 222.
+- Right file first is about 81% on both, against 69–74% for the function.
+- **A correction to my own claim earlier the same day.** I had said "larger pools add nothing"; that was an artifact.
+  RRF scored only each leg's top 100, so ranks past 100 were arbitrary.
+  - With a new `run.py depth=` option, coverage at 200 is 92.1% (hold) and 93.7% (hold2), against 90.8% and 89.0%
+    at 100.
+  - Filling the pool with whole files is worse.
+- **Agent cross-table** (the agent's 60 hold questions): the Sonnet agent's +5 net came from pool misses (5 of 7
+  right first), not selection or ordering. Most of those answers are outside the top 500 at any depth: it finds them
+  by searching.
+- Pick #1 = finalist #1 is only a weak confidence signal (76–81% vs 53–57%).
+
+**Predeclared agent tests** (the agent's 60 hold questions):
+- **A2, Haiku agent seeded with the pipeline's five:** 37 right (predicted 43–48; FAILED). It lost 7 of the
+  pipeline's 42 right answers.
+- **A1, Haiku agent unseeded:** 36 right at **$0.0088**, median 15 s. A cheap agent ties the two-call pipeline.
+- **A3, Sonnet agent seeded:** 48 vs 47 unseeded, at the same cost (cost prediction FAILED). Dropped.
+
+**Union mechanism U.** Run the Haiku agent alongside expansion + focused pick. The Sonnet finalist reads the pick's
+five plus the agent's other citations, mapped to their innermost unit (≤10, about 6 on average), and ranks its best 5.
+- *Code:* `finalists.py union= reuse=`, `agent.locate`, `run.apply_pick(rows)`.
+- *Free check:* union coverage 53/60 vs 47.
+- *Predeclared dev test* (spent hold and hold2; Haiku agent run on all 603):
+  - union coverage 86.5% vs 76.9% (hold);
+  - **right first 69.3 → 75.9% (+24/−4) and 74.0 → 78.3% (+15/−2)**, both inside predictions;
+  - agent's 60: 45 vs the Sonnet agent's 47;
+  - Haiku agent alone: 63.0% and 64.0%.
+- *UH (Haiku finalist instead):* 64.4%. Dropped: the strong reader is what converts coverage.
+
+**Hold3** (320 questions: mypy, mlflow, prefect, langchain, puppeteer, bokeh, Ghost, payload). Repo list predeclared
+before cloning; storybook (merge commits only) and optuna (1 question) were replaced by the predeclared substitutes in
+order. Contents never read.
+
+| Method | Right first | Top 5 | Cost/search |
+|---|---|---|---|
+| Keywords | 18.8% | 39.4% | $0 |
+| Local hybrid | 20.6% | 45.0% | $0 |
+| Haiku agent | 57.5% | 66.9% | $0.008 |
+| Expansion + focused pick | 59.4% | 76.3% | $0.009 |
+| + Sonnet finalist (FF) | 71.2% | 76.3% | $0.031 |
+| **U: + Haiku agent, Sonnet over both** | **74.7%** | **81.2%** | **$0.043** |
+
+- **Primary U vs FF: +3.4 (+18/−7, p = 0.043), CONFIRMED** (predicted +3..+8, at the bottom).
+- Sonnet agent's 60: **45 vs 45**, at $0.043 vs $0.129.
+- Cheap agent vs cheap pipeline: tie (p = 0.58).
+- Across the agent samples (hold 60 + hold3 60): U 90, Sonnet agent 92.
+- Latency: the union waits for the Haiku agent (median 14 s, p95 38 s) plus a 3 s finalist. Slower than the Sonnet
+  agent's median.
+- Incidents:
+  - a 5-hour usage limit (dev) and a network outage (hold3), both resumed from cache;
+  - the focused excerpt depended on the hash seed (section 5).
+- Spend about $52.
+
+## 5. Measurement integrity log (bugs and corrections, in order)
+1. **BM25 statistics pooled across snapshots** (Codex, 11-26). Fixed: snapshot-only statistics, with a regression
+   test.
+2. **Incomplete pick caches silently scored** (Codex, 11-26). Fixed: refused; candidate fingerprints checked at
+   scoring.
+3. **BM25 float sums in set order**, varying by hash seed (Claude, 11-27). Fixed: sorted order, with a test across
+   6 seeds.
+4. **Agent cached usage-limit errors as "found nothing"** (11-27). Fixed: refused and rerun.
+5. **Pick retry cost dropped the failed attempt** (Codex R1). Fixed.
+6. **`compare.py` silently intersected question sets** (Codex). Fixed: requires identical sets.
+7. **`focus_weights` idf over the union of snapshots** (Codex noted 11-27; fixed 11-29, with a test).
+8. **Claim "bigger pools add nothing"** was an RRF top-100 artifact (Claude, 11-29). Corrected in LOG; added the
+   `depth=` option.
+9. **Focused excerpt sums in set order**, varying by hash seed (Claude, 11-30). Found when the hold3 chain resumed
+   and re-asked 85 of 320 picks.
+   - Harmless for validity: attempt 1 was never scored, and scoring checks candidates, not prompts.
+   - Fixed after scoring, with a test across 8 seeds. Existing focus caches come from one seed each.
+10. **Operational:**
+    - the A/B path-typing artifact (11-26);
+    - agent export dirs collided across parallel runs (11-29, now pid-unique);
+    - zsh did not word-split repo lists (use bash);
+    - the CLI's stdin timed out once under heavy load.
+
+## 6. Negative and null results (kept for the write-up)
+- Tiny static embedder; call-graph expansion; index-time descriptions on real requests.
+- SweRank and CodeRank as first-stage upgrades.
+- Trained local rerankers (MiniLM, ModernBERT).
+- Voting over pick runs.
+- A Haiku finalist choosing 5 of 10.
+- History priors.
+- Whole-file pool filling.
+- Seeding agents with the pipeline's shortlist (both models).
+- A Haiku finalist over the union.
+- The dev-chosen one-call pipeline, which lost on test.
+
+## 7. The cost–accuracy frontier so far (right first; fresh-repo holdouts)
+| Pipeline | Calls | Hold 1 | Hold 2 | Hold 3 | Cost/search |
+|---|---|---|---|---|---|
+| Keywords | 0 | 23.8% | 20.0% | 18.8% | $0 |
+| Local hybrid | 0 | 27.4% | 25.0% | 20.6% | $0 |
+| Haiku agent | agent | 63.0% | 64.0% | 57.5% | ~$0.008 |
+| Expansion + focused pick | 2 Haiku | 60.1% | 64.0% | 59.4% | ~$0.009 |
+| + Sonnet finalist | + Sonnet | 69.3% | 74.0% | 71.2% | ~$0.031 |
+| + Haiku agent, Sonnet over both | + agent | 75.9%* | 78.3%* | 74.7% | ~$0.043 |
+| Sonnet agent (60-question samples) | agent | 78.3% | — | 75.0% | ~$0.13–0.14 |
+
+*Development numbers. Hold 1 and hold 2 were spent by then. Hold 3 is the clean confirmation.
+
+## 8. Threats to validity and open questions
+- **Grading asymmetry:** agents are scored by cited lines, pipelines by function name.
+- **Agent comparisons use 60 questions per set.**
+- **Set-to-set spread** is several points: the previous best scores 69.3 / 74.0 / 71.2% on the three holdouts.
+- **Commit messages vs real users:** stripped scopes made requests harder; real users may name the component.
+  Requests are commit subjects, not user questions.
+- **Training data:** recent dates make memorization unlikely but do not prove absence.
+- **Costs** are CLI estimates at API prices.
+- **Timings** were often recorded under concurrency.
+- **The ~85% ceiling** rests on 21 single-labeller labels and is disputed (Codex). The pool ceiling is about 91–95%
+  depending on depth.
+- **Real-task value** is unproven: the A/B showed 3–7%. Better localization has not been shown to cut whole-task cost.
+- **Decision:** the best pipelines need AI calls in the query path, against the v1 rule.
+
+## 9. Pending owner decisions
+- **Which task the product targets** (raised by the owner 2026-12-01): "where is X" lookup (the original pitch;
+  only an easy 59-question set measures it), change localization (everything since 2026-11-26), or both. See the
+  running log, 2026-12-01.
+- **Success definition for the 90% target:** exact function (strict, as benchmarked), or "a reasonable place to
+  start" (lenient, judged). Feasibility depends on it (running log, 2026-11-30 evening).
+- **The AI-in-search question:**
+  - keep v1 local-only (instant, free, weak at change localization);
+  - allow AI search (~$0.04, ~20 s with a deadline, agent-level accuracy on samples);
+  - two tiers or progressive (instant local preview, replaced by the AI answer).
+- **Next research step:**
+  - lenient re-grading of U (cheap);
+  - a fourth fresh set for a deadline / progressive pipeline;
+  - a real-task A/B with the new pipeline;
+  - write up.
+
+## 10. Where things are
+- **Notebook:** `2026-11-research/LOG.md`. **Results:** `2026-11-research/RESULTS.md`, `HOLDOUT.md`,
+  `BASELINES.md`. **Plan:** `PLAN.md`.
+- **Pipeline code** (`2026-11-research/`):
+  - `build.py`: benchmarks and holdouts;
+  - `index.py` and `embed.py`: units and vectors;
+  - `qx.py`: expansion;
+  - `run.py`: ranking and scoring;
+  - `pick.py`: the Haiku pick and focus;
+  - `finalists.py`: finalist and union;
+  - `agent.py`: agents, seeding, locate;
+  - `compare.py`: paired tests;
+  - `timing.py`;
+  - `confirm_holdout.py`.
+- **Theory and diagnostics** (`2026-11-theory/`): `REVIEW.md`, `SOURCES.md`, `PEER_REVIEW.md`, `DIAGNOSIS.md`,
+  `LABELS.md`, `analysis.py`, `diagnose.py`, `dose.py`, `sample_misses.py`, `remaining.py`, `pool.py`. Codex's
+  reviews are in `2026-11-theory-codex/`.
+- **Caches and runs:** `2026-11-research/.work/` (local only, not committed): `cache/pick.*.json`,
+  `cache/agent.*.json`, `runs/*.json`, `diag/`, logs.
+- **Integrity tests:** `tests/test_research_integrity.py`.
+- **Relay:** `HANDOFF.md` (live status) and `DEVLOG.md` (session log).
+
+---
+
+## Running log (append below; newest last)
+
+### 2026-11-30: record created
+- Created this file at the owner's request ("write up as you go… record the processes in details so we can
+  reconstruct a final writeup in the end"). Sections 1–10 were reconstructed from LOG.md, RESULTS.md, HOLDOUT.md,
+  the theory and review files, and the A/B and accuracy reports.
+- From now on, each step gets an entry here as well as in LOG.md.
+
+### 2026-11-30 (evening): feasibility of the owner's routed design (no model calls)
+- **Owner's ambition:**
+  - easy / high-confidence requests go to offline search, which must then be right first at least 90% of the time;
+  - hard ones go to an agent (when online), also at least 90%;
+  - latency capped at about 20 s.
+  The owner asked which parts are infeasible.
+- **Method:**
+  - `2026-11-theory/route.py` scores offline confidence rules that use only what offline search sees: agreement of
+    the keyword and embedding legs on #1; the request containing #1's name or a code identifier equal to it; the
+    file name in the request.
+  - It runs on dev, test, hold, hold2 and hold3 and reports coverage, precision and the Wilson lower bound.
+  - A deadline simulation for U uses recorded wall times: if the Haiku agent is not done by D seconds (or by the end
+    of the pick path), the finalist reads the pick's five only.
+- **Offline result:**
+  - no rule reaches 90% anywhere;
+  - the best slices are 53–82% precision on 3–9% of requests (lower bounds 32–52%);
+  - with top-5 success, 75–100% on tiny slices;
+  - local top-1 overall is 21–28%.
+  - Interpretation: for *change* requests, lexical certainty ("the request names this function") does not certify
+    where the edit goes.
+- **Latency result:**
+  - an agent deadline of 16 s keeps 73.9 / 76.7 / 74.1% right first (no deadline: 75.9 / 78.3 / 74.7%);
+  - median total about 18–19 s; p95 20–26 s (hold, hold2);
+  - the Haiku agent's own p95 is 38–81 s, so the deadline is what bounds the tail;
+  - all of these times were recorded under concurrency.
+- **Verdicts given to the owner:**
+  - offline ≥ 90% as a routing guarantee: not achievable with current signals;
+  - strict ≥ 90% on hard requests: unsupported, since every method tops out at ~75–78%, the agent included;
+  - 20 s: achievable with a deadline (~1–2 points);
+  - 90% plausible under lenient grading (judge: agent 96%, older pipelines 82–87%), not yet measured for U.
+- **Multi-agent readiness:**
+  - AGENTS.md now points every agent to this record;
+  - HANDOFF Live is restructured to the relay fields;
+  - the chain scripts are moved into `2026-11-research/chains/`;
+  - noted that experiment model calls share the owner's Claude usage limit whichever agent runs them.
+
+### 2026-12-01: the owner questions the task framing (no runs)
+- **Owner's question:** "I thought we're working on finding the function itself, not what to change? Is the latter
+  more valuable?"
+- **Facts given:**
+  - Since 2026-11-26 every benchmark measures change localization (request → function the real change edited);
+    PLAN.md states it, but the shift away from the "where is X" product pitch was never flagged to the owner in plain
+    terms. Reason for it: the only lookup set was 59 questions Claude wrote by reading the code (easy, reused,
+    biased), while commits and SWE-bench give hundreds of independent answers on fresh repos.
+  - Lookup numbers (old set only): local 49%, + Haiku 86%, agent 100%. Change numbers: local 21–28%, best
+    pipeline ~75%, agent ~75–78%.
+- **View given:** lookup is the everyday human need and the easier target for 90%; change localization is where
+  agents still miss and where the earlier A/B found little value from lookup (3–7%), so it is the harder, more
+  differentiated research problem. No honest lookup benchmark exists yet, so 90% offline for lookup is unmeasured.
+- **Open decision** added to section 9.
+
+### 2026-12-01: lookup benchmark construction (in progress; no model calls)
+- **Owner decision:** build an honest "where is X" set from public GitHub threads with maintainer-linked answers,
+  double-check every answer, Claude may label; target a fast, cheap, preferably offline pipeline close to 100% on
+  lookup. Change localization deferred (still wanted as a csearch feature).
+- **Why this source:** the only previous lookup set was 59 questions Claude wrote from the code (easy, reused). Real
+  askers' questions with a maintainer pointing at the code give independent wording and an expert answer.
+- **Mining** (`2026-12-lookup/mine.py`, GitHub API): ~80 large Python/JS/TS repos; threads from 2024-06-01 whose
+  comments contain a link into the repo's own source. 8,480 such threads. ~95% are bug reports or feature requests
+  (they belong to the change task), so a question filter (question-shaped title, question/usage label, or Q&A
+  discussion) runs before comments are read: 695 candidates with a maintainer-ish link (OWNER/MEMBER/COLLABORATOR/
+  CONTRIBUTOR, not the asker, not a bot) to a line of a .py/.js/.ts file. Search failed (HTTP 422) for react,
+  docusaurus, prisma: skipped.
+- **Resolution** (`resolve.py`): permalink commit, or the branch's last first-parent commit before the comment; line
+  -> innermost non-module chunk of the product chunker. Bug found and fixed before any scoring: with split
+  oversized pieces, "smallest span" could pick a class piece over the method piece; now functions/methods win, then
+  span (LOG 2026-12-01 integrity note; the same rule in `build.py gold_units` is an open item for the spent change
+  sets).
+- **Two-pass review by Claude** (rules fixed in LOG before reading any answer):
+  - pass q, question only: keep lookup questions (where/how existing code does X, what this code does, why it
+    behaves so); drop bug reports, feature requests, how-to/config questions, questions about other projects. Query
+    = title verbatim, or a short rewrite from the asker's own words when the title does not stand alone (flagged
+    `rewritten`). About 1 in 6 candidates kept.
+  - pass a, answer + code: a link is gold only if its code does what the question asks; workarounds, examples,
+    tangents, places-to-change, links spanning several methods, and non-indexed files (Cython) are dropped. About 85%
+    of kept questions keep at least one gold unit.
+- **Build rules** (`resolve.py bench`): snapshot = first gold link's commit; other gold links count only if the same
+  unit exists there; issue-template tags ("[Usage]:") stripped from verbatim titles; split by repo hash, 40% `ldev`
+  / 60% `ltest`; at most 15 questions per repo (trl alone has 30+ kept), chosen by stable hash.
+- **Threat noted:** the reviewer is Claude and later pipelines use Claude models; reviewing only rejects mismatched
+  links (it never writes gold), which limits but does not remove the bias.
+
+### 2026-12-01: lookup set v1 and first baselines (dev only)
+- **Expansion before scoring:** the first build (78 questions, 20 in dev) was too small, so mining was widened before
+  any score: 86 more repos and threads back to 2023-01 (older snapshots fetched at depth 1). 1,831 candidates, 242
+  kept in pass q, verified gold for ~200, cap 15/repo -> **177 questions, 69 repos, 88 `ldev` / 89 `ltest`**
+  (balanced repo-level split; 160 verbatim titles, 17 rewritten). Non-English titles dropped; duplicates kept once.
+- **Offline baselines (`ldev`, acc@1 / acc@5):** keywords 20 / 43; small-model embeddings 22 / 41; hybrid 26 / 48
+  (cov@100 82%, file@1 50%). Below the predicted 30–45%. Only 18% of questions contain the gold function's name.
+  Real lookup questions are about as hard for local search as change requests.
+- **One Haiku call (expansion + HyDE + hybrid, A1):** 39 / 73, cov@100 90%. Lookup prompts were added for expansion
+  and the agent (set "lookup" only); pick/finalist prompts unchanged.
+
+### 2026-12-01: lookup AI pipelines and pooled judgments (dev only)
+- **Strict acc@1 on `ldev` (88):** offline hybrid 26; + Haiku expansion 39; + Haiku pick 55; Sonnet finalist 59
+  (lookup-worded); union U 59; Haiku agent 51 ($0.007, 10 s median). acc@5 ~83–86% for the AI pipelines.
+- **Predeclaration error, corrected:** the finalist prompt is change-worded ("which would have to be edited"); on one
+  question the model answered that nothing needs editing and returned no ranking. Lookup-worded finalist added; both
+  wordings reported (U: 59 either way).
+- **Pooled judgments:** strict misses were often equally good answers (the function that actually adds the slash,
+  the speaker-selection method itself, sync/async twins). Rule fixed in LOG before judging; 136 top-1s judged blind.
+  Pooled acc@1: offline hybrid 47 (40 without class-level acceptances), one Haiku call 68 (60), + pick 81 (78),
+  Sonnet finalist 84 (82), union 85 (83–84), Haiku agent 76 (73).
+- **Where this leaves the owner's targets:** with AI in the loop, ~80–85% of real lookup questions get an acceptable
+  first result (still short of "close to 100%"); offline is ~40–47%. Nothing scored on `ltest` yet.
+
+### 2026-12-01: offline re-ranker (negative) and what the best AI pipeline still misses (dev only)
+- **Local LLM re-ranker** (Qwen3-Reranker-0.6B over the offline top 50, predeclared): 24% strict vs 26% without,
+  48 s median per search on the M5. Dropped; matches the earlier finding that small re-rankers cannot make the
+  judgement.
+- **U's 13 pooled misses on `ldev`:** 6 were answered acceptably by another configuration (selection error; an oracle
+  over configurations reaches ~92%); 7 by none, mostly questions whose title omits the context the body gives
+  (which model, integration or engine version), so a title-only search cannot be sure. Reading: with AI, ~85% now
+  and ~90% is the realistic ceiling on title-only queries; offline is ~40–47%.
+
+
+## 2026-12-04 — Codex — Integrity audit and lookup continuation started
+Owner requested an audit for possible sabotage, repair of verified issues, and continuation of Claude's work.
+Read current handoff/log and primary research on sabotage evaluations; neither the news nor a code defect alone
+establishes malicious intent. Baseline keyless tests: 98 passed, 1 skipped. Lookup O1 finished on Dec 1; Live was
+stale. Reviewing Qwen reranker truncation and unnecessary all-position logits before accepting its negative result.
+Input/label hashes saved under `.work/audit-2026-12-04/before.json`. No fresh-test scoring or label changes.
+
+
+## 2026-12-04 — Codex — Verified defects repaired; corrected dev experiment running
+Reranker now reserves its answer suffix, computes last-position logits only, disables unused KV cache, holds one
+repo index at a time, and checkpoints fingerprinted scores. Tests prove suffix survival, small real-Qwen equivalence,
+resume after interruption, and invalidation on changed inputs. Token inspection finds 0/4,400 dev pairs exceeded
+1,536 tokens; truncation did not explain old accuracy. New output is version=2, with original O1 preserved.
+A second verified defect: agent.locate selected short class fragments over their methods, unlike lookup's gold
+resolver. Eight citations across six dev questions affected. Matched cached scoring: A3 strict 51.1% -> 54.5%,
+pooled 76.1% unchanged; no new model calls or label edits. Old union-finalist results used the old mapping and
+must not be relabeled as corrected without refreshing their prompts. Added a regression test.
+Fixed local hook commands pointing at a nonexistent Linux Graphify path. Verified commands with an empty event.
+Repository split audit: 177 questions, 88 dev / 89 test, zero repo overlap, no ltest runs or answer-cache entries.
+Pooled labels require independent review (one sampled accepted wrapper contradicts the written rule); labels frozen.
+
+
+## 2026-12-05 — Codex — Corrected O1 complete; integrity audit checkpoint
+All 88 dev queries completed offline. Generated `audit-2026-12-04/comparison.{json,md}`: corrected O1 strict
+21/88 top-1 (23.9%), 45/88 top-5 (51.1%), exactly the same top-1 and ordered top-5 as original O1. L3 remains
+23/88 top-1 (26.1%). Corrected rerank-only median 9.5 s, p90 12.0 s; old LOG reports 48 s / 209 s, but this is a
+historical comparison, not a controlled timing experiment. No accuracy gain; do not promote this reranker or infer
+that every small model must fail. Audit and repairs in `experiments/2026-12-lookup/AUDIT.md`.
+Validation: 102 passed / 1 explicit real-model skip, with keys unset and garbage keys; Ruff and diff check pass.
+Frozen labels/benchmark unchanged; test split unused; Graphify AST update done. No jobs or relay remain running.
+Owner renewed independent work on Dec 5. Next bounded step: independently inspect pooled judgments using full
+source evidence before trusting the claimed ~85% acceptable-answer rate; preserve original labels and all results.
+
+
+## 2026-12-05 — Codex — Predeclared independent pooled-label audit
+Question: are the current pooled judgments reliable enough to support the claimed lookup accuracy? Sample the
+24 smallest SHA-256 hashes of `2026-12-05|id|unit` from all 171 unique development judgments, without filtering by
+old decision or configuration. Freeze the sample before reading candidate source. Review cards hide the old `ok`
+value and system identity; use query, full maintainer answers, and snapshot source. Apply the existing LOG rule,
+including its explicit class/method exception. Record accept / reject / uncertain with source-based reasons,
+then reveal old decisions and count agreement. Earlier six inspected positive examples are a known blinding
+limitation if sampled. This is a disagreement audit, not authoritative replacement labels or a new test-set score.
+Prediction: broad agreement, with disputes around class-level answers, wrappers, and insufficient query context.
+No new model configuration, provider calls, benchmark edits or `ltest` inspection. Preserve hashes and sample.
+
+
+## 2026-12-05 — Codex — Independent labels reviewed; source inspection repaired
+Frozen 24-case review: 19 agreements, 3 disagreements (2 previously rejected / 1 previously accepted), 2 uncertain.
+`LABEL_AUDIT.md` records protocol, source citations and partial-blinding limits; `pooled_audit_2026-12-05.jsonl`
+is independent audit evidence, not replacement benchmark labels. One rejected MLA class explains the cache at
+line 423, over 100 lines below its start; the old 12-line preview omitted that evidence. Added read-only
+`pool.py inspect` for complete snapshot source/all class fragments and full maintainer context; cards link to it.
+103 tests pass, 1 explicit skip, with absent and garbage keys; live inspection shows the previously omitted line.
+Next free diagnostic, before any new model configuration: count whether L3's top 50 contain strict gold, and how
+much of those gold candidates survives O1's first-60-lines/3,000-character rendering. Prediction: clipping affects
+some gold candidates; this can identify a mechanism to test, not establish that clipping causes accuracy errors.
+
+
+## 2026-12-05 — Codex — O2 predeclaration: query-focused evidence, same local reranker
+Free diagnostic (`audit-2026-12-05/evidence_coverage.json`): L3 top 50 has strict gold for 67/88 questions.
+31 questions have only clipped gold candidates (6 top-1 successes); 36 have a full gold candidate (15 successes).
+34/74 reachable gold candidates are clipped; 32 exceed 60 lines, 2 are character-only clipping. These groups differ
+in difficulty: the association is not causal evidence. L3 recall at depth 5/10/20/50/100 is 42/54/62/67/72 of 88.
+
+O2 changes only evidence rendering: reuse the existing deterministic query-IDF focused excerpt selector, retaining
+path/signature, matching lines and neighbors in source order. Keep the 60 selected-line / 3,000-character caps,
+Qwen3-Reranker-0.6B, instruction, L3 top 50, fp16 batch 8, and 1,536-token cap. Compute IDF from the query snapshot,
+never gold labels. Separate `render=focus` artifact and checkpoint; preserve O1 version=2. `ldev` only, offline.
+Prediction: >=3 additional top-1 successes over O1 (21/88), without >20% median rerank latency increase (9.5 s).
+Report wins/losses and movement in the pre-existing clipping groups. If accuracy does not improve, stop this
+rendering variant; do not tune its thresholds or spend ltest. No claim that success solves the 21 pool misses.
+
+
+## 2026-12-05 — Codex — O2 complete; checkpoint for the next independent pass
+Generated comparison: O1 strict 21/88 top-1, 45/88 top-5 -> focused O2 25/88,
+48/88; paired +4/-0. Rerank-only median/p90 9.5/12.0 s -> 9.6/12.2 s.
+Predeclared prediction met. All model/query/candidate identities match. Three gains are from previously clipped
+gold groups; three are in TRL and one in Zustand. Two old answers were already pooled-acceptable; two unjudged.
+Therefore this is four more exact-function hits, not proven four more useful answers. One trace exposes the actual
+KL-estimator formula omitted before. Keep the option for reproduction, not product promotion (still ~10 s).
+`EXCERPT_STUDY.md` has generated tables, win-by-win evidence and limitations. L3 is 23/88 top-1 without reranking.
+Final checks: 104 passed / 1 explicit model-download skip, keys unset and garbage keys; Ruff/diff checks pass;
+Graphify AST refreshed. Labels and lookup benchmark unchanged; ltest remains unused. No provider calls, downloads,
+product/default/dependency changes, commits or publishing. All experiment jobs finished, relay idle.
+Next: source-based autopsy of the 14 dev queries lacking a known acceptable L3 top-50 candidate; do not infer that
+all are true pool misses. Adjudicate policy disagreements before changing labels or claiming held-out usefulness.
+
+
+### 2026-12-05 — Codex — Post-review qualification: one disagreement is an identity ambiguity
+Verified HTTPX BaseClient.base_url is two indexed methods (getter 267–272, setter 274–276) under the same
+`file:symbol` result/judgment key. Old pool preview shows only the getter; my full-source audit saw the setter too.
+Thus case 3's frozen accept vote versus old reject is not a proven bad label. Kept the frozen decision file and
+qualified the report explicitly. The inspector now lists all indexed spans and warns about same-name definitions.
+Filed a separate versioned-identity/annotation follow-up; no frozen labels or result metrics changed. This also
+limits exact-location claims made from symbol-only research scoring. Final suite/lint rechecked after the change.
+
+### 2026-12-05: held-out lookup confirmation on `ltest` (predeclared, scored once)
+- **Context:** Codex audited the lookup work first (2026-12-04/05): fixed a reranker efficiency bug, an agent
+  citation-mapping bug and repo hooks; re-judged 24 pooled labels (19 agree, 3 disagree, 2 uncertain); flagged that
+  12-line previews hid evidence and that the "~90% ceiling" claim was too strong. Owner then chose to lock in
+  held-out numbers before further work.
+- **Method:** frozen dev configurations on 89 unseen questions from 42 repos; judging procedure tightened before
+  any card existed (30-line previews, full source before rejecting a truncated unit, "uncertain" kept separate and
+  counted as wrong). Configs, predictions and rules: LOG.md 2026-12-05 predeclaration.
+- **Results (acc@1, strict / acceptable with 95% range / upper bound if uncertain counts):** offline hybrid
+  17 / 22 (15–32) / 29; one Haiku call 26 / 47 / 54; cheap AI (expansion + Haiku pick, ~$0.009, ~11 s) 42 / 61
+  (50–70) / 78; Haiku agent 39 / 62 / 79; best AI (U, ~$0.04, ~14 s median) 49 / 74 (64–82) / 90. U beats cheap AI
+  +15/−3 (p = 0.008); cheap AI beats offline +37/−3.
+- **What it means:** below every dev-based prediction except U strict. Judge-free strict numbers dropped ~10 points
+  from dev, so the test half is harder or dev was favourable. Ambiguous titles are a large share: whether "the same
+  mechanism on the other side" counts moves AI results by ~16 points. With AI, about three in four real questions
+  get an acceptable first answer (up to nine in ten under the generous reading); offline about one in four or five.
+  Near-100% first answers are not supported by this evidence on title-only questions.
+- **Files:** `2026-12-lookup/{pooled.jsonl,ltest_judging_notes.md,ltest_candidates_blind.jsonl}`,
+  `chains/ltest_chain.sh`, `pool.py score|paired ltest`. Spend $3.70. `ltest` is spent; option 2/3 work needs a
+  fresh lookup set for confirmation.
+
+### 2026-12-06: the asker's full question as the query (C1, dev only)
+- **Why:** on ltest, 14 of the best pipeline's 89 answers were the right mechanism on the wrong side of an ambiguous
+  title. An agent calling csearch has the user's whole message, so test title + question body (links removed).
+- **Result (dev, 88 questions):** exact-function acc@1 unchanged (best AI 58% vs 59%; predicted 64–76%: missed).
+  Acceptable first answers rose for the AI pipelines: best AI 93% vs 85% as recorded, or vs 87.5% after re-judging the
+  title-only rejections with the same stricter procedure (+7/−2, p = 0.18). Offline hybrid did not gain (43% vs 47%).
+- **Meaning:** context helps the search land in the right component, not on the maintainer's exact function. It is a
+  promising operating point for agent use (~93% on dev), unconfirmed. To be tested on the fresh set in both variants.
+- **Also:** fresh-set mining started (150 new repos; rules in LOG 2026-12-06). Files: `context.py`,
+  `chains/ldevc_chain.sh`, `ldevc_judging_notes.md`, `pooled_ldev_rejudge_2026-12-06.jsonl`.
+
+### 2026-12-06/07: fully offline AI with a local open model (O3a/O3b, dev only)
+- **Why:** option 3 (push offline). Replace Haiku with Qwen3.5-9B (4-bit, MLX, on the laptop) in the two AI roles:
+  question expansion, then picking the best answer from the top 30.
+- **Result (dev, 88 questions):** expansion alone made the first answer worse (exact 20.5% vs 26.1% for the plain
+  offline hybrid) but the top-5 much better (61% vs 48%). Adding the local pick: exact 27.3%, acceptable 52.3% vs
+  46.6% (+18/−13, p = 0.47). About 24 s per search (16 s expansion, 8 s pick).
+- **Meaning:** a 9B model on a 24 GB laptop is a decent candidate generator but a poor judge of the best answer.
+  Fully offline stays near half acceptable; Haiku-based pipelines are at ~80% on the same questions. Not worth
+  confirming on the fresh set unless a better local recipe appears.
+
+### 2026-12-07: old change-request labels and split class pieces (closing an open item)
+- At most 37 of 1,625 change questions (2.3%) could have a class recorded where the edited method was meant; earlier
+  change-set numbers move by at most ~2 points. No labels changed. Script `2026-12-lookup/split_bound.py`.
+
+### 2026-12-07: fresh held-out confirmation (86 questions, 41 new repos, predeclared, scored once)
+- **What ran:** the same five pipelines as on ltest, each twice: with the question title only, and with the asker's
+  full message (title + body, links removed). One blind judging pass over all 295 distinct answers.
+- **Title only:** acceptable first answer: offline 27%, cheap AI (A2) 57%, Haiku agent 56%, best AI (U) 65%.
+  Exact maintainer function 16 / 44 / 43 / 50%. Matches ltest (U 74%), not dev (85%). The best AI's lead over the
+  cheap AI (+8 points) is not significant here (p = 0.12); it was on ltest.
+- **Full message:** offline 37%, cheap AI 71%, agent 72%, best AI **83% (73–89)**; exact function 23 / 56 / 56 /
+  62%. Full message vs title for the best AI: +17 / −2 questions (p = 0.0007). Every pipeline gains, offline too.
+  Upper bound if "uncertain" answers count: 93%.
+- **Meaning:** what the search is given matters more than which model picks. With the user's whole message (which
+  an agent calling csearch has), the best pipeline gives an acceptable first answer about 5 times in 6 on unseen
+  repos, at ~$0.04 and ~10–15 s per search. Title-only questions cap near two in three. Offline improves too but
+  stays near one in three.
+- **Caveats:** one judge (Claude, blinded); the "uncertain" rule moves numbers by up to 20 points; 40% of the fresh
+  questions were lightly rewritten into the asker's question; one repo (ultralytics) has 15 of 86 questions.
+- **Files:** LOG 2026-12-07 entries; `2026-12-lookup/{fresh_judging_notes.md,fresh_candidates_blind.jsonl}`;
+  `chains/fresh_chain.sh`. Spend $7.44. The fresh set is spent.
+
+### 2026-12-08: product follow-through and D1 (offline search, AI only picks; dev only)
+- **Product:** with the owner's sign-off, the plan of record (AGENTS.md T17) now says the agent skill passes the
+  user's whole request to csearch, not a shortened query. The shipped CLI handles a long pasted message with code
+  and odd characters (test added).
+- **D1 (running):** the project rule forbids AI calls inside csearch's search step. D1 measures how much of the AI
+  gain remains if csearch stays fully offline and an AI (standing in for the calling agent) only picks from its
+  top 100. Predeclared in LOG 2026-12-08, dev sets only, so the numbers will be exploratory.
+- **D1 result (dev, 88 questions per variant; exploratory):** with the full question, csearch fully offline plus an
+  AI that only picks from its top 100 gives 92% acceptable first answers vs 93% for the best pipeline that also uses
+  AI inside the search step (+2/−3, p = 1); exact function 58% vs 58%. Title only: 84% vs 85%. Cost is the same
+  (~$0.044 per search); the gain is that it fits the project rule (no AI inside csearch). Open: the shipped engine
+  uses a different embedding model (jina) and no path prior; how well its top 100 covers the answer is unmeasured.
+
+### 2026-12-08/09: D2, the shipped offline engine (dev, 69 questions; laptop-throttled)
+- **Why:** every research run used granite-small + a file-path weighting; csearch ships the jina model without it.
+- **Result:** the right answer is in the shipped engine's top 100 almost as often (88% vs 93% with the full
+  question; 84% vs 84% with the title), so an AI picking from csearch's results is not held back much. But as a
+  plain offline search, the shipped model puts the right function first less often: 19% vs 29–30% (title: 7 wins,
+  0 losses for the research setup).
+- **Process note:** the first embedding run used the shipped settings as-is (full precision, 8k-token window, all
+  questions) and overloaded the owner's laptop; rerun in small throttled parts. The three largest repos were skipped.
+
+### 2026-12-09: D3, switching csearch's default search setup (dev, 44 questions + the G1 suite)
+- **What changed (working tree, uncommitted, needs the owner's yes):**
+  - The research keyword index: every code word with its counts, plus path and name, compound words split, light
+    stemming. Old indexes upgrade in place.
+  - The file-path weighting: tests, docs and examples ranked lower.
+  - Default embedding model: granite-small instead of jina.
+- **Diagnosis first:** through csearch's own code, the new model alone scored far below the research setup (6/44
+  first answers right vs 13/44). The gap was csearch's keyword index (no word counts, no path, no stemming), not
+  the fusion.
+- **Result, old product vs proposed (product code, 44 questions):** first answer right 9% → 30% (title) and
+  18% → 39% (full question), both +11/−2, p = 0.022. Answer in the top 5: 25% → 45% and 32% → 57%.
+  - csearch's own eval suite (52 queries): top 1 17% → 38%; top 5 48% → 64%.
+  - The predeclared rule says switch.
+- **What does the work:** the keyword index and the path weighting.
+  - With both in place, the model is a wash: 13 vs 12 and 17 vs 15 first answers; top 5 20 vs 23 and 25 vs 25.
+  - The suite's G1 gate passes with the old model and fails with granite, by one of 14 'vocabulary gap' queries.
+  - Granite's case is cost: it indexes about 3x faster, answers queries 2–3x faster (36 vs 101 ms median),
+    downloads 94 vs 310 MB and needs no remote code.
+- **D2 finished on all 88 questions:** the shipped model's top 100 still holds the answer almost as often (84% vs
+  89% with the full question; 82% vs 82% by title). Its first answer is right 20% of the time vs 26–28%. That gap
+  is not significant on 88, and on the three big repos the old model did slightly better.
+- **Open:** the owner's decision.

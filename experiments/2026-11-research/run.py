@@ -24,7 +24,7 @@ def parse(spec: str) -> dict:
     cfg = {"tpl": "code", "fuse": "dense"}
     for tok in spec.split():
         k, v = tok.split("=")
-        cfg[k] = float(v) if k == "w" else int(v) if k in ("prior", "lexsum") else v
+        cfg[k] = float(v) if k == "w" else int(v) if k in ("prior", "lexsum", "depth") else v
     return cfg
 
 
@@ -66,12 +66,12 @@ def qx_cache(name: str) -> dict:
     return _QX[name]
 
 
-def qvec(model: str, qid: str, file: str | None = None) -> np.ndarray:
+def qvec(model: str, qid: str, file: str | None = None, missing_ok: bool = False) -> np.ndarray | None:
     name = file or f"q.{model}"
     if name not in _QV:
         z = np.load(VEC / f"{name}.npz", allow_pickle=True)
         _QV[name] = dict(zip(z["ids"].tolist(), z["v"].astype(np.float32)))
-    return _QV[name][qid]
+    return _QV[name].get(qid) if missing_ok else _QV[name][qid]
 
 
 def dense_keys(repo: Repo, model: str, tpl: str, qv: np.ndarray) -> np.ndarray:
@@ -94,8 +94,9 @@ def rank(repo: Repo, q: dict, cfg: dict, k: int = 50) -> list[int]:
         for model in models:
             qv = qvec(model, q["id"])
             if cfg.get("hyde"):  # hyde=<qx name>: average the query with the LLM-guessed snippet (HyDE)
-                h = qvec(model, q["id"], f"q.{model}.hyde-{cfg['hyde']}")
-                qv = (qv + h) / np.linalg.norm(qv + h)
+                h = qvec(model, q["id"], f"q.{model}.hyde-{cfg['hyde']}", missing_ok=True)
+                if h is not None:  # no expansion for this query (unusable reply, not cached): plain query vector
+                    qv = (qv + h) / np.linalg.norm(qv + h)
             d = dense_keys(repo, model, cfg["tpl"], qv)
             if cfg.get("alt"):
                 d = np.maximum(d, dense_keys(repo, model, cfg["alt"], qv))
@@ -112,10 +113,10 @@ def rank(repo: Repo, q: dict, cfg: dict, k: int = 50) -> list[int]:
         score = dense
     elif fuse == "bm25":
         score = lex
-    else:  # reciprocal rank fusion over each leg's top 100
+    else:  # reciprocal rank fusion over each leg's top `depth` (default 100)
         score = np.zeros(n, np.float32)
         for vec, weight in ((dense, 1.0), (lex, w)):
-            top = np.argsort(-vec)[:100]
+            top = np.argsort(-vec)[:cfg.get("depth", 100)]
             score[top] += weight / (60 + np.arange(1, len(top) + 1))
     if cfg.get("prior"):
         p = u.prior[rows]
@@ -188,8 +189,14 @@ def expand(repo: Repo, rows: np.ndarray, score: np.ndarray, out: list[int], spec
     return new[:k]
 
 
-def apply_pick(u: Units, ranked: list[int], picked: list[list[str]]) -> list[int]:
+def apply_pick(u: Units, ranked: list[int], picked: list[list[str]], rows: np.ndarray | None = None) -> list[int]:
+    """Picked units first, then the rest of `ranked`. With the snapshot's `rows`, picked units from outside the
+    pool (a finalist that also read an agent's citations) are placed too; otherwise they are dropped."""
     pos = {(u.file[r], u.name[r]): r for r in ranked}
+    if rows is not None and any(tuple(p) not in pos for p in picked):
+        for r in rows.tolist():
+            if u.kind[r] != "module":
+                pos.setdefault((u.file[r], u.name[r]), r)
     first = [pos[tuple(p)] for p in picked if tuple(p) in pos]
     return first + [r for r in ranked if r not in first]
 
@@ -235,7 +242,9 @@ def evaluate(split: str, spec: str, sets: tuple[str, ...] | None = None, by: str
                 expected = candidate_fingerprint(repo.u, q, ranked[:picked["n"]])
                 if picked.get("candidates") != expected:
                     raise ValueError(f"Stale pick candidates: {q['id']}; rerun pick.py to refresh the cache")
-                ranked = apply_pick(repo.u, ranked, picked["best"])
+                inpool = {(repo.u.file[r], repo.u.name[r]) for r in ranked}
+                outside = any(tuple(p) not in inpool for p in picked["best"])  # e.g. a union finalist's agent units
+                ranked = apply_pick(repo.u, ranked, picked["best"], repo.u.rows(q["commit"]) if outside else None)
             results.append(score_query(repo.u, q, ranked))
     safe = re.sub(r"[^\w=+.-]+", "_", spec) + (f".repos-{len(repos)}-{abs(hash(repos)) % 10**6}" if repos else "")
     (RUNS / f"{safe}.{split}.json").write_text(json.dumps(results))

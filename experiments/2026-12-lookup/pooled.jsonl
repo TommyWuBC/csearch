@@ -1,0 +1,778 @@
+{"id": "TanStack__query-d4748", "unit": "packages/query-core/src/query.ts:Query.isActive", "ok": true}
+{"id": "TanStack__query-d4748", "unit": "packages/query-core/src/queryObserver.ts:shouldFetchOptionally", "ok": true}
+{"id": "TanStack__query-d4748", "unit": "packages/query-core/src/queryObserver.ts:shouldLoadOnMount", "ok": true}
+{"id": "TanStack__query-d4748", "unit": "packages/query-core/src/utils.ts:shallowEqualObjects", "ok": false}
+{"id": "TanStack__query-d4748", "unit": "packages/query-core/src/queryObserver.ts:QueryObserver.updateRefetchInterval", "ok": true}
+{"id": "TanStack__query-d9957", "unit": "packages/react-query/src/suspense.ts:fetchOptimistic", "ok": false}
+{"id": "TanStack__query-d9957", "unit": "packages/react-query/src/errorBoundaryUtils.ts:getHasError", "ok": true}
+{"id": "TanStack__query-d9957", "unit": "packages/react-query/src/suspense.ts:defaultThrowOnError", "ok": false}
+{"id": "TanStack__query-d9957", "unit": "packages/react-query/src/useQueries.ts:firstSingleResultWhichShouldThrow", "ok": false}
+{"id": "apache__airflow-d37544", "unit": "airflow/models/dag.py:DAG.relative_fileloc", "ok": false}
+{"id": "apache__airflow-d37544", "unit": "airflow/models/taskinstance.py:TaskInstance._command_as_list", "ok": true}
+{"id": "apollographql__apollo-client-i10932", "unit": "src/link/http/selectURI.ts:selectURI", "ok": false}
+{"id": "apollographql__apollo-client-i10932", "unit": "src/link/http/createHttpLink.ts:createHttpLink", "ok": false}
+{"id": "apollographql__apollo-client-i12008", "unit": "src/react/hooks/useQuery.ts:Callbacks", "ok": false}
+{"id": "axios__axios-i6592", "unit": "lib/utils.js:isFormData", "ok": false}
+{"id": "axios__axios-i6592", "unit": "lib/helpers/toFormData.js:toFormData", "ok": false}
+{"id": "encode__httpx-d2567", "unit": "httpx/_content.py:encode_request", "ok": false}
+{"id": "encode__httpx-d2567", "unit": "httpx/_models.py:Request.__init__", "ok": false}
+{"id": "encode__httpx-d2663", "unit": "httpx/_client.py:BaseClient._enforce_trailing_slash", "ok": true}
+{"id": "encode__httpx-d2663", "unit": "httpx/_client.py:BaseClient.base_url", "ok": false}
+{"id": "encode__httpx-d3168", "unit": "httpx/_multipart.py:DataField", "ok": false}
+{"id": "encode__httpx-d3291", "unit": "httpx/_client.py:Client.head", "ok": false}
+{"id": "encode__httpx-d3291", "unit": "httpx/_client.py:AsyncClient._send_handling_redirects", "ok": false}
+{"id": "fastapi__fastapi-d12461", "unit": "fastapi/applications.py:FastAPI.websocket", "ok": false}
+{"id": "fastapi__fastapi-d12461", "unit": "fastapi/routing.py:APIRouter.add_api_websocket_route", "ok": false}
+{"id": "fastapi__fastapi-d12461", "unit": "fastapi/dependencies/utils.py:analyze_param", "ok": true}
+{"id": "fastapi__fastapi-d13112", "unit": "fastapi/routing.py:serialize_response", "ok": false}
+{"id": "fastapi__fastapi-d13112", "unit": "fastapi/routing.py:_prepare_response_content", "ok": true}
+{"id": "honojs__hono-d3902", "unit": "src/compose.ts:compose", "ok": true}
+{"id": "huggingface__trl-d4200", "unit": "trl/trainer/grpo_config.py:GRPOConfig.__post_init__", "ok": false}
+{"id": "huggingface__trl-d4200", "unit": "trl/trainer/grpo_trainer.py:GRPOTrainer._get_train_sampler", "ok": true}
+{"id": "huggingface__trl-i1893", "unit": "trl/trainer/ppov2_trainer.py:PPOv2Trainer", "ok": true}
+{"id": "huggingface__trl-i2472", "unit": "trl/trainer/rloo_trainer.py:RLOOTrainer.train", "ok": true}
+{"id": "huggingface__trl-i2990", "unit": "trl/trainer/grpo_trainer.py:GRPOTrainer", "ok": true}
+{"id": "huggingface__trl-i3084", "unit": "trl/experimental/ppo/ppo_trainer.py:PPOTrainer", "ok": true}
+{"id": "huggingface__trl-i3253", "unit": "trl/experimental/nash_md/nash_md_trainer.py:GeometricMixtureWrapper.prepare_inputs_for_generation", "ok": false}
+{"id": "huggingface__trl-i3253", "unit": "trl/trainer/callbacks.py:SyncRefModelCallback", "ok": false}
+{"id": "huggingface__trl-i3254", "unit": "trl/trainer/xpo_trainer.py:XPOTrainer._process_completions", "ok": false}
+{"id": "huggingface__trl-i3294", "unit": "trl/trainer/grpo_trainer.py:GRPOTrainer", "ok": true}
+{"id": "huggingface__trl-i3314", "unit": "trl/trainer/grpo_trainer.py:GRPOTrainer", "ok": true}
+{"id": "huggingface__trl-i3556", "unit": "trl/experimental/gspo_token/grpo_trainer.py:GRPOTrainer", "ok": false}
+{"id": "huggingface__trl-i3556", "unit": "trl/experimental/kto/kto_trainer.py:KTOTrainer._compute_kl_logps", "ok": false}
+{"id": "huggingface__trl-i3556", "unit": "trl/experimental/ppo/ppo_trainer.py:PPOTrainer", "ok": true}
+{"id": "huggingface__trl-i3662", "unit": "trl/trainer/grpo_trainer.py:GRPOTrainer._prepare_inputs", "ok": true}
+{"id": "huggingface__trl-i3662", "unit": "trl/trainer/grpo_trainer.py:GRPOTrainer._get_train_sampler", "ok": true}
+{"id": "huggingface__trl-i3662", "unit": "trl/trainer/grpo_config.py:GRPOConfig.__post_init__", "ok": true}
+{"id": "huggingface__trl-i3713", "unit": "trl/trainer/orpo_trainer.py:ORPOTrainer.concatenated_inputs", "ok": true}
+{"id": "huggingface__trl-i3713", "unit": "trl/trainer/cpo_trainer.py:CPOTrainer.concatenated_inputs", "ok": false}
+{"id": "huggingface__trl-i3713", "unit": "trl/trainer/dpo_trainer.py:DPOTrainer.concatenated_inputs", "ok": false}
+{"id": "huggingface__trl-i3963", "unit": "trl/trainer/grpo_trainer.py:GRPOTrainer", "ok": true}
+{"id": "huggingface__trl-i3963", "unit": "trl/trainer/grpo_trainer.py:GRPOTrainer._sync_fsdp2_params_to_vllm", "ok": true}
+{"id": "immich-app__immich-d22375", "unit": "server/src/repositories/media.repository.ts:MediaRepository.getImageDecodingPipeline", "ok": true}
+{"id": "immich-app__immich-d22375", "unit": "server/src/services/media.service.ts:MediaService.decodeImage", "ok": true}
+{"id": "litestar-org__litestar-d3551", "unit": "litestar/utils/deprecation.py:deprecated", "ok": false}
+{"id": "litestar-org__litestar-d3551", "unit": "litestar/handlers/http_handlers/decorators.py:_SubclassWarningMixin.__init_subclass__", "ok": true}
+{"id": "markedjs__marked-d3414", "unit": "src/Lexer.ts:_Lexer", "ok": false}
+{"id": "markedjs__marked-d3414", "unit": "src/Lexer.ts:_Lexer.lex", "ok": false}
+{"id": "markedjs__marked-d3414", "unit": "src/Instance.ts:Marked.lexer", "ok": false}
+{"id": "markedjs__marked-d3414", "unit": "src/Instance.ts:Marked", "ok": true}
+{"id": "markedjs__marked-d3414", "unit": "src/Instance.ts:opts.walkTokens", "ok": false}
+{"id": "markedjs__marked-d3414", "unit": "src/Instance.ts:Marked.parseMarkdown", "ok": true}
+{"id": "microsoft__autogen-d1466", "unit": "autogen/agentchat/groupchat.py:GroupChat.next_agent", "ok": true}
+{"id": "microsoft__autogen-d1466", "unit": "autogen/agentchat/groupchat.py:GroupChat.select_speaker", "ok": true}
+{"id": "microsoft__autogen-d1466", "unit": "autogen/agentchat/groupchat.py:GroupChat._prepare_and_select_agents", "ok": true}
+{"id": "networkx__networkx-d6433", "unit": "networkx/algorithms/shortest_paths/unweighted.py:_bidirectional_pred_succ", "ok": true}
+{"id": "pmndrs__zustand-d1732", "unit": "src/middleware/subscribeWithSelector.ts:StoreSubscribeWithSelector", "ok": false}
+{"id": "pmndrs__zustand-d1961", "unit": "src/middleware/persist.ts:newImpl", "ok": true}
+{"id": "pmndrs__zustand-d1961", "unit": "src/middleware/persist.ts:createJSONStorage", "ok": false}
+{"id": "pmndrs__zustand-d2719", "unit": "src/vanilla.ts:setState", "ok": true}
+{"id": "pmndrs__zustand-d2719", "unit": "src/middleware/persist.ts:Persist", "ok": false}
+{"id": "pmndrs__zustand-d3005", "unit": "src/vanilla.ts:createStoreImpl", "ok": true}
+{"id": "pmndrs__zustand-d3005", "unit": "src/middleware/persist.ts:configResult", "ok": false}
+{"id": "pydantic__pydantic-d9867", "unit": "pydantic/root_model.py:RootModel.__eq__", "ok": false}
+{"id": "pydantic__pydantic-d9926", "unit": "pydantic/_internal/_signature.py:generate_pydantic_signature", "ok": false}
+{"id": "pydantic__pydantic-d9926", "unit": "pydantic/_internal/_signature.py:_generate_signature_parameters", "ok": false}
+{"id": "pydantic__pydantic-d9926", "unit": "pydantic/main.py:BaseModel.__init__", "ok": false}
+{"id": "pydata__xarray-i9560", "unit": "xarray/core/variable.py:Variable.__init__", "ok": false}
+{"id": "pydata__xarray-i9560", "unit": "xarray/core/variable.py:Variable._replace", "ok": false}
+{"id": "pydata__xarray-i9560", "unit": "xarray/core/datatree.py:DataTree.attrs", "ok": false}
+{"id": "pydata__xarray-i9921", "unit": "xarray/core/variable.py:Variable.transpose", "ok": false}
+{"id": "pydata__xarray-i9921", "unit": "xarray/core/dataarray.py:DataArray.transpose", "ok": false}
+{"id": "pypa__hatch-i769", "unit": "src/hatch/cli/application.py:Application.__init__", "ok": false}
+{"id": "pypa__hatch-i769", "unit": "src/hatch/cli/new/__init__.py:new", "ok": false}
+{"id": "pypa__hatch-i769", "unit": "src/hatch/template/files_feature_cli.py:CommandLinePackage", "ok": false}
+{"id": "python-poetry__poetry-d10297", "unit": "src/poetry/utils/isolated_build.py:IsolatedBuildBackendError", "ok": false}
+{"id": "python-poetry__poetry-d10297", "unit": "src/poetry/packages/locker.py:Locker.set_local_config", "ok": false}
+{"id": "python-poetry__poetry-d10297", "unit": "src/poetry/utils/isolated_build.py:IsolatedBuildBackendError.generate_message", "ok": false}
+{"id": "python-poetry__poetry-d7323", "unit": "src/poetry/config/config.py:Config", "ok": false}
+{"id": "python-poetry__poetry-d7323", "unit": "src/poetry/console/commands/config.py:ConfigCommand.unique_config_values", "ok": false}
+{"id": "python-poetry__poetry-d7323", "unit": "src/poetry/utils/env/env_manager.py:EnvManager.build_venv", "ok": true}
+{"id": "python-poetry__poetry-d7478", "unit": "src/poetry/utils/env.py:Env.run", "ok": false}
+{"id": "python-poetry__poetry-d8865", "unit": "src/poetry/utils/env/env_manager.py:EnvManager", "ok": true}
+{"id": "python-poetry__poetry-d8865", "unit": "src/poetry/utils/env/env_manager.py:EnvManager.list", "ok": false}
+{"id": "run-llama__llama_index-i10311", "unit": "llama_index/llama_dataset/generator.py:RagDatasetGenerator.__init__", "ok": false}
+{"id": "run-llama__llama_index-i10311", "unit": "llama_index/llama_dataset/generator.py:RagDatasetGenerator.generate_dataset_from_nodes", "ok": false}
+{"id": "run-llama__llama_index-i11777", "unit": "llama-index-core/llama_index/core/chat_engine/context.py:ContextChatEngine.stream_chat", "ok": true}
+{"id": "run-llama__llama_index-i11777", "unit": "llama-index-core/llama_index/core/chat_engine/context.py:ContextChatEngine._get_prefix_messages_with_context", "ok": true}
+{"id": "run-llama__llama_index-i11777", "unit": "llama-index-core/llama_index/core/chat_engine/context.py:ContextChatEngine", "ok": true}
+{"id": "run-llama__llama_index-i12210", "unit": "llama-index-integrations/callbacks/llama-index-callbacks-openinference/llama_index/callbacks/openinference/base.py:_generate_random_id", "ok": false}
+{"id": "run-llama__llama_index-i12210", "unit": "llama-index-core/llama_index/core/llms/llm.py:stream_completion_response_to_tokens", "ok": false}
+{"id": "run-llama__llama_index-i12210", "unit": "llama-index-integrations/llms/llama-index-llms-huggingface/llama_index/llms/huggingface/base.py:HuggingFaceLLM.complete", "ok": true}
+{"id": "run-llama__llama_index-i13051", "unit": "llama-index-core/llama_index/core/chat_engine/condense_question.py:CondenseQuestionChatEngine.from_defaults", "ok": false}
+{"id": "run-llama__llama_index-i13051", "unit": "llama-index-core/llama_index/core/chat_engine/condense_question.py:CondenseQuestionChatEngine", "ok": true}
+{"id": "run-llama__llama_index-i13536", "unit": "llama-index-core/llama_index/core/query_engine/citation_query_engine.py:CitationQueryEngine", "ok": true}
+{"id": "run-llama__llama_index-i13536", "unit": "llama-index-core/llama_index/core/query_engine/citation_query_engine.py:CitationQueryEngine._create_citation_nodes", "ok": true}
+{"id": "run-llama__llama_index-i16301", "unit": "llama-index-integrations/llms/llama-index-llms-modelscope/llama_index/llms/modelscope/base.py:ModelScopeLLM.metadata", "ok": false}
+{"id": "run-llama__llama_index-i16301", "unit": "llama-index-core/llama_index/core/base/llms/types.py:LLMMetadata", "ok": false}
+{"id": "run-llama__llama_index-i16628", "unit": "llama-index-integrations/llms/llama-index-llms-groq/llama_index/llms/groq/base.py:Groq.__init__", "ok": true}
+{"id": "run-llama__llama_index-i16628", "unit": "llama-index-integrations/multi_modal_llms/llama-index-multi-modal-llms-openai/llama_index/multi_modal_llms/openai/base.py:OpenAIMultiModal", "ok": false}
+{"id": "run-llama__llama_index-i16628", "unit": "llama-index-integrations/llms/llama-index-llms-openai/llama_index/llms/openai/base.py:OpenAI._chat", "ok": true}
+{"id": "run-llama__llama_index-i17146", "unit": "llama-index-core/llama_index/core/response_synthesizers/tree_summarize.py:TreeSummarize.get_response", "ok": true}
+{"id": "run-llama__llama_index-i17146", "unit": "llama-index-core/llama_index/core/response_synthesizers/tree_summarize.py:TreeSummarize", "ok": true}
+{"id": "run-llama__llama_index-i17519", "unit": "llama-index-core/llama_index/core/readers/file/base.py:SimpleDirectoryReader", "ok": false}
+{"id": "run-llama__llama_index-i17519", "unit": "llama-index-integrations/readers/llama-index-readers-gcs/llama_index/readers/gcs/base.py:GCSReader._get_simple_directory_reader", "ok": false}
+{"id": "run-llama__llama_index-i17519", "unit": "llama-index-core/llama_index/core/readers/file/base.py:SimpleDirectoryReader.load_file", "ok": true}
+{"id": "run-llama__llama_index-i18335", "unit": "llama-index-core/llama_index/core/workflow/workflow.py:Workflow.send_event", "ok": false}
+{"id": "run-llama__llama_index-i18573", "unit": "llama-index-core/llama_index/core/indices/vector_store/retrievers/auto_retriever/auto_retriever.py:VectorIndexAutoRetriever", "ok": false}
+{"id": "run-llama__llama_index-i18573", "unit": "llama-index-core/llama_index/core/indices/vector_store/retrievers/retriever.py:VectorIndexRetriever", "ok": false}
+{"id": "run-llama__llama_index-i18573", "unit": "llama-index-core/llama_index/core/indices/vector_store/retrievers/retriever.py:VectorIndexRetriever._retrieve", "ok": false}
+{"id": "run-llama__llama_index-i9723", "unit": "llama_index/retrievers/fusion_retriever.py:QueryFusionRetriever.__init__", "ok": false}
+{"id": "run-llama__llama_index-i9723", "unit": "llama_index/embeddings/base.py:SimilarityMode", "ok": true}
+{"id": "run-llama__llama_index-i9723", "unit": "llama_index/indices/query/embedding_utils.py:get_top_k_embeddings", "ok": false}
+{"id": "solidjs__solid-d2481", "unit": "packages/solid/src/server/reactive.ts:catchError", "ok": true}
+{"id": "sphinx-doc__sphinx-i13850", "unit": "sphinx/util/docfields.py:TypedField", "ok": false}
+{"id": "sphinx-doc__sphinx-i13850", "unit": "sphinx/ext/napoleon/docstring.py:GoogleDocstring._parse_yields_section", "ok": false}
+{"id": "sveltejs__kit-d9405", "unit": "packages/kit/src/runtime/server/respond.js:respond", "ok": false}
+{"id": "sveltejs__kit-d9405", "unit": "packages/kit/src/runtime/server/page/load_data.js:response.headers.get", "ok": false}
+{"id": "sympy__sympy-d25259", "unit": "sympy/ntheory/factor_.py:primefactors", "ok": false}
+{"id": "sympy__sympy-d25571", "unit": "sympy/polys/densetools.py:dup_eval", "ok": true}
+{"id": "sympy__sympy-d25571", "unit": "sympy/polys/densetools.py:dmp_eval_in", "ok": true}
+{"id": "sympy__sympy-d26340", "unit": "sympy/physics/vector/point.py:Point", "ok": true}
+{"id": "vllm-project__vllm-d4284", "unit": "vllm/model_executor/layers/rejection_sampler.py:RejectionSampler.forward", "ok": true}
+{"id": "vllm-project__vllm-d4284", "unit": "vllm/spec_decode/spec_decode_worker.py:SpecDecodeWorker._run_speculative_decoding_step", "ok": false}
+{"id": "vllm-project__vllm-d4284", "unit": "vllm/spec_decode/spec_decode_worker.py:SpecDecodeWorker._verify_tokens", "ok": true}
+{"id": "vllm-project__vllm-d4284", "unit": "vllm/model_executor/layers/rejection_sampler.py:RejectionSampler._create_output", "ok": true}
+{"id": "vllm-project__vllm-d4284", "unit": "vllm/model_executor/layers/rejection_sampler.py:RejectionSampler._get_accepted", "ok": true}
+{"id": "vllm-project__vllm-i10788", "unit": "vllm/core/scheduler.py:Scheduler._get_prompt_limit", "ok": true}
+{"id": "vllm-project__vllm-i10788", "unit": "vllm/config.py:_get_and_verify_max_len", "ok": true}
+{"id": "vllm-project__vllm-i10788", "unit": "vllm/v1/worker/gpu_model_runner.py:GPUModelRunner.__init__", "ok": false}
+{"id": "vllm-project__vllm-i13128", "unit": "vllm/v1/attention/backends/flash_attn.py:FlashAttentionImpl", "ok": false}
+{"id": "vllm-project__vllm-i13128", "unit": "vllm/attention/backends/flash_attn.py:FlashAttentionImpl", "ok": true}
+{"id": "vllm-project__vllm-i13128", "unit": "vllm/v1/attention/backends/flash_attn.py:FlashAttentionImpl.forward", "ok": false}
+{"id": "vllm-project__vllm-i13128", "unit": "vllm/attention/backends/utils.py:get_flash_attn_version", "ok": true}
+{"id": "vllm-project__vllm-i14072", "unit": "vllm/v1/attention/backends/mla/common.py:MLACommonBackend.get_kv_cache_shape", "ok": false}
+{"id": "vllm-project__vllm-i14072", "unit": "vllm/_custom_ops.py:concat_and_cache_mla", "ok": true}
+{"id": "vllm-project__vllm-i14072", "unit": "vllm/model_executor/models/deepseek_v2.py:DeepseekV2MLAAttention", "ok": false}
+{"id": "vllm-project__vllm-i16757", "unit": "vllm/model_executor/models/qwen2.py:Qwen2DecoderLayer.__init__", "ok": false}
+{"id": "vllm-project__vllm-i17117", "unit": "vllm/utils.py:MemorySnapshot.measure", "ok": false}
+{"id": "vllm-project__vllm-i20123", "unit": "vllm/multimodal/registry.py:MultiModalRegistry.get_max_tokens_per_item_by_modality", "ok": false}
+{"id": "vllm-project__vllm-i20123", "unit": "vllm/multimodal/profiling.py:MultiModalProfiler.get_mm_max_tokens", "ok": false}
+{"id": "vllm-project__vllm-i20123", "unit": "vllm/multimodal/registry.py:MultiModalRegistry.get_max_tokens_by_modality", "ok": false}
+{"id": "vllm-project__vllm-i2737", "unit": "vllm/core/scheduler.py:Scheduler.__init__", "ok": false}
+{"id": "vllm-project__vllm-i2737", "unit": "vllm/config.py:SchedulerConfig._verify_args", "ok": false}
+{"id": "vllm-project__vllm-i2737", "unit": "vllm/config.py:SchedulerConfig", "ok": false}
+{"id": "vllm-project__vllm-i319", "unit": "vllm/model_executor/layers/attention.py:PagedAttention.forward", "ok": true}
+{"id": "vllm-project__vllm-i319", "unit": "vllm/model_executor/layers/attention.py:PagedAttention.single_query_cached_kv_attention", "ok": true}
+{"id": "vllm-project__vllm-i38331", "unit": "vllm/v1/core/kv_cache_utils.py:get_kv_cache_config_from_groups", "ok": true}
+{"id": "vllm-project__vllm-i433", "unit": "vllm/core/scheduler.py:Scheduler._schedule", "ok": true}
+{"id": "vllm-project__vllm-i433", "unit": "vllm/config.py:SchedulerConfig", "ok": false}
+{"id": "vllm-project__vllm-i7812", "unit": "vllm/sampling_params.py:SamplingParams.sampling_type", "ok": false}
+{"id": "vllm-project__vllm-i7812", "unit": "vllm/sampling_params.py:SamplingParams._verify_args", "ok": false}
+{"id": "vllm-project__vllm-i7812", "unit": "vllm/sampling_params.py:SamplingParams", "ok": false}
+{"id": "vllm-project__vllm-i7812", "unit": "vllm/sampling_params.py:SamplingParams.__post_init__", "ok": false}
+{"id": "vllm-project__vllm-i7812", "unit": "vllm/entrypoints/llm.py:LLM.__init__", "ok": false}
+{"id": "vllm-project__vllm-i8185", "unit": "vllm/worker/worker.py:raise_if_cache_size_invalid", "ok": false}
+{"id": "vllm-project__vllm-i8185", "unit": "vllm/core/block_manager_v2.py:BlockSpaceManagerV2.can_append_slots", "ok": false}
+{"id": "vllm-project__vllm-i8569", "unit": "vllm/sampling_params.py:SamplingType", "ok": false}
+{"id": "vllm-project__vllm-i8569", "unit": "vllm/sampling_params.py:SamplingParams.sampling_type", "ok": false}
+{"id": "webpack__webpack-d18045", "unit": "lib/optimize/SplitChunksPlugin.js:checkTest", "ok": false}
+{"id": "webpack__webpack-d18045", "unit": "lib/optimize/SplitChunksPlugin.js:normalizeCacheGroups", "ok": false}
+{"id": "webpack__webpack-d18045", "unit": "lib/optimize/SplitChunksPlugin.js:createCacheGroupSource", "ok": false}
+{"id": "Textualize__textual-d2775", "unit": "src/textual/widget.py:Widget._get_scrollable_region", "ok": false}
+{"id": "Textualize__textual-d2775", "unit": "src/textual/scrollbar.py:ScrollBar._on_mouse_move", "ok": true}
+{"id": "aio-libs__aiohttp-d12023", "unit": "aiohttp/client_ws.py:ClientWebSocketResponse.receive", "ok": false, "uncertain": true}
+{"id": "aio-libs__aiohttp-d12023", "unit": "aiohttp/client_ws.py:ClientWebSocketResponse", "ok": false}
+{"id": "aio-libs__aiohttp-d12023", "unit": "aiohttp/client_ws.py:ClientWebSocketResponse.send_bytes", "ok": false}
+{"id": "aio-libs__aiohttp-d7320", "unit": "aiohttp/web_ws.py:WebSocketResponse.receive", "ok": false, "uncertain": true}
+{"id": "aio-libs__aiohttp-d7320", "unit": "aiohttp/web_ws.py:WebSocketResponse.ping", "ok": false}
+{"id": "aio-libs__aiohttp-d7337", "unit": "aiohttp/client_ws.py:ClientWebSocketResponse", "ok": true}
+{"id": "aio-libs__aiohttp-i10549", "unit": "aiohttp/web_response.py:StreamResponse.enable_compression", "ok": false}
+{"id": "aio-libs__aiohttp-i10549", "unit": "aiohttp/client_reqrep.py:ClientRequest.update_content_encoding", "ok": true}
+{"id": "aio-libs__aiohttp-i10549", "unit": "aiohttp/compression_utils.py:ZLibCompressor.compress_sync", "ok": false}
+{"id": "angular__angular-i50947", "unit": "packages/core/rxjs-interop/src/to_signal.ts:ToSignalOptions", "ok": false}
+{"id": "astropy__astropy-i17672", "unit": "astropy/table/table.py:Table.add_index", "ok": false}
+{"id": "astropy__astropy-i17820", "unit": "astropy/units/core.py:UnitBase.__hash__", "ok": false}
+{"id": "astropy__astropy-i17820", "unit": "astropy/units/quantity.py:Quantity.__hash__", "ok": false}
+{"id": "astropy__astropy-i17820", "unit": "astropy/units/core.py:UnitBase", "ok": true}
+{"id": "astropy__astropy-i18436", "unit": "astropy/utils/data.py:_get_download_cache_loc", "ok": false}
+{"id": "deepset-ai__haystack-d4716", "unit": "haystack/document_stores/memory.py:InMemoryDocumentStore.update_bm25", "ok": false}
+{"id": "deepset-ai__haystack-d4716", "unit": "haystack/document_stores/memory.py:InMemoryDocumentStore.__init__", "ok": false, "uncertain": true}
+{"id": "deepset-ai__haystack-d5703", "unit": "haystack/preview/components/embedders/sentence_transformers_document_embedder.py:SentenceTransformersDocumentEmbedder.run", "ok": false}
+{"id": "deepset-ai__haystack-d5703", "unit": "haystack/preview/components/embedders/sentence_transformers_document_embedder.py:SentenceTransformersDocumentEmbedder", "ok": false}
+{"id": "deepset-ai__haystack-d5703", "unit": "haystack/nodes/retriever/dense.py:EmbeddingRetriever._preprocess_documents", "ok": true}
+{"id": "directus__directus-i24473", "unit": "api/src/utils/sanitize-query.ts:sanitizeQuery", "ok": false, "uncertain": true}
+{"id": "directus__directus-i24473", "unit": "api/src/middleware/sanitize-query.ts:sanitizeQueryMiddleware", "ok": false}
+{"id": "eslint__eslint-d18904", "unit": "tests/lib/cli.js:verifyESLintOpts", "ok": false}
+{"id": "eslint__eslint-d18904", "unit": "lib/cli.js:translateOptions", "ok": false, "uncertain": true}
+{"id": "eslint__eslint-d20292", "unit": "lib/cli-engine/lint-result-cache.js:LintResultCache", "ok": false}
+{"id": "eslint__eslint-d20292", "unit": "lib/cli-engine/lint-result-cache.js:LintResultCache.setCachedLintResults", "ok": true}
+{"id": "eslint__eslint-d20292", "unit": "lib/eslint/eslint.js:needsReprocessing", "ok": true}
+{"id": "eslint__eslint-d20292", "unit": "lib/shared/translate-cli-options.js:quietFixPredicate", "ok": false}
+{"id": "huggingface__accelerate-i3586", "unit": "src/accelerate/state.py:PartialState", "ok": true}
+{"id": "huggingface__accelerate-i3586", "unit": "src/accelerate/state.py:PartialState.initialized", "ok": false}
+{"id": "huggingface__diffusers-d11138", "unit": "src/diffusers/loaders/transformer_flux.py:FluxTransformer2DLoadersMixin._convert_ip_adapter_attn_to_diffusers", "ok": true}
+{"id": "huggingface__diffusers-d11138", "unit": "src/diffusers/loaders/ip_adapter.py:FluxIPAdapterMixin", "ok": false, "uncertain": true}
+{"id": "huggingface__diffusers-i3050", "unit": "src/diffusers/pipelines/versatile_diffusion/pipeline_versatile_diffusion_dual_guided.py:VersatileDiffusionDualGuidedPipeline._encode_text_prompt", "ok": false}
+{"id": "huggingface__diffusers-i3050", "unit": "src/diffusers/models/transformer_2d.py:Transformer2DModel.forward", "ok": false, "uncertain": true}
+{"id": "huggingface__diffusers-i3050", "unit": "src/diffusers/models/transformer_temporal.py:TransformerTemporalModel.forward", "ok": false}
+{"id": "huggingface__diffusers-i3483", "unit": "src/diffusers/models/attention.py:AttentionBlock.forward", "ok": true}
+{"id": "huggingface__diffusers-i3483", "unit": "src/diffusers/models/vae_flax.py:FlaxAttentionBlock", "ok": false}
+{"id": "huggingface__diffusers-i3483", "unit": "src/diffusers/models/attention_processor.py:Attention.get_attention_scores", "ok": false}
+{"id": "huggingface__peft-i2640", "unit": "src/peft/utils/other.py:fsdp_auto_wrap_policy.lambda_policy_fn", "ok": true}
+{"id": "huggingface__transformers-i28305", "unit": "src/transformers/models/llama/modeling_llama.py:_make_causal_mask", "ok": false}
+{"id": "huggingface__transformers-i28305", "unit": "src/transformers/modeling_attn_mask_utils.py:AttentionMaskConverter._make_causal_mask", "ok": true}
+{"id": "huggingface__transformers-i29777", "unit": "src/transformers/models/mistral/modeling_mistral.py:MistralAttention.forward", "ok": true}
+{"id": "huggingface__transformers-i29777", "unit": "src/transformers/models/mistral/modeling_mistral.py:MistralAttention", "ok": false}
+{"id": "huggingface__transformers-i29777", "unit": "src/transformers/models/mistral/modeling_mistral.py:MistralModel", "ok": true}
+{"id": "huggingface__transformers-i31581", "unit": "src/transformers/cache_utils.py:SinkCache.update", "ok": true}
+{"id": "huggingface__transformers-i31581", "unit": "src/transformers/utils/dummy_pt_objects.py:SinkCache", "ok": false}
+{"id": "huggingface__transformers-i31581", "unit": "src/transformers/cache_utils.py:SinkCache", "ok": true}
+{"id": "huggingface__transformers-i31726", "unit": "src/transformers/models/clip/modeling_clip.py:CLIPEncoderLayer", "ok": false}
+{"id": "huggingface__transformers-i31726", "unit": "src/transformers/models/clip/modeling_clip.py:CLIPEncoder.forward", "ok": false, "uncertain": true}
+{"id": "huggingface__transformers-i33728", "unit": "src/transformers/trainer.py:Trainer.evaluation_loop", "ok": true}
+{"id": "huggingface__transformers-i33728", "unit": "src/transformers/trainer.py:Trainer.predict", "ok": false}
+{"id": "huggingface__transformers-i40462", "unit": "src/transformers/models/llama/modeling_llama.py:repeat_kv", "ok": false}
+{"id": "huggingface__transformers-i40462", "unit": "src/transformers/models/llama/modeling_llama.py:LlamaRotaryEmbedding.forward", "ok": false, "uncertain": true}
+{"id": "huggingface__transformers-i40462", "unit": "src/transformers/models/llama/modeling_llama.py:apply_rotary_pos_emb", "ok": false}
+{"id": "kedro-org__kedro-i4980", "unit": "kedro/framework/project/__init__.py:_ProjectLogging", "ok": true}
+{"id": "kedro-org__kedro-i4980", "unit": "kedro/config/omegaconf_config.py:OmegaConfigLoader", "ok": false}
+{"id": "microsoft__playwright-i28122", "unit": "packages/playwright-core/src/remote/playwrightServer.ts:Semaphore", "ok": false}
+{"id": "microsoft__playwright-i28122", "unit": "packages/playwright-core/src/server/webkit/wkWorkers.ts:WKWorkers.handles", "ok": false}
+{"id": "microsoft__playwright-i28122", "unit": "packages/playwright-core/src/server/chromium/crServiceWorker.ts:CRServiceWorker", "ok": false}
+{"id": "mitmproxy__mitmproxy-d5884", "unit": "web/src/js/components/FlowView/Timing.tsx:Timing", "ok": false}
+{"id": "mitmproxy__mitmproxy-d6103", "unit": "mitmproxy/tools/web/webaddons.py:WebAddon", "ok": false}
+{"id": "mitmproxy__mitmproxy-d6103", "unit": "web/src/js/components/Header/FlowMenu.tsx:DownloadButton", "ok": true}
+{"id": "mitmproxy__mitmproxy-d6103", "unit": "mitmproxy/tools/web/app.py:DumpFlows", "ok": false}
+{"id": "mitmproxy__mitmproxy-d6769", "unit": "mitmproxy/options.py:Options.__init__", "ok": false}
+{"id": "mitmproxy__mitmproxy-d7189", "unit": "mitmproxy/contentviews/grpc.py:ProtoParser.ParserRule", "ok": false}
+{"id": "mitmproxy__mitmproxy-d7189", "unit": "mitmproxy/addons/maplocal.py:MapLocal.request", "ok": false, "uncertain": true}
+{"id": "mitmproxy__mitmproxy-d7189", "unit": "mitmproxy/addons/maplocal.py:MapLocal", "ok": false}
+{"id": "mitmproxy__mitmproxy-d8040", "unit": "mitmproxy/addons/savehar.py:SaveHar.flow_entry", "ok": false}
+{"id": "mitmproxy__mitmproxy-d8040", "unit": "mitmproxy/tools/web/static_viewer.py:save_flows_content", "ok": false}
+{"id": "mlflow__mlflow-i19519", "unit": "mlflow/tracing/constant.py:TraceMetadataKey", "ok": false}
+{"id": "mlflow__mlflow-i19519", "unit": "mlflow/entities/span.py:Span._trace_id", "ok": false}
+{"id": "mrdoob__three.js-i30995", "unit": "src/renderers/webgpu/WebGPURenderer.js:WebGPURenderer", "ok": false}
+{"id": "mrdoob__three.js-i30995", "unit": "src/renderers/webgl-fallback/WebGLBackend.js:WebGLBackend.init", "ok": false, "uncertain": true}
+{"id": "mwaskom__seaborn-d3594", "unit": "seaborn/distributions.py:_DistributionPlotter._quantile_to_level", "ok": true}
+{"id": "nuxt__nuxt-d27399", "unit": "packages/nuxt/src/app/composables/ssr.ts:onPrehydrate", "ok": false}
+{"id": "nuxt__nuxt-d27399", "unit": "packages/nuxt/src/core/plugins/prehydrate.ts:prehydrateTransformPlugin", "ok": false}
+{"id": "nuxt__nuxt-d27399", "unit": "packages/nuxt/src/head/module.ts:getContents", "ok": false}
+{"id": "nuxt__nuxt-d27399", "unit": "packages/nuxt/src/components/tree-shake.ts:transform", "ok": false}
+{"id": "optuna__optuna-d6000", "unit": "optuna/samplers/nsgaii/_crossovers/_vsbx.py:VSBXCrossover", "ok": true}
+{"id": "optuna__optuna-d6000", "unit": "optuna/samplers/nsgaii/_crossovers/_sbx.py:SBXCrossover.crossover", "ok": false, "uncertain": true}
+{"id": "outline__outline-d6458", "unit": "server/errors.ts:RateLimitExceededError", "ok": false}
+{"id": "outline__outline-d6458", "unit": "server/middlewares/rateLimiter.ts:defaultRateLimiter", "ok": false, "uncertain": true}
+{"id": "outline__outline-d6458", "unit": "server/env.ts:Environment", "ok": false}
+{"id": "payloadcms__payload-d8874", "unit": "packages/ui/src/elements/Thumbnail/index.tsx:ThumbnailProps", "ok": false}
+{"id": "payloadcms__payload-d8874", "unit": "packages/ui/src/elements/Thumbnail/index.tsx:ThumbnailComponentProps", "ok": false}
+{"id": "payloadcms__payload-d8874", "unit": "packages/ui/src/elements/Thumbnail/index.tsx:Thumbnail", "ok": false}
+{"id": "payloadcms__payload-d8874", "unit": "packages/ui/src/elements/PreviewSizes/index.tsx:PreviewSizes", "ok": false}
+{"id": "preactjs__preact-d4467", "unit": "compat/src/render.js:handleDomVNode", "ok": false, "uncertain": true}
+{"id": "preactjs__preact-d4467", "unit": "src/options.js:options", "ok": false}
+{"id": "preactjs__preact-d4467", "unit": "debug/src/debug.js:initDebug", "ok": false}
+{"id": "prettier__prettier-d14158", "unit": "src/main/core.js:attachComments", "ok": false}
+{"id": "prettier__prettier-d17766", "unit": "src/main/normalize-format-options.js:normalizeFormatOptions", "ok": false}
+{"id": "prettier__prettier-d17766", "unit": "src/utils/infer-parser.js:getLanguageByFileName", "ok": true}
+{"id": "pylint-dev__pylint-i10890", "unit": "pylint/checkers/variables.py:VariablesChecker._is_name_ignored", "ok": false}
+{"id": "pytest-dev__pytest-d11588", "unit": "src/_pytest/pathlib.py:import_path", "ok": false}
+{"id": "pytest-dev__pytest-d11588", "unit": "src/_pytest/main.py:Session.collect", "ok": false}
+{"id": "pytest-dev__pytest-d12714", "unit": "src/_pytest/pathlib.py:import_path", "ok": true}
+{"id": "pytest-dev__pytest-d12714", "unit": "src/_pytest/pathlib.py:_import_module_using_spec", "ok": false, "uncertain": true}
+{"id": "pytest-dev__pytest-d13005", "unit": "src/_pytest/python.py:PyCollector._genfunctions", "ok": false}
+{"id": "pytest-dev__pytest-d13005", "unit": "src/_pytest/_code/code.py:FormattedExcinfo.repr_args", "ok": false}
+{"id": "ray-project__ray-i55534", "unit": "python/ray/_private/resource_and_label_spec.py:ResourceAndLabelSpec._resolve_memory_resources", "ok": false, "uncertain": true}
+{"id": "reflex-dev__reflex-i2114", "unit": "reflex/state.py:State.__repr__", "ok": false}
+{"id": "reflex-dev__reflex-i2114", "unit": "reflex/state.py:State", "ok": false}
+{"id": "remix-run__react-router-i14125", "unit": "packages/react-router/lib/router/router.ts:normalizeRelativeRoutingRedirectResponse", "ok": false}
+{"id": "remix-run__react-router-i14125", "unit": "packages/react-router-fs-routes/flatRoutes.ts:flatRoutesUniversal", "ok": false}
+{"id": "remix-run__react-router-i14125", "unit": "packages/react-router-dev/config/routes.ts:relative", "ok": false, "uncertain": true}
+{"id": "remix-run__remix-d8461", "unit": "packages/remix-dev/vite/node/adapter.ts:createRequest", "ok": true}
+{"id": "remix-run__remix-d8461", "unit": "integration/abort-signal-test.ts:test.beforeAll", "ok": false}
+{"id": "remix-run__remix-d8461", "unit": "packages/remix-architect/server.ts:createRemixRequest", "ok": false}
+{"id": "scikit-learn__scikit-learn-d25665", "unit": "sklearn/ensemble/_forest.py:RandomForestClassifier", "ok": false, "uncertain": true}
+{"id": "scikit-learn__scikit-learn-d25728", "unit": "sklearn/neighbors/_base.py:KNeighborsMixin.kneighbors", "ok": false}
+{"id": "scikit-learn__scikit-learn-d25907", "unit": "sklearn/preprocessing/_data.py:scale", "ok": false, "uncertain": true}
+{"id": "scikit-learn__scikit-learn-d27667", "unit": "sklearn/linear_model/_logistic.py:_logistic_regression_path", "ok": true}
+{"id": "scikit-learn__scikit-learn-d27667", "unit": "sklearn/linear_model/_logistic.py:LogisticRegressionCV", "ok": false}
+{"id": "socketio__socket.io-d4589", "unit": "client-dist/socket.io.js:encodeBlobAsBase64", "ok": false}
+{"id": "socketio__socket.io-d4607", "unit": "lib/socket.ts:Handshake", "ok": false}
+{"id": "socketio__socket.io-d4970", "unit": "lib/client.ts:Client.connect", "ok": false}
+{"id": "sqlalchemy__sqlalchemy-d10302", "unit": "lib/sqlalchemy/log.py:echo_property", "ok": false}
+{"id": "sqlalchemy__sqlalchemy-d10302", "unit": "lib/sqlalchemy/log.py:_add_default_handler", "ok": false}
+{"id": "sqlalchemy__sqlalchemy-d11817", "unit": "lib/sqlalchemy/orm/evaluator.py:_EvaluatorCompiler.process", "ok": false, "uncertain": true}
+{"id": "sqlalchemy__sqlalchemy-d11817", "unit": "lib/sqlalchemy/sql/sqltypes.py:HasExpressionLookup._expression_adaptations", "ok": false}
+{"id": "sqlalchemy__sqlalchemy-d11817", "unit": "lib/sqlalchemy/orm/evaluator.py:_EvaluatorCompiler", "ok": false}
+{"id": "sqlalchemy__sqlalchemy-d9259", "unit": "lib/sqlalchemy/dialects/sqlite/base.py:SQLiteDialect._get_column_info", "ok": false}
+{"id": "sqlalchemy__sqlalchemy-d9259", "unit": "lib/sqlalchemy/dialects/postgresql/base.py:PGDialect.initialize", "ok": false}
+{"id": "sqlalchemy__sqlalchemy-d9759", "unit": "lib/sqlalchemy/engine/cursor.py:CursorResult.returns_rows", "ok": false, "uncertain": true}
+{"id": "sqlalchemy__sqlalchemy-d9759", "unit": "lib/sqlalchemy/engine/cursor.py:CursorResultMetaData", "ok": false, "uncertain": true}
+{"id": "sqlalchemy__sqlalchemy-d9759", "unit": "lib/sqlalchemy/sql/selectable.py:ReturnsRows", "ok": false}
+{"id": "sqlalchemy__sqlalchemy-d9759", "unit": "lib/sqlalchemy/engine/cursor.py:_NoResultMetaData", "ok": false, "uncertain": true}
+{"id": "sqlalchemy__sqlalchemy-d9759", "unit": "lib/sqlalchemy/engine/default.py:DefaultExecutionContext._setup_dml_or_text_result", "ok": true}
+{"id": "tailwindlabs__tailwindcss-d11499", "unit": "stubs/postcss.config.js:export default {", "ok": false}
+{"id": "tailwindlabs__tailwindcss-d11499", "unit": "src/processTailwindFeatures.js:registerDependency", "ok": true}
+{"id": "tailwindlabs__tailwindcss-d11499", "unit": "src/lib/setupTrackingContext.js:setupTrackingContext", "ok": true}
+{"id": "tailwindlabs__tailwindcss-d12528", "unit": "src/lib/generateRules.js:applyVariant", "ok": false}
+{"id": "tailwindlabs__tailwindcss-d12705", "unit": "src/lib/normalizeTailwindDirectives.js:normalizeTailwindDirectives", "ok": false}
+{"id": "tailwindlabs__tailwindcss-d13027", "unit": "src/corePlugins.js:corePlugins", "ok": false}
+{"id": "tailwindlabs__tailwindcss-d13817", "unit": "src/public/colors.js:warn", "ok": true}
+{"id": "tailwindlabs__tailwindcss-d16617", "unit": "packages/tailwindcss/src/utilities.ts:createCssUtility", "ok": false}
+{"id": "tailwindlabs__tailwindcss-d16617", "unit": "packages/tailwindcss/src/utilities.ts:resolveValueFunction", "ok": true}
+{"id": "tailwindlabs__tailwindcss-d16617", "unit": "packages/tailwindcss/src/utilities.ts:property", "ok": false}
+{"id": "tldraw__tldraw-i7059", "unit": "apps/dotcom/client/src/tla/pages/local-file.tsx:MainMenu", "ok": true}
+{"id": "tldraw__tldraw-i7059", "unit": "packages/tldraw/src/lib/ui/components/menu-items.tsx:DownloadOriginalMenuItem", "ok": false}
+{"id": "tldraw__tldraw-i7059", "unit": "packages/tldraw/src/lib/ui/components/MainMenu/DefaultMainMenuContent.tsx:DefaultMainMenuContent", "ok": false, "uncertain": true}
+{"id": "vercel__ai-i8624", "unit": "packages/mistral/src/mistral-chat-language-model.ts:MistralChatLanguageModel", "ok": false}
+{"id": "vercel__ai-i8624", "unit": "packages/ai/src/middleware/extract-reasoning-middleware.ts:publish", "ok": false}
+{"id": "vercel__ai-i8624", "unit": "packages/ai/src/middleware/extract-reasoning-middleware.ts:wrapStream", "ok": false}
+{"id": "vercel__next.js-d70633", "unit": "packages/next/src/server/request/headers.ts:headers", "ok": false}
+{"id": "vercel__next.js-d75044", "unit": "packages/next/src/server/use-cache/use-cache-wrapper.ts:cache", "ok": false}
+{"id": "vercel__next.js-d75044", "unit": "packages/next/src/server/app-render/app-render.tsx:prerenderToStream", "ok": false}
+{"id": "vercel__next.js-d75044", "unit": "packages/next/src/server/lib/incremental-cache/file-system-cache.ts:FileSystemCache", "ok": false}
+{"id": "vercel__next.js-d79214", "unit": "packages/next/src/server/lib/dedupe-fetch.ts:createDedupeFetch", "ok": false, "uncertain": true}
+{"id": "vercel__next.js-d79214", "unit": "packages/next/src/server/lib/patch-fetch.ts:createPatchedFetcher", "ok": true}
+{"id": "vercel__next.js-d79214", "unit": "packages/next/src/server/lib/patch-fetch.ts:patched", "ok": true}
+{"id": "vercel__next.js-d79214", "unit": "packages/next/src/server/lib/patch-fetch.ts:result", "ok": true}
+{"id": "vercel__next.js-d79214", "unit": "packages/next/src/server/lib/cache-handlers/default.ts:PrivateCacheEntry", "ok": false}
+{"id": "vercel__next.js-d82400", "unit": "packages/next/src/client/components/links.ts:onLinkVisibilityChanged", "ok": false}
+{"id": "vercel__next.js-d82400", "unit": "packages/next/src/client/link.tsx:linkClicked", "ok": false}
+{"id": "vercel__next.js-d82400", "unit": "packages/next/src/client/app-dir/link.tsx:linkClicked", "ok": false}
+{"id": "vercel__next.js-d82400", "unit": "packages/next/src/client/components/router-reducer/fetch-server-response.ts:fetchServerResponse", "ok": true}
+{"id": "vitejs__vite-d14551", "unit": "packages/vite/src/node/plugins/define.ts:definePlugin", "ok": false}
+{"id": "vitejs__vite-d14551", "unit": "packages/vite/src/node/plugins/define.ts:transform", "ok": false}
+{"id": "vitejs__vite-d14551", "unit": "vitest.config.ts:export default defineConfig({", "ok": false}
+{"id": "vitejs__vite-d17644", "unit": "packages/vite/src/node/server/ws.ts:clients", "ok": false}
+{"id": "vitejs__vite-d17644", "unit": "packages/vite/src/node/plugins/clientInjections.ts:clientInjectionsPlugin", "ok": true}
+{"id": "vitejs__vite-d17644", "unit": "packages/vite/src/node/plugins/clientInjections.ts:transform", "ok": true}
+{"id": "vitejs__vite-d18166", "unit": "packages/vite/src/node/fsUtils.ts:tryResolveRealFileWithExtensions", "ok": true}
+{"id": "vitejs__vite-d18166", "unit": "packages/vite/src/node/plugins/resolve.ts:tryCleanFsResolve", "ok": true}
+{"id": "vitejs__vite-d18166", "unit": "packages/vite/src/node/config.ts:ExperimentalOptions", "ok": false}
+{"id": "vitejs__vite-d18166", "unit": "packages/vite/src/node/plugins/resolve.ts:tryFsResolve", "ok": false}
+{"id": "vitejs__vite-d19441", "unit": "packages/vite/src/node/optimizer/optimizer.ts:createExplicitDepsOptimizer", "ok": false}
+{"id": "vitejs__vite-d19441", "unit": "packages/vite/src/node/optimizer/index.ts:getProcessingDepsCacheDir", "ok": false}
+{"id": "vitejs__vite-d19441", "unit": "packages/vite/src/node/optimizer/index.ts:runOptimizeDeps", "ok": false}
+{"id": "vitejs__vite-d19441", "unit": "packages/vite/src/node/plugins/optimizedDeps.ts:throwFileNotFoundInOptimizedDep", "ok": false}
+{"id": "vitest-dev__vitest-d6067", "unit": "packages/runner/src/types/tasks.ts:SuiteHooks", "ok": true}
+{"id": "vitest-dev__vitest-d6067", "unit": "packages/runner/src/hooks.ts:beforeAll", "ok": false, "uncertain": true}
+{"id": "vitest-dev__vitest-d9693", "unit": "packages/vitest/src/node/core.ts:Vitest.enableSnapshotUpdate", "ok": false}
+{"id": "vitest-dev__vitest-d9693", "unit": "packages/snapshot/src/port/state.ts:SnapshotState", "ok": false}
+{"id": "vitest-dev__vitest-d9693", "unit": "packages/snapshot/src/port/state.ts:SnapshotState.match", "ok": true}
+{"id": "yarnpkg__berry-i5806", "unit": "packages/yarnpkg-libzip/sources/ZipOpenFS.ts:getArchivePart", "ok": false}
+{"id": "yarnpkg__berry-i5806", "unit": "packages/yarnpkg-core/sources/Cache.ts:Cache.getChecksumFilename", "ok": true}
+{"id": "yarnpkg__berry-i5806", "unit": "packages/yarnpkg-core/sources/hashUtils.ts:checksumFile", "ok": false}
+{"id": "TanStack__query-d4748~c", "unit": "packages/query-core/src/types.ts:QueryObserverOptions", "ok": false}
+{"id": "apollographql__apollo-client-i10932~c", "unit": "src/react/hooks/useQuery.ts:InternalState.useOptions", "ok": false}
+{"id": "axios__axios-i6592~c", "unit": "lib/helpers/validator.js:validators.transitional", "ok": false}
+{"id": "encode__httpx-d2567~c", "unit": "httpx/_content.py:ByteStream", "ok": true}
+{"id": "encode__httpx-d2663~c", "unit": "httpx/_client.py:BaseClient", "ok": true}
+{"id": "encode__httpx-d3291~c", "unit": "httpx/_client.py:AsyncClient._send_handling_auth", "ok": false}
+{"id": "fastapi__fastapi-d12461~c", "unit": "fastapi/dependencies/utils.py:get_dependant", "ok": true}
+{"id": "fastapi__fastapi-d13112~c", "unit": "fastapi/applications.py:FastAPI", "ok": false}
+{"id": "honojs__hono-d3902~c", "unit": "src/hono-base.ts:Hono", "ok": false}
+{"id": "honojs__hono-d3902~c", "unit": "src/hono-base.ts:this[method]", "ok": false}
+{"id": "huggingface__trl-i2472~c", "unit": "trl/trainer/rloo_trainer.py:RLOOTrainer", "ok": true}
+{"id": "huggingface__trl-i3253~c", "unit": "trl/experimental/kto/kto_trainer.py:KTOTrainer.__init__", "ok": false}
+{"id": "huggingface__trl-i3253~c", "unit": "trl/experimental/gold/gold_trainer.py:GOLDTrainer._get_liger_zero3_lm_head_gather_ctx", "ok": false}
+{"id": "huggingface__trl-i3253~c", "unit": "trl/models/utils.py:prepare_deepspeed", "ok": false}
+{"id": "huggingface__trl-i3314~c", "unit": "trl/models/utils.py:unwrap_model_for_generation", "ok": false}
+{"id": "huggingface__trl-i3314~c", "unit": "trl/trainer/grpo_trainer.py:GRPOTrainer._get_last_hidden_state", "ok": false}
+{"id": "huggingface__trl-i3314~c", "unit": "trl/trainer/grpo_trainer.py:GRPOTrainer._move_model_to_vllm", "ok": false}
+{"id": "huggingface__trl-i3556~c", "unit": "trl/experimental/ppo/ppo_trainer.py:PPOTrainer.__init__", "ok": false}
+{"id": "huggingface__trl-i3556~c", "unit": "trl/trainer/grpo_trainer.py:GRPOTrainer._compute_loss", "ok": false, "uncertain": true}
+{"id": "huggingface__trl-i3556~c", "unit": "trl/experimental/gspo_token/grpo_trainer.py:GRPOTrainer._compute_loss", "ok": false, "uncertain": true}
+{"id": "huggingface__trl-i3963~c", "unit": "trl/trainer/grpo_trainer.py:GRPOTrainer.__init__", "ok": false}
+{"id": "immich-app__immich-d22375~c", "unit": "server/src/services/metadata.service.ts:MetadataService.getImageDimensions", "ok": false}
+{"id": "microsoft__autogen-d1466~c", "unit": "autogen/agentchat/assistant_agent.py:AssistantAgent", "ok": false}
+{"id": "microsoft__autogen-d1466~c", "unit": "autogen/agentchat/groupchat.py:GroupChat", "ok": true}
+{"id": "pmndrs__zustand-d2719~c", "unit": "src/vanilla.ts:SetStateInternal", "ok": false}
+{"id": "pmndrs__zustand-d3005~c", "unit": "src/middleware/devtools.ts:devtoolsImpl", "ok": false}
+{"id": "pmndrs__zustand-d3005~c", "unit": "src/middleware/devtools.ts:setStateFromDevtools", "ok": false}
+{"id": "pydantic__pydantic-d9867~c", "unit": "pydantic/config.py:ConfigDict", "ok": false}
+{"id": "pydata__xarray-d9119~c", "unit": "xarray/backends/api.py:open_dataset", "ok": false}
+{"id": "pydata__xarray-i9560~c", "unit": "xarray/core/variable.py:Variable", "ok": false}
+{"id": "pydata__xarray-i9921~c", "unit": "xarray/core/variable.py:calculate_dimensions", "ok": true}
+{"id": "pydata__xarray-i9921~c", "unit": "xarray/core/combine.py:combine_by_coords", "ok": false}
+{"id": "pypa__hatch-i769~c", "unit": "src/hatch/env/plugin/interface.py:EnvironmentInterface", "ok": false}
+{"id": "python-poetry__poetry-d10297~c", "unit": "src/poetry/console/commands/install.py:InstallCommand", "ok": false}
+{"id": "python-poetry__poetry-d10297~c", "unit": "src/poetry/console/commands/build.py:BuildHandler", "ok": false}
+{"id": "python-poetry__poetry-d7323~c", "unit": "src/poetry/utils/env/virtual_env.py:VirtualEnv.includes_system_site_packages", "ok": false}
+{"id": "python-poetry__poetry-d7478~c", "unit": "install-poetry.py:VirtualEnvironment", "ok": false}
+{"id": "run-llama__llama_index-i10311~c", "unit": "llama_index/node_parser/interface.py:MetadataAwareTextSplitter", "ok": false}
+{"id": "run-llama__llama_index-i10311~c", "unit": "llama_index/schema.py:TextNode", "ok": false}
+{"id": "run-llama__llama_index-i10311~c", "unit": "llama_index/llama_dataset/generator.py:RagDatasetGenerator", "ok": true}
+{"id": "run-llama__llama_index-i12210~c", "unit": "llama-index-packs/llama-index-packs-llama-guard-moderator/llama_index/packs/llama_guard_moderator/base.py:LlamaGuardModeratorPack.__init__", "ok": false}
+{"id": "run-llama__llama_index-i13051~c", "unit": "llama-index-core/llama_index/core/chat_engine/condense_question.py:CondenseQuestionChatEngine.chat", "ok": true}
+{"id": "run-llama__llama_index-i13536~c", "unit": "llama-index-core/llama_index/core/query_engine/citation_query_engine.py:CitationQueryEngine._query", "ok": true}
+{"id": "run-llama__llama_index-i16301~c", "unit": "llama-index-integrations/llms/llama-index-llms-llama-cpp/llama_index/llms/llama_cpp/base.py:LlamaCPP.metadata", "ok": false}
+{"id": "run-llama__llama_index-i16301~c", "unit": "llama-index-integrations/llms/llama-index-llms-ollama/llama_index/llms/ollama/base.py:Ollama.metadata", "ok": false, "uncertain": true}
+{"id": "run-llama__llama_index-i16628~c", "unit": "llama-index-core/llama_index/core/agent/function_calling/step.py:FunctionCallingAgentWorker", "ok": false}
+{"id": "run-llama__llama_index-i16628~c", "unit": "llama-index-integrations/llms/llama-index-llms-openai/llama_index/llms/openai/base.py:OpenAI._get_client", "ok": false, "uncertain": true}
+{"id": "run-llama__llama_index-i17146~c", "unit": "llama-index-integrations/tools/llama-index-tools-waii/llama_index/tools/waii/base.py:WaiiToolSpec._get_summarization", "ok": false}
+{"id": "run-llama__llama_index-i18335~c", "unit": "llama-index-core/llama_index/core/workflow/workflow.py:Workflow", "ok": false}
+{"id": "run-llama__llama_index-i18573~c", "unit": "llama-index-integrations/embeddings/llama-index-embeddings-huggingface/llama_index/embeddings/huggingface/base.py:HuggingFaceEmbedding._get_query_embedding", "ok": true}
+{"id": "run-llama__llama_index-i9723~c", "unit": "llama_index/indices/managed/google/generativeai/base.py:GoogleIndex.as_query_engine", "ok": false}
+{"id": "sphinx-doc__sphinx-i13850~c", "unit": "sphinx/util/docfields.py:Field", "ok": false}
+{"id": "supabase__supabase-d20060~c", "unit": "apps/database-new/components/Header/AvatarDropdown.tsx:AvatarDropdown", "ok": false}
+{"id": "sympy__sympy-d25084~c", "unit": "sympy/algebras/quaternion.py:Quaternion.__mul__", "ok": false}
+{"id": "sympy__sympy-d25571~c", "unit": "sympy/polys/polyfuncs.py:horner", "ok": false}
+{"id": "vllm-project__vllm-d4284~c", "unit": "vllm/model_executor/layers/rejection_sampler.py:RejectionSampler", "ok": false}
+{"id": "vllm-project__vllm-d4284~c", "unit": "vllm/spec_decode/spec_decode_worker.py:SpecDecodeWorker", "ok": false}
+{"id": "vllm-project__vllm-i13128~c", "unit": "vllm/entrypoints/openai/protocol.py:CompletionRequest.to_sampling_params", "ok": false}
+{"id": "vllm-project__vllm-i14072~c", "unit": "vllm/v1/executor/abstract.py:Executor.get_kv_cache_specs", "ok": false}
+{"id": "vllm-project__vllm-i14072~c", "unit": "vllm/attention/backends/mla/common.py:MLACommonBackend.get_kv_cache_shape", "ok": true}
+{"id": "vllm-project__vllm-i14072~c", "unit": "vllm/attention/backends/mla/common.py:MLACommonImpl.forward", "ok": true}
+{"id": "vllm-project__vllm-i17117~c", "unit": "vllm/device_allocator/cumem.py:CuMemAllocator", "ok": true}
+{"id": "vllm-project__vllm-i17117~c", "unit": "vllm/v1/worker/gpu_worker.py:Worker.sleep", "ok": false}
+{"id": "vllm-project__vllm-i20123~c", "unit": "vllm/multimodal/profiling.py:MultiModalProfiler", "ok": false}
+{"id": "vllm-project__vllm-i20123~c", "unit": "vllm/model_executor/models/qwen2_vl.py:Qwen2VLProcessingInfo.get_max_tokens_per_item", "ok": false}
+{"id": "vllm-project__vllm-i20123~c", "unit": "vllm/model_executor/models/qwen2_vl.py:Qwen2VLProcessingInfo.get_max_image_tokens", "ok": true}
+{"id": "vllm-project__vllm-i2737~c", "unit": "vllm/core/scheduler.py:Scheduler._schedule_prefills", "ok": true}
+{"id": "vllm-project__vllm-i319~c", "unit": "vllm/model_executor/input_metadata.py:InputMetadata.__init__", "ok": true}
+{"id": "vllm-project__vllm-i38331~c", "unit": "vllm/v1/kv_cache_interface.py:UniformTypeKVCacheSpecs.page_size_bytes", "ok": true}
+{"id": "vllm-project__vllm-i433~c", "unit": "vllm/core/scheduler.py:Scheduler.schedule", "ok": true}
+{"id": "vllm-project__vllm-i433~c", "unit": "vllm/core/scheduler.py:Scheduler", "ok": false}
+{"id": "vllm-project__vllm-i7812~c", "unit": "vllm/entrypoints/llm.py:LLM", "ok": false}
+{"id": "vllm-project__vllm-i7812~c", "unit": "vllm/engine/llm_engine.py:LLMEngine._create_sequence_group_with_sampling", "ok": false}
+{"id": "vllm-project__vllm-i7812~c", "unit": "vllm/sampling_params.py:SamplingParams.__repr__", "ok": false}
+{"id": "vllm-project__vllm-i7812~c", "unit": "vllm/model_executor/sampling_metadata.py:_prepare_seq_groups", "ok": true}
+{"id": "vllm-project__vllm-i8185~c", "unit": "vllm/executor/multiproc_gpu_executor.py:MultiprocessingGPUExecutor._init_executor", "ok": false}
+{"id": "vllm-project__vllm-i8569~c", "unit": "vllm/model_executor/layers/sampler.py:_sample_with_torch", "ok": true}
+{"id": "webpack__webpack-d18045~c", "unit": "lib/optimize/SplitChunksPlugin.js:addModuleToChunksInfoMap", "ok": false}
+{"id": "TanStack__query-d4748", "unit": "packages/query-core/src/query.ts:Query", "ok": false}
+{"id": "TanStack__query-d9957", "unit": "packages/vue-query/src/useBaseQuery.ts:suspense", "ok": false, "uncertain": true}
+{"id": "apollographql__apollo-client-i12008", "unit": "src/react/hooks/useQuery.ts:handleErrorOrCompleted", "ok": false}
+{"id": "encode__httpx-d2567", "unit": "httpx/_decoders.py:ByteChunker.decode", "ok": false}
+{"id": "encode__httpx-d2663", "unit": "httpx/_client.py:BaseClient", "ok": true}
+{"id": "encode__httpx-d3168", "unit": "httpx/_content.py:encode_request", "ok": false}
+{"id": "fastapi__fastapi-d13112", "unit": "fastapi/_compat.py:ModelField", "ok": true}
+{"id": "honojs__hono-d3902", "unit": "src/context.ts:Context", "ok": false}
+{"id": "huggingface__trl-i2904", "unit": "trl/models/activation_offloading.py:OffloadActivations", "ok": false}
+{"id": "huggingface__trl-i2990", "unit": "trl/trainer/grpo_config.py:GRPOConfig", "ok": false}
+{"id": "huggingface__trl-i3084", "unit": "trl/experimental/ppo/ppo_trainer.py:PPOTrainer.__init__", "ok": false}
+{"id": "huggingface__trl-i3253", "unit": "trl/trainer/grpo_trainer.py:GRPOTrainer", "ok": false}
+{"id": "huggingface__trl-i3254", "unit": "trl/trainer/kto_trainer.py:_process_tokens", "ok": false}
+{"id": "huggingface__trl-i3294", "unit": "trl/trainer/grpo_trainer.py:GRPOTrainer.__init__", "ok": false}
+{"id": "huggingface__trl-i3314", "unit": "trl/trainer/ppo_trainer.py:PPOTrainer", "ok": false}
+{"id": "huggingface__trl-i3963", "unit": "trl/trainer/grpo_config.py:GRPOConfig", "ok": false}
+{"id": "immich-app__immich-d22375", "unit": "server/src/services/media.service.ts:MediaService", "ok": true}
+{"id": "markedjs__marked-d3414", "unit": "src/Instance.ts:Marked.walkTokens", "ok": false}
+{"id": "pmndrs__zustand-d1732", "unit": "src/middleware/subscribeWithSelector.ts:listener", "ok": false}
+{"id": "pydata__xarray-d9119", "unit": "xarray/backends/api.py:open_dataset", "ok": false}
+{"id": "pypa__hatch-i769", "unit": "src/hatch/template/default.py:DefaultTemplate.__init__", "ok": false}
+{"id": "python-poetry__poetry-d8865", "unit": "src/poetry/utils/env/env_manager.py:EnvsFile", "ok": false}
+{"id": "run-llama__llama_index-i12210", "unit": "llama-index-core/llama_index/core/langchain_helpers/streaming.py:StreamingGeneratorCallbackHandler.on_llm_new_token", "ok": false}
+{"id": "run-llama__llama_index-i13051", "unit": "llama-index-core/llama_index/core/chat_engine/condense_plus_context.py:CondensePlusContextChatEngine._condense_question", "ok": false}
+{"id": "run-llama__llama_index-i18573", "unit": "llama-index-core/llama_index/core/indices/vector_store/retrievers/retriever.py:VectorIndexRetriever._aretrieve", "ok": false}
+{"id": "sympy__sympy-d25571", "unit": "sympy/polys/polyfuncs.py:horner", "ok": false}
+{"id": "vllm-project__vllm-d4284", "unit": "vllm/model_executor/layers/rejection_sampler.py:RejectionSampler", "ok": false}
+{"id": "vllm-project__vllm-i10788", "unit": "vllm/worker/worker.py:Worker.max_model_len", "ok": false}
+{"id": "vllm-project__vllm-i13128", "unit": "vllm/attention/backends/flashinfer.py:FlashInferImpl.forward", "ok": false}
+{"id": "vllm-project__vllm-i14072", "unit": "vllm/worker/cache_engine.py:CacheEngine", "ok": true}
+{"id": "vllm-project__vllm-i16757", "unit": "vllm/config.py:ModelConfig", "ok": false}
+{"id": "vllm-project__vllm-i17117", "unit": "vllm/v1/worker/gpu_worker.py:Worker", "ok": false}
+{"id": "vllm-project__vllm-i20123", "unit": "vllm/multimodal/profiling.py:MultiModalProfiler", "ok": false}
+{"id": "vllm-project__vllm-i7812", "unit": "vllm/model_executor/utils.py:set_random_seed", "ok": true}
+{"id": "EleutherAI__lm-evaluation-harness-i1524", "unit": "lm_eval/api/task.py:MultipleChoiceTask.process_results", "ok": false}
+{"id": "EleutherAI__lm-evaluation-harness-i1524", "unit": "lm_eval/tasks/scrolls/task.py:QuALITY", "ok": false}
+{"id": "EleutherAI__lm-evaluation-harness-i1524", "unit": "lm_eval/api/metrics.py:sample_stddev", "ok": true}
+{"id": "EleutherAI__lm-evaluation-harness-i1524", "unit": "lm_eval/api/task.py:MultipleChoiceTask", "ok": false}
+{"id": "EleutherAI__lm-evaluation-harness-i1544", "unit": "lm_eval/api/task.py:PerplexityTask.aggregation", "ok": false}
+{"id": "EleutherAI__lm-evaluation-harness-i1544", "unit": "lm_eval/api/task.py:MultipleChoiceTask.process_results", "ok": true}
+{"id": "EleutherAI__lm-evaluation-harness-i1544", "unit": "lm_eval/api/task.py:ConfigurableTask.process_results", "ok": true}
+{"id": "EleutherAI__lm-evaluation-harness-i1544", "unit": "lm_eval/api/task.py:PerplexityTask.process_results", "ok": false, "uncertain": true}
+{"id": "EleutherAI__lm-evaluation-harness-i1544", "unit": "lm_eval/api/task.py:MultipleChoiceTask", "ok": false}
+{"id": "EleutherAI__lm-evaluation-harness-i1581", "unit": "lm_eval/api/task.py:ConfigurableTask.process_results", "ok": false, "uncertain": true}
+{"id": "EleutherAI__lm-evaluation-harness-i1581", "unit": "lm_eval/tasks/wikitext/preprocess_wikitext.py:process_results", "ok": false}
+{"id": "EleutherAI__lm-evaluation-harness-i1581", "unit": "lm_eval/api/metrics.py:perplexity_fn", "ok": false}
+{"id": "EleutherAI__lm-evaluation-harness-i1581", "unit": "lm_eval/api/task.py:PerplexityTask", "ok": false}
+{"id": "EleutherAI__lm-evaluation-harness-i1581", "unit": "lm_eval/api/task.py:PerplexityTask.process_results", "ok": false}
+{"id": "EleutherAI__lm-evaluation-harness-i1581", "unit": "lm_eval/api/model.py:LM.loglikelihood_rolling", "ok": false}
+{"id": "EleutherAI__lm-evaluation-harness-i1595", "unit": "lm_eval/api/task.py:PerplexityTask.process_results", "ok": false}
+{"id": "EleutherAI__lm-evaluation-harness-i1595", "unit": "lm_eval/api/task.py:ConfigurableTask.process_results", "ok": true}
+{"id": "EleutherAI__lm-evaluation-harness-i1595", "unit": "lm_eval/__main__.py:parse_eval_args", "ok": false}
+{"id": "EleutherAI__lm-evaluation-harness-i1595", "unit": "lm_eval/api/task.py:PerplexityTask", "ok": false}
+{"id": "EleutherAI__lm-evaluation-harness-i1673", "unit": "lm_eval/tasks/truthfulqa/utils.py:process_results_mc2", "ok": false}
+{"id": "EleutherAI__lm-evaluation-harness-i1673", "unit": "lm_eval/api/task.py:ConfigurableTask.process_results", "ok": false}
+{"id": "EleutherAI__lm-evaluation-harness-i1673", "unit": "lm_eval/tasks/crows_pairs/utils.py:process_results", "ok": false}
+{"id": "EleutherAI__lm-evaluation-harness-i2607", "unit": "lm_eval/tasks/winogrande/preprocess_winogrande.py:doc_to_choice", "ok": false, "uncertain": true}
+{"id": "EleutherAI__lm-evaluation-harness-i2607", "unit": "lm_eval/tasks/winogrande/preprocess_winogrande.py:doc_to_target", "ok": false, "uncertain": true}
+{"id": "EleutherAI__lm-evaluation-harness-i3210", "unit": "lm_eval/tasks/lingoly/script.py:exact_match", "ok": false}
+{"id": "EleutherAI__lm-evaluation-harness-i3210", "unit": "lm_eval/api/metrics.py:exact_match_hf_evaluate", "ok": false, "uncertain": true}
+{"id": "EleutherAI__lm-evaluation-harness-i3210", "unit": "lm_eval/filters/extraction.py:RegexFilter", "ok": false}
+{"id": "ManimCommunity__manim-d3631", "unit": "manim/camera/camera.py:Camera.get_cairo_context", "ok": true}
+{"id": "ManimCommunity__manim-d3631", "unit": "manim/renderer/cairo_renderer.py:CairoRenderer.update_frame", "ok": false}
+{"id": "ManimCommunity__manim-d3631", "unit": "manim/camera/moving_camera.py:MovingCamera.get_cached_cairo_context", "ok": false}
+{"id": "ManimCommunity__manim-d3631", "unit": "manim/renderer/cairo_renderer.py:CairoRenderer.render", "ok": false}
+{"id": "ManimCommunity__manim-d3631", "unit": "manim/camera/camera.py:Camera.capture_mobjects", "ok": false}
+{"id": "OpenRLHF__OpenRLHF-i430", "unit": "openrlhf/utils/deepspeed.py:DeepspeedStrategy.backward", "ok": false}
+{"id": "OpenRLHF__OpenRLHF-i430", "unit": "openrlhf/trainer/rm_trainer.py:RewardModelTrainer.fit", "ok": false}
+{"id": "OpenRLHF__OpenRLHF-i430", "unit": "openrlhf/models/model.py:_get_reward_model.RewardModel", "ok": false}
+{"id": "OpenRLHF__OpenRLHF-i430", "unit": "openrlhf/utils/deepspeed.py:DeepspeedStrategy.setup_distributed", "ok": true}
+{"id": "OpenRLHF__OpenRLHF-i432", "unit": "openrlhf/trainer/ppo_utils/experience_maker.py:NaiveExperienceMaker.make_experience", "ok": false}
+{"id": "OpenRLHF__OpenRLHF-i432", "unit": "openrlhf/datasets/prompts_dataset.py:PromptDataset.__init__", "ok": false}
+{"id": "OpenRLHF__OpenRLHF-i432", "unit": "openrlhf/datasets/prompts_dataset.py:PromptDataset", "ok": true}
+{"id": "OpenRLHF__OpenRLHF-i432", "unit": "openrlhf/datasets/prompts_dataset.py:PromptDataset.__len__", "ok": true}
+{"id": "OpenRLHF__OpenRLHF-i432", "unit": "openrlhf/cli/batch_inference.py:batch_generate_vllm", "ok": false}
+{"id": "OpenRLHF__OpenRLHF-i472", "unit": "openrlhf/trainer/ray/launcher.py:PPORayActorGroup", "ok": true}
+{"id": "OpenRLHF__OpenRLHF-i472", "unit": "openrlhf/trainer/ppo_utils/experience_maker.py:RemoteExperienceMaker.make_experience", "ok": true}
+{"id": "OpenRLHF__OpenRLHF-i472", "unit": "openrlhf/trainer/ray/launcher.py:PPORayActorGroup.async_fit_actor_model", "ok": true}
+{"id": "OpenRLHF__OpenRLHF-i472", "unit": "openrlhf/trainer/ray/vllm_engine.py:LLMRayActor", "ok": false, "uncertain": true}
+{"id": "OpenRLHF__OpenRLHF-i472", "unit": "openrlhf/trainer/ray/vllm_engine.py:create_vllm_engines", "ok": false, "uncertain": true}
+{"id": "TanStack__router-d1351", "unit": "packages/react-router/src/Matches.tsx:renderRouteNotFound", "ok": false}
+{"id": "TanStack__router-d1351", "unit": "packages/react-router/src/Matches.tsx:Match", "ok": false, "uncertain": true}
+{"id": "TanStack__router-d1351", "unit": "packages/react-router/src/useSearch.tsx:useSearch", "ok": false}
+{"id": "TanStack__router-d1351", "unit": "packages/react-router/src/Matches.tsx:MatchInner", "ok": false, "uncertain": true}
+{"id": "TanStack__router-d1351", "unit": "packages/react-router/src/route.ts:UpdatableRouteOptions", "ok": false}
+{"id": "TanStack__router-d1351", "unit": "packages/react-router/src/Matches.tsx:useMatch", "ok": false}
+{"id": "TypeStrong__typedoc-i2695", "unit": "src/lib/output/themes/lib.tsx:getHierarchyRoots", "ok": false}
+{"id": "TypeStrong__typedoc-i2695", "unit": "src/lib/converter/symbols.ts:convertClassOrInterface", "ok": true}
+{"id": "TypeStrong__typedoc-i2695", "unit": "src/lib/models/reflections/declaration.ts:DeclarationHierarchy", "ok": false}
+{"id": "TypeStrong__typedoc-i2695", "unit": "src/lib/utils/options/readers/typedoc.ts:TypeDocReader.findTypedocFile", "ok": false}
+{"id": "TypeStrong__typedoc-i2695", "unit": "src/lib/converter/plugins/TypePlugin.ts:TypePlugin.resolve", "ok": true}
+{"id": "axolotl-ai-cloud__axolotl-d1908", "unit": "src/axolotl/utils/callbacks/__init__.py:causal_lm_bench_eval_callback_factory.CausalLMBenchEvalCallback", "ok": true}
+{"id": "axolotl-ai-cloud__axolotl-d1908", "unit": "src/axolotl/utils/callbacks/perplexity.py:Perplexity.compute", "ok": false}
+{"id": "axolotl-ai-cloud__axolotl-d1908", "unit": "src/axolotl/utils/callbacks/perplexity.py:Perplexity", "ok": false}
+{"id": "axolotl-ai-cloud__axolotl-d1908", "unit": "src/axolotl/core/trainer_builder.py:AxolotlTrainer", "ok": false}
+{"id": "axolotl-ai-cloud__axolotl-d1908", "unit": "src/axolotl/utils/callbacks/__init__.py:causal_lm_bench_eval_callback_factory.CausalLMBenchEvalCallback.__maybe_load_metrics", "ok": false}
+{"id": "axolotl-ai-cloud__axolotl-d2439", "unit": "src/axolotl/prompt_strategies/chat_template.py:ChatTemplateStrategy", "ok": true}
+{"id": "axolotl-ai-cloud__axolotl-d2923", "unit": "src/axolotl/utils/data/pretraining.py:wrap_pretraining_dataset", "ok": false}
+{"id": "axolotl-ai-cloud__axolotl-d2923", "unit": "src/axolotl/core/trainers/base.py:AxolotlTrainer.__init__", "ok": false}
+{"id": "axolotl-ai-cloud__axolotl-i2005", "unit": "src/axolotl/utils/tokenization.py:check_dataset_labels", "ok": false}
+{"id": "axolotl-ai-cloud__axolotl-i2005", "unit": "src/axolotl/utils/data/sft.py:load_prepare_datasets", "ok": false}
+{"id": "beeware__toga-d2107", "unit": "winforms/src/toga_winforms/fonts.py:Font.measure", "ok": false}
+{"id": "dagster-io__dagster-d25019", "unit": "python_modules/libraries/dagster-embedded-elt/dagster_embedded_elt/dlt/asset_decorator.py:build_dlt_asset_specs", "ok": true}
+{"id": "dagster-io__dagster-d25019", "unit": "python_modules/libraries/dagster-embedded-elt/dagster_embedded_elt/dlt/translator.py:DagsterDltTranslator.get_asset_key", "ok": false}
+{"id": "dagster-io__dagster-d25019", "unit": "python_modules/libraries/dagster-embedded-elt/dagster_embedded_elt/dlt/resource.py:DagsterDltResource.run", "ok": true}
+{"id": "encode__django-rest-framework-d9519", "unit": "rest_framework/fields.py:Field.__init__", "ok": false, "uncertain": true}
+{"id": "encode__django-rest-framework-d9519", "unit": "rest_framework/serializers.py:SerializerMetaclass", "ok": true}
+{"id": "encode__django-rest-framework-d9519", "unit": "rest_framework/fields.py:Field", "ok": false, "uncertain": true}
+{"id": "fabricjs__fabric.js-d10212", "unit": "src/filters/WebGLFilterBackend.ts:WebGLFilterBackend.getCachedTexture", "ok": true}
+{"id": "fabricjs__fabric.js-d10212", "unit": "src/filters/WebGLFilterBackend.ts:WebGLFilterBackend.clearWebGLCaches", "ok": true}
+{"id": "fabricjs__fabric.js-d10212", "unit": "src/filters/WebGLFilterBackend.ts:WebGLFilterBackend", "ok": true}
+{"id": "fabricjs__fabric.js-d10212", "unit": "src/shapes/Image.ts:FabricImage.applyFilters", "ok": false, "uncertain": true}
+{"id": "huggingface__lerobot-i2339", "unit": "src/lerobot/policies/pi0/configuration_pi0.py:PI0Config", "ok": false}
+{"id": "huggingface__lerobot-i2339", "unit": "src/lerobot/policies/pi0/modeling_pi0.py:PaliGemmaWithExpertModel.forward.compute_final_norms", "ok": false}
+{"id": "huggingface__lerobot-i2339", "unit": "src/lerobot/datasets/compute_stats.py:compute_episode_stats", "ok": false}
+{"id": "huggingface__lerobot-i2339", "unit": "src/lerobot/policies/pi05/processor_pi05.py:make_pi05_pre_post_processors", "ok": false}
+{"id": "huggingface__smolagents-d1476", "unit": "src/smolagents/local_python_executor.py:evaluate_ast", "ok": true}
+{"id": "huggingface__smolagents-i1875", "unit": "examples/open_deep_research/run_gaia.py:answer_single_question", "ok": true}
+{"id": "huggingface__smolagents-i1875", "unit": "src/smolagents/monitoring.py:Monitor.get_total_token_counts", "ok": false}
+{"id": "huggingface__smolagents-i1875", "unit": "src/smolagents/agents.py:MultiStepAgent.__call__", "ok": false, "uncertain": true}
+{"id": "huggingface__smolagents-i1875", "unit": "src/smolagents/monitoring.py:Monitor", "ok": false, "uncertain": true}
+{"id": "huggingface__smolagents-i1875", "unit": "src/smolagents/monitoring.py:TokenUsage", "ok": false}
+{"id": "huggingface__smolagents-i1875", "unit": "src/smolagents/monitoring.py:Monitor.update_metrics", "ok": false, "uncertain": true}
+{"id": "jax-ml__jax-d37135", "unit": "jax/_src/tpu/linalg/qdwh.py:_use_cholesky", "ok": false}
+{"id": "jax-ml__jax-d37135", "unit": "jax/_src/interpreters/ad.py:backward_pass3", "ok": false, "uncertain": true}
+{"id": "jax-ml__jax-d37135", "unit": "jax/_src/api.py:vjp", "ok": false}
+{"id": "jax-ml__jax-d37135", "unit": "jax/_src/interpreters/ad.py:deflinear", "ok": false, "uncertain": true}
+{"id": "jax-ml__jax-d37135", "unit": "jax/_src/public_test_util.py:check_grads._check_grads", "ok": false}
+{"id": "maplibre__maplibre-gl-js-d2396", "unit": "src/style/style.ts:Style.setFilter", "ok": false, "uncertain": true}
+{"id": "maplibre__maplibre-gl-js-d2396", "unit": "src/ui/map.ts:Map.setPaintProperty", "ok": false, "uncertain": true}
+{"id": "maplibre__maplibre-gl-js-d2396", "unit": "src/style/style_layer.ts:StyleLayer", "ok": false}
+{"id": "maplibre__maplibre-gl-js-d2396", "unit": "src/style/style.ts:Style.setPaintProperty", "ok": false, "uncertain": true}
+{"id": "maplibre__maplibre-gl-js-d2396", "unit": "src/ui/map.ts:Map.setFilter", "ok": false, "uncertain": true}
+{"id": "maplibre__maplibre-gl-js-d2396", "unit": "src/style/style.ts:Style.setLayoutProperty", "ok": false, "uncertain": true}
+{"id": "maplibre__maplibre-gl-js-d2396", "unit": "src/style/style.ts:Style.update", "ok": true}
+{"id": "mikro-orm__mikro-orm-d4342", "unit": "packages/core/src/MikroORM.ts:MikroORM", "ok": false}
+{"id": "mikro-orm__mikro-orm-d4342", "unit": "packages/core/src/EntityManager.ts:EntityManager.persist", "ok": false}
+{"id": "mikro-orm__mikro-orm-d4342", "unit": "packages/core/src/unit-of-work/CommitOrderCalculator.ts:CommitOrderCalculator.sort", "ok": true}
+{"id": "mikro-orm__mikro-orm-d4342", "unit": "packages/core/src/unit-of-work/CommitOrderCalculator.ts:CommitOrderCalculator", "ok": true}
+{"id": "mikro-orm__mikro-orm-d4342", "unit": "packages/core/src/unit-of-work/UnitOfWork.ts:UnitOfWork.getCommitOrder", "ok": true}
+{"id": "mikro-orm__mikro-orm-d4604", "unit": "packages/core/src/serialization/EntityTransformer.ts:EntityTransformer", "ok": false}
+{"id": "mikro-orm__mikro-orm-d4604", "unit": "packages/core/src/entity/BaseEntity.ts:BaseEntity.toObject", "ok": false, "uncertain": true}
+{"id": "mikro-orm__mikro-orm-d4604", "unit": "packages/core/src/serialization/EntityTransformer.ts:EntityTransformer.toObject", "ok": true}
+{"id": "mikro-orm__mikro-orm-d4604", "unit": "packages/core/src/entity/BaseEntity.ts:BaseEntity.toPOJO", "ok": false, "uncertain": true}
+{"id": "mikro-orm__mikro-orm-d4818", "unit": "packages/core/src/drivers/DatabaseDriver.ts:DatabaseDriver.createReplicas", "ok": false}
+{"id": "mikro-orm__mikro-orm-d4818", "unit": "packages/migrations/src/MigrationStorage.ts:MigrationStorage.setMasterMigration", "ok": false}
+{"id": "mikro-orm__mikro-orm-d4818", "unit": "packages/knex/src/AbstractSqlDriver.ts:AbstractSqlDriver.resolveConnectionType", "ok": true}
+{"id": "mikro-orm__mikro-orm-d5401", "unit": "packages/migrations/src/Migrator.ts:Migrator.getSchemaDiff", "ok": false}
+{"id": "mikro-orm__mikro-orm-d5401", "unit": "packages/core/src/utils/Configuration.ts:MigrationsOptions", "ok": false}
+{"id": "mikro-orm__mikro-orm-d5401", "unit": "packages/migrations/src/Migrator.ts:Migrator", "ok": false}
+{"id": "mikro-orm__mikro-orm-d5697", "unit": "packages/knex/src/query/QueryBuilder.ts:QueryBuilder.getKnexQuery", "ok": false}
+{"id": "mikro-orm__mikro-orm-d5697", "unit": "packages/mariadb/src/MariaDbQueryBuilder.ts:MariaDbQueryBuilder.wrapPaginateSubQuery", "ok": false}
+{"id": "mikro-orm__mikro-orm-d6850", "unit": "packages/postgresql/src/PostgreSqlPlatform.ts:PostgreSqlPlatform.indexForeignKeys", "ok": true}
+{"id": "mikro-orm__mikro-orm-d6850", "unit": "packages/core/src/MikroORM.ts:MikroORM", "ok": false}
+{"id": "mikro-orm__mikro-orm-d6850", "unit": "packages/core/src/decorators/ManyToOne.ts:ManyToOneOptions", "ok": false}
+{"id": "mikro-orm__mikro-orm-d6850", "unit": "packages/core/src/metadata/MetadataDiscovery.ts:MetadataDiscovery.initIndexes", "ok": true}
+{"id": "mikro-orm__mikro-orm-d7831", "unit": "packages/migrations/src/Migrator.ts:Migrator", "ok": true}
+{"id": "moment__luxon-d1370", "unit": "src/impl/locale.js:getCachedINF", "ok": false}
+{"id": "moment__luxon-d1370", "unit": "src/settings.js:Settings", "ok": false}
+{"id": "moment__luxon-d1370", "unit": "src/zones/IANAZone.js:hackyOffset", "ok": true}
+{"id": "moment__luxon-d1370", "unit": "src/impl/util.js:parseZoneInfo", "ok": false}
+{"id": "moment__luxon-d1370", "unit": "src/zones/IANAZone.js:makeDTF", "ok": false, "uncertain": true}
+{"id": "mozilla__pdf.js-d19143", "unit": "web/app.js:downloadOrSave", "ok": true}
+{"id": "mozilla__pdf.js-d19143", "unit": "web/app.js:PDFViewerApplication", "ok": true}
+{"id": "mozilla__pdf.js-d19143", "unit": "web/toolbar-geckoview.js:Toolbar", "ok": false, "uncertain": true}
+{"id": "mozilla__pdf.js-d19143", "unit": "web/secondary_toolbar.js:SecondaryToolbar.#bindListeners", "ok": false, "uncertain": true}
+{"id": "mozilla__pdf.js-d19143", "unit": "web/toolbar.js:Toolbar.constructor", "ok": false, "uncertain": true}
+{"id": "mozilla__pdf.js-d19143", "unit": "web/toolbar.js:Toolbar.#bindListeners", "ok": false, "uncertain": true}
+{"id": "netbox-community__netbox-d14573", "unit": "netbox/project-static/src/search.ts:quickSearchEventHandler", "ok": false}
+{"id": "netbox-community__netbox-d14573", "unit": "netbox/netbox/search/backends.py:CachedValueSearchBackend.search", "ok": false}
+{"id": "netbox-community__netbox-d14573", "unit": "netbox/circuits/filtersets.py:ProviderFilterSet.search", "ok": false, "uncertain": true}
+{"id": "netbox-community__netbox-d14573", "unit": "netbox/netbox/search/backends.py:CachedValueSearchBackend", "ok": false}
+{"id": "netbox-community__netbox-d14573", "unit": "netbox/project-static/src/search.ts:initQuickSearch", "ok": false}
+{"id": "open-webui__open-webui-d17287", "unit": "backend/open_webui/retrieval/utils.py:query_doc_with_hybrid_search", "ok": true}
+{"id": "open-webui__open-webui-d17287", "unit": "backend/open_webui/retrieval/utils.py:VectorSearchRetriever", "ok": false}
+{"id": "open-webui__open-webui-d17287", "unit": "backend/open_webui/retrieval/utils.py:get_sources_from_items", "ok": false, "uncertain": true}
+{"id": "open-webui__open-webui-d17287", "unit": "backend/open_webui/retrieval/utils.py:query_doc", "ok": false, "uncertain": true}
+{"id": "open-webui__open-webui-d17287", "unit": "backend/open_webui/utils/middleware.py:process_chat_payload", "ok": false}
+{"id": "open-webui__open-webui-d17287", "unit": "backend/open_webui/retrieval/utils.py:merge_and_sort_query_results", "ok": true}
+{"id": "open-webui__open-webui-d17913", "unit": "backend/open_webui/routers/ollama.py:generate_openai_chat_completion", "ok": false}
+{"id": "openai__whisper-d1774", "unit": "whisper/transcribe.py:cli", "ok": false, "uncertain": true}
+{"id": "openai__whisper-d1774", "unit": "whisper/model.py:Whisper.__init__", "ok": false}
+{"id": "paperless-ngx__paperless-ngx-d5756", "unit": "src/paperless_mail/tasks.py:process_mail_accounts", "ok": false}
+{"id": "paperless-ngx__paperless-ngx-d5756", "unit": "src/paperless_mail/mail.py:MailAccountHandler.handle_mail_account", "ok": false}
+{"id": "paperless-ngx__paperless-ngx-d5756", "unit": "src/paperless_mail/models.py:MailRule", "ok": false}
+{"id": "paperless-ngx__paperless-ngx-d5756", "unit": "src/paperless_mail/mail.py:MailAccountHandler._handle_mail_rule", "ok": false}
+{"id": "paperless-ngx__paperless-ngx-d8396", "unit": "src/documents/matching.py:matches", "ok": false}
+{"id": "paperless-ngx__paperless-ngx-d8396", "unit": "src/documents/filters.py:TitleContentFilter", "ok": true}
+{"id": "paperless-ngx__paperless-ngx-d8396", "unit": "src/documents/index.py:DelayedFullTextQuery", "ok": false, "uncertain": true}
+{"id": "paperless-ngx__paperless-ngx-d8396", "unit": "src-ui/src/app/services/rest/document.service.ts:DocumentService.searchQuery", "ok": false}
+{"id": "paperless-ngx__paperless-ngx-d8396", "unit": "src/documents/index.py:autocomplete", "ok": false}
+{"id": "paperless-ngx__paperless-ngx-d8396", "unit": "src/documents/views.py:UnifiedSearchViewSet", "ok": false}
+{"id": "paperless-ngx__paperless-ngx-d8396", "unit": "src/documents/index.py:DelayedFullTextQuery._get_query", "ok": false, "uncertain": true}
+{"id": "pmndrs__jotai-d1901", "unit": "src/babel/utils.ts:atomFunctionNames", "ok": false}
+{"id": "pmndrs__jotai-d1901", "unit": "src/react/useAtomValue.ts:export function useAtomValue<Value>(", "ok": false, "uncertain": true}
+{"id": "pmndrs__jotai-d1901", "unit": "src/vanilla/store.ts:mountAtom", "ok": false}
+{"id": "pmndrs__jotai-d1901", "unit": "src/vanilla/store.ts:returnAtomValue", "ok": false}
+{"id": "pmndrs__jotai-d1901", "unit": "src/vanilla/store.ts:subscribeAtom", "ok": false}
+{"id": "pmndrs__jotai-d1901", "unit": "src/vanilla/store.ts:readAtom", "ok": false}
+{"id": "pmndrs__jotai-d2499", "unit": "src/react/useSetAtom.ts:useSetAtom", "ok": false}
+{"id": "pmndrs__jotai-d2499", "unit": "src/react/useAtom.ts:export function useAtom<AtomType extends Atom<unknown>>(", "ok": false, "uncertain": true}
+{"id": "pmndrs__jotai-d2499", "unit": "src/react/useAtom.ts:export function useAtom<Value, Args extends unknown[], Resul", "ok": false, "uncertain": true}
+{"id": "pmndrs__valtio-d945", "unit": "src/vanilla.ts:newProxy", "ok": false}
+{"id": "pmndrs__valtio-d945", "unit": "src/vanilla.ts:unstable_getInternalStates", "ok": false}
+{"id": "pmndrs__valtio-d945", "unit": "src/vanilla.ts:snapshot", "ok": false}
+{"id": "pmndrs__valtio-d945", "unit": "src/vanilla.ts:ProxyState", "ok": false}
+{"id": "postcss__postcss-d2041", "unit": "lib/processor.js:Processor.constructor", "ok": false}
+{"id": "postcss__postcss-d2041", "unit": "lib/processor.js:Processor", "ok": false}
+{"id": "postcss__postcss-d2041", "unit": "lib/processor.js:Processor.normalize", "ok": false, "uncertain": true}
+{"id": "postcss__postcss-i1949", "unit": "lib/container.js:markTreeDirty", "ok": false, "uncertain": true}
+{"id": "psycopg__psycopg-d1048", "unit": "psycopg_pool/psycopg_pool/pool_async.py:AsyncConnectionPool._shrink_pool", "ok": true}
+{"id": "psycopg__psycopg-d1048", "unit": "psycopg_pool/psycopg_pool/base.py:BasePool.__init__", "ok": true}
+{"id": "psycopg__psycopg-d1048", "unit": "psycopg_pool/psycopg_pool/pool_async.py:AsyncConnectionPool", "ok": false, "uncertain": true}
+{"id": "psycopg__psycopg-d1048", "unit": "psycopg_pool/psycopg_pool/pool_async.py:ShrinkPool", "ok": true}
+{"id": "psycopg__psycopg-d590", "unit": "psycopg/psycopg/connection.py:BaseConnection", "ok": false}
+{"id": "psycopg__psycopg-d590", "unit": "psycopg/psycopg/connection.py:Connection.__init__", "ok": true}
+{"id": "psycopg__psycopg-d590", "unit": "psycopg/psycopg/connection_async.py:AsyncConnection", "ok": false}
+{"id": "psycopg__psycopg-d590", "unit": "psycopg/psycopg/connection_async.py:AsyncConnection.connect", "ok": false}
+{"id": "psycopg__psycopg-d590", "unit": "psycopg_pool/psycopg_pool/pool.py:ConnectionPool.run_task", "ok": false}
+{"id": "psycopg__psycopg-d590", "unit": "psycopg/psycopg/cursor_async.py:AsyncCursor.execute", "ok": true}
+{"id": "pydantic__pydantic-ai-i4394", "unit": "pydantic_ai_slim/pydantic_ai/models/xai.py:XaiModel._map_user_prompt", "ok": false, "uncertain": true}
+{"id": "pydantic__pydantic-ai-i4394", "unit": "pydantic_ai_slim/pydantic_ai/messages.py:UserPromptPart.otel_message_parts", "ok": false}
+{"id": "pydantic__pydantic-ai-i4394", "unit": "pydantic_ai_slim/pydantic_ai/models/bedrock.py:BedrockConverseModel._map_messages", "ok": false}
+{"id": "pydantic__pydantic-ai-i4394", "unit": "pydantic_ai_slim/pydantic_ai/messages.py:UserPromptPart", "ok": false, "uncertain": true}
+{"id": "pyinstaller__pyinstaller-d8585", "unit": "PyInstaller/building/api.py:EXE.__init__", "ok": false}
+{"id": "pyinstaller__pyinstaller-d8585", "unit": "PyInstaller/building/build_main.py:build", "ok": false}
+{"id": "pyinstaller__pyinstaller-d8585", "unit": "PyInstaller/depend/analysis.py:PyiModuleGraph._analyze_base_modules", "ok": false}
+{"id": "pyinstaller__pyinstaller-d8585", "unit": "PyInstaller/utils/hooks/__init__.py:collect_submodules", "ok": false, "uncertain": true}
+{"id": "pyinstaller__pyinstaller-d8585", "unit": "PyInstaller/depend/analysis.py:PyiModuleGraph", "ok": false}
+{"id": "pyinstaller__pyinstaller-d9420", "unit": "PyInstaller/archive/writers.py:ZlibArchiveWriter", "ok": false, "uncertain": true}
+{"id": "pyinstaller__pyinstaller-d9420", "unit": "PyInstaller/archive/writers.py:ZlibArchiveWriter._write_entry", "ok": false, "uncertain": true}
+{"id": "pyinstaller__pyinstaller-d9420", "unit": "PyInstaller/building/api.py:PYZ", "ok": false}
+{"id": "pyinstaller__pyinstaller-d9420", "unit": "PyInstaller/building/build_main.py:Analysis.__init__", "ok": false}
+{"id": "pyinstaller__pyinstaller-d9420", "unit": "PyInstaller/archive/writers.py:ZlibArchiveWriter.__init__", "ok": false}
+{"id": "python-pillow__Pillow-i7761", "unit": "src/PIL/ImageWin.py:Dib.tobytes", "ok": false}
+{"id": "python-pillow__Pillow-i8903", "unit": "src/PIL/ImageWin.py:Dib.frombytes", "ok": false}
+{"id": "python-telegram-bot__python-telegram-bot-d4877", "unit": "src/telegram/ext/_callbackdatacache.py:CallbackDataCache.process_message", "ok": true}
+{"id": "python-telegram-bot__python-telegram-bot-d4877", "unit": "src/telegram/ext/_callbackdatacache.py:CallbackDataCache.__process_message", "ok": true}
+{"id": "python-telegram-bot__python-telegram-bot-d4877", "unit": "src/telegram/ext/_callbackdatacache.py:CallbackDataCache", "ok": false}
+{"id": "python-telegram-bot__python-telegram-bot-d4877", "unit": "src/telegram/ext/_callbackdatacache.py:CallbackDataCache.process_callback_query", "ok": false, "uncertain": true}
+{"id": "pytorch__ao-i932", "unit": "torchao/prototype/mx_formats/mx_linear.py:MXLinear.forward", "ok": false, "uncertain": true}
+{"id": "pytorch__ao-i932", "unit": "torchao/prototype/mx_formats/mx_linear.py:MXInferenceLinear", "ok": true}
+{"id": "pytorch__vision-i8585", "unit": "torchvision/models/detection/rpn.py:RegionProposalNetwork.pre_nms_top_n", "ok": false}
+{"id": "redis__redis-py-i3675", "unit": "redis/_parsers/base.py:AsyncBaseParser", "ok": false}
+{"id": "redis__redis-py-i3675", "unit": "redis/asyncio/connection.py:AbstractConnection.send_packed_command", "ok": false}
+{"id": "redis__redis-py-i3675", "unit": "redis/asyncio/connection.py:AbstractConnection", "ok": false}
+{"id": "redis__redis-py-i3675", "unit": "redis/commands/core.py:StreamCommands", "ok": false, "uncertain": true}
+{"id": "redis__redis-py-i3675", "unit": "redis/asyncio/cluster.py:RedisCluster.transaction", "ok": false}
+{"id": "redis__redis-py-i3675", "unit": "redis/asyncio/cluster.py:TransactionStrategy.execute_command", "ok": false}
+{"id": "redis__redis-py-i3675", "unit": "redis/commands/core.py:AsyncDataAccessCommands", "ok": false}
+{"id": "sgl-project__sglang-d1824", "unit": "python/sglang/srt/managers/tokenizer_manager.py:TokenizerManager", "ok": true}
+{"id": "sgl-project__sglang-d1824", "unit": "python/sglang/srt/managers/tokenizer_manager.py:TokenizerManager.__init__", "ok": true}
+{"id": "software-mansion__react-native-reanimated-d4716", "unit": "src/reanimated2/threads.ts:global.__callMicrotasks", "ok": false}
+{"id": "software-mansion__react-native-reanimated-d4716", "unit": "src/reanimated2/threads.ts:setupMicrotasks", "ok": false, "uncertain": true}
+{"id": "software-mansion__react-native-reanimated-d4716", "unit": "src/reanimated2/threads.ts:global.queueMicrotask", "ok": false, "uncertain": true}
+{"id": "sqlalchemy__alembic-d1163", "unit": "alembic/runtime/migration.py:MigrationContext", "ok": false}
+{"id": "sqlalchemy__alembic-d1163", "unit": "alembic/operations/base.py:Operations.context", "ok": false, "uncertain": true}
+{"id": "sqlalchemy__alembic-d1163", "unit": "alembic/operations/base.py:Operations", "ok": false}
+{"id": "sqlalchemy__alembic-d1632", "unit": "alembic/operations/ops.py:AlterColumnOp", "ok": true}
+{"id": "sqlalchemy__alembic-d1632", "unit": "alembic/autogenerate/render.py:_alter_column", "ok": false, "uncertain": true}
+{"id": "sqlalchemy__alembic-d1632", "unit": "alembic/operations/ops.py:AlterColumnOp.__init__", "ok": false}
+{"id": "sqlalchemy__alembic-d1632", "unit": "alembic/operations/toimpl.py:alter_column", "ok": false, "uncertain": true}
+{"id": "taskforcesh__bullmq-i2168", "unit": "python/bullmq/utils.py:isRedisVersionLowerThan", "ok": false}
+{"id": "taskforcesh__bullmq-i2168", "unit": "src/classes/redis-connection.ts:RedisConnection.init", "ok": false, "uncertain": true}
+{"id": "ultralytics__ultralytics-i1784", "unit": "ultralytics/yolo/v8/detect/val.py:DetectionValidator.plot_val_samples", "ok": false}
+{"id": "ultralytics__ultralytics-i1784", "unit": "ultralytics/yolo/v8/detect/val.py:DetectionValidator.plot_predictions", "ok": false}
+{"id": "ultralytics__ultralytics-i1784", "unit": "ultralytics/yolo/v8/detect/val.py:DetectionValidator", "ok": false}
+{"id": "ultralytics__ultralytics-i1883", "unit": "ultralytics/yolo/utils/torch_utils.py:EarlyStopping", "ok": false}
+{"id": "ultralytics__ultralytics-i1883", "unit": "ultralytics/yolo/engine/trainer.py:BaseTrainer._do_train", "ok": false}
+{"id": "ultralytics__ultralytics-i1883", "unit": "ultralytics/yolo/engine/trainer.py:BaseTrainer", "ok": false}
+{"id": "ultralytics__ultralytics-i1883", "unit": "ultralytics/yolo/engine/trainer.py:BaseTrainer.resume_training", "ok": false}
+{"id": "ultralytics__ultralytics-i2064", "unit": "ultralytics/yolo/v8/segment/predict.py:SegmentationPredictor", "ok": false, "uncertain": true}
+{"id": "ultralytics__ultralytics-i2064", "unit": "ultralytics/yolo/utils/ops.py:process_mask", "ok": false, "uncertain": true}
+{"id": "ultralytics__ultralytics-i2064", "unit": "ultralytics/yolo/v8/segment/train.py:SegmentationTrainer", "ok": false}
+{"id": "ultralytics__ultralytics-i2064", "unit": "ultralytics/yolo/v8/segment/val.py:SegmentationValidator", "ok": false}
+{"id": "ultralytics__ultralytics-i2064", "unit": "ultralytics/nn/tasks.py:SegmentationModel.__init__", "ok": false}
+{"id": "ultralytics__ultralytics-i21610", "unit": "ultralytics/nn/tasks.py:torch_safe_load", "ok": false}
+{"id": "ultralytics__ultralytics-i21610", "unit": "ultralytics/data/utils.py:check_det_dataset", "ok": false}
+{"id": "ultralytics__ultralytics-i21610", "unit": "ultralytics/utils/__init__.py:YAML.load", "ok": true}
+{"id": "ultralytics__ultralytics-i21610", "unit": "ultralytics/utils/benchmarks.py:RF100Benchmark.fix_yaml", "ok": false}
+{"id": "ultralytics__ultralytics-i2269", "unit": "ultralytics/yolo/v8/detect/val.py:DetectionValidator.eval_json", "ok": false, "uncertain": true}
+{"id": "ultralytics__ultralytics-i2269", "unit": "ultralytics/yolo/v8/segment/val.py:SegmentationValidator.eval_json", "ok": false}
+{"id": "ultralytics__ultralytics-i2269", "unit": "ultralytics/yolo/v8/detect/val.py:DetectionValidator", "ok": true}
+{"id": "ultralytics__ultralytics-i22941", "unit": "ultralytics/utils/tuner.py:run_ray_tune", "ok": false}
+{"id": "ultralytics__ultralytics-i22941", "unit": "ultralytics/engine/tuner.py:Tuner", "ok": true}
+{"id": "ultralytics__ultralytics-i22941", "unit": "ultralytics/nn/modules/head.py:Detect.__init__", "ok": false}
+{"id": "ultralytics__ultralytics-i22941", "unit": "ultralytics/nn/modules/block.py:DFL.__init__", "ok": false}
+{"id": "ultralytics__ultralytics-i22941", "unit": "ultralytics/nn/modules/block.py:DFL", "ok": false}
+{"id": "ultralytics__ultralytics-i2295", "unit": "ultralytics/yolo/engine/model.py:YOLO.val", "ok": false, "uncertain": true}
+{"id": "ultralytics__ultralytics-i2295", "unit": "ultralytics/yolo/v8/segment/val.py:SegmentationValidator.pred_to_json", "ok": false}
+{"id": "ultralytics__ultralytics-i2295", "unit": "ultralytics/yolo/engine/model.py:YOLO.predict", "ok": false}
+{"id": "ultralytics__ultralytics-i2295", "unit": "ultralytics/yolo/engine/predictor.py:BasePredictor", "ok": false}
+{"id": "ultralytics__ultralytics-i2295", "unit": "ultralytics/yolo/v8/detect/val.py:DetectionValidator.postprocess", "ok": false, "uncertain": true}
+{"id": "ultralytics__ultralytics-i2295", "unit": "ultralytics/yolo/v8/classify/val.py:ClassificationValidator.plot_predictions", "ok": false}
+{"id": "ultralytics__ultralytics-i2295", "unit": "ultralytics/yolo/v8/detect/val.py:DetectionValidator.pred_to_json", "ok": false}
+{"id": "ultralytics__ultralytics-i23233", "unit": "ultralytics/utils/loss.py:PoseLoss26.calculate_keypoints_loss", "ok": false, "uncertain": true}
+{"id": "ultralytics__ultralytics-i23233", "unit": "ultralytics/utils/loss.py:RLELoss", "ok": false}
+{"id": "ultralytics__ultralytics-i23233", "unit": "ultralytics/utils/loss.py:RLELoss.forward", "ok": true}
+{"id": "ultralytics__ultralytics-i23233", "unit": "ultralytics/utils/loss.py:PoseLoss26", "ok": false}
+{"id": "ultralytics__ultralytics-i23239", "unit": "ultralytics/utils/loss.py:E2EDetectLoss", "ok": false}
+{"id": "ultralytics__ultralytics-i23239", "unit": "ultralytics/utils/loss.py:E2ELoss", "ok": false, "uncertain": true}
+{"id": "ultralytics__ultralytics-i23239", "unit": "ultralytics/utils/loss.py:PoseLoss26", "ok": false}
+{"id": "ultralytics__ultralytics-i23239", "unit": "ultralytics/utils/loss.py:v8DetectionLoss", "ok": false}
+{"id": "ultralytics__ultralytics-i23239", "unit": "ultralytics/utils/loss.py:E2ELoss.__call__", "ok": false, "uncertain": true}
+{"id": "ultralytics__ultralytics-i23239", "unit": "ultralytics/utils/loss.py:E2ELoss.update", "ok": false, "uncertain": true}
+{"id": "ultralytics__ultralytics-i23781", "unit": "ultralytics/data/base.py:BaseDataset.__init__", "ok": false}
+{"id": "ultralytics__ultralytics-i23781", "unit": "ultralytics/data/base.py:BaseDataset", "ok": true}
+{"id": "ultralytics__ultralytics-i23824", "unit": "ultralytics/utils/instance.py:Instances.clip", "ok": false, "uncertain": true}
+{"id": "ultralytics__ultralytics-i23824", "unit": "ultralytics/utils/ops.py:clip_boxes", "ok": false}
+{"id": "ultralytics__ultralytics-i23824", "unit": "ultralytics/utils/plotting.py:Annotator.box_label", "ok": false}
+{"id": "ultralytics__ultralytics-i23824", "unit": "ultralytics/data/augment.py:RandomPerspective.__call__", "ok": false}
+{"id": "ultralytics__ultralytics-i23824", "unit": "ultralytics/utils/callbacks/comet.py:_scale_bounding_box_to_original_image_shape", "ok": false}
+{"id": "ultralytics__ultralytics-i23824", "unit": "ultralytics/utils/instance.py:Instances", "ok": false}
+{"id": "ultralytics__ultralytics-i23983", "unit": "ultralytics/utils/loss.py:RotatedBboxLoss", "ok": false}
+{"id": "ultralytics__ultralytics-i23983", "unit": "ultralytics/utils/loss.py:v8OBBLoss", "ok": true}
+{"id": "ultralytics__ultralytics-i3001", "unit": "ultralytics/yolo/engine/model.py:YOLO", "ok": false}
+{"id": "ultralytics__ultralytics-i3001", "unit": "ultralytics/nn/tasks.py:PoseModel", "ok": true}
+{"id": "ultralytics__ultralytics-i9366", "unit": "ultralytics/data/augment.py:LetterBox", "ok": true}
+{"id": "ultralytics__ultralytics-i9366", "unit": "ultralytics/data/augment.py:LetterBox.__init__", "ok": false}
+{"id": "unit8co__darts-i2595", "unit": "darts/timeseries.py:TimeSeries.quantile", "ok": false}
+{"id": "unit8co__darts-i2595", "unit": "darts/models/forecasting/xgboost.py:XGBModel", "ok": false}
+{"id": "unit8co__darts-i2595", "unit": "darts/utils/likelihood_models.py:QuantileRegression.sample", "ok": false, "uncertain": true}
+{"id": "unit8co__darts-i2595", "unit": "darts/models/forecasting/regression_model.py:_LikelihoodMixin", "ok": true}
+{"id": "unit8co__darts-i2830", "unit": "darts/models/forecasting/conformal_models.py:ConformalNaiveModel", "ok": false}
+{"id": "unit8co__darts-i2830", "unit": "darts/models/forecasting/conformal_models.py:ConformalQRModel", "ok": false}
+{"id": "unit8co__darts-i2830", "unit": "darts/models/forecasting/conformal_models.py:ConformalQRModel.__init__", "ok": false}
+{"id": "webdriverio__webdriverio-d13997", "unit": "packages/wdio-cli/src/launcher.ts:Launcher._endHandler", "ok": true}
+{"id": "webdriverio__webdriverio-d13997", "unit": "packages/wdio-cli/src/constants.ts:TESTRUNNER_DEFAULTS", "ok": true}
+{"id": "webdriverio__webdriverio-d13997", "unit": "packages/wdio-types/src/Options.ts:Testrunner", "ok": false, "uncertain": true}
+{"id": "TanStack__query-d9957", "unit": "packages/react-query/src/__tests__/useSuspenseQuery.test.tsx:it('should throw select errors to the error boundary by default)", "ok": false}
+{"id": "encode__httpx-d3168", "unit": "httpx/_multipart.py:DataField.__init__", "ok": false, "uncertain": true}
+{"id": "huggingface__trl-i3254", "unit": "trl/trainer/grpo_trainer.py:GRPOTrainer", "ok": true}
+{"id": "pydantic__pydantic-d9926", "unit": "pydantic/mypy.py:PydanticModelTransformer.add_initializer", "ok": false, "uncertain": true}
+{"id": "pypa__hatch-i769", "unit": "src/hatch/project/core.py:Project.initialize", "ok": false, "uncertain": true}
+{"id": "python-poetry__poetry-d10297", "unit": "src/poetry/console/commands/build.py:BuildHandler._requires_isolated_build", "ok": false}
+{"id": "python-poetry__poetry-d8865", "unit": "src/poetry/utils/env/env_manager.py:EnvManager.base_env_name", "ok": false}
+{"id": "run-llama__llama_index-i10311", "unit": "llama_index/schema.py:TextNode.get_metadata_str", "ok": false}
+{"id": "run-llama__llama_index-i12210", "unit": "llama-index-integrations/llms/llama-index-llms-nvidia-triton/llama_index/llms/nvidia_triton/utils.py:StreamingResponseGenerator.__next__", "ok": false, "uncertain": true}
+{"id": "run-llama__llama_index-i12210", "unit": "llama-index-core/llama_index/core/llms/llm.py:stream_completion_response_to_tokens.gen", "ok": false}
+{"id": "vllm-project__vllm-i13128", "unit": "vllm/attention/backends/flash_attn.py:FlashAttentionImpl.forward", "ok": true}
+{"id": "vllm-project__vllm-i16757", "unit": "vllm/worker/worker.py:Worker.max_model_len", "ok": false}
+{"id": "python-poetry__poetry-d10297~c", "unit": "src/poetry/masonry/builders/editable.py:EditableBuilder._setup_build", "ok": false}
+{"id": "python-poetry__poetry-d8865~c", "unit": "src/poetry/utils/env/env_manager.py:EnvManager.get", "ok": false}
+{"id": "sphinx-doc__sphinx-i13850~c", "unit": "sphinx/util/docfields.py:DocFieldTransformer", "ok": false}
+{"id": "vllm-project__vllm-d4284~c", "unit": "vllm/engine/output_processor/multi_step.py:MultiStepOutputProcessor", "ok": true}
+{"id": "vllm-project__vllm-i20123~c", "unit": "vllm/model_executor/models/qwen2_vl.py:Qwen2VLProcessingInfo.get_image_size_with_most_features", "ok": true}
+{"id": "vllm-project__vllm-i319~c", "unit": "vllm/model_executor/layers/attention.py:PagedAttention.multi_query_kv_attention", "ok": true}

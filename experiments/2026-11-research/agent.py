@@ -1,20 +1,22 @@
 """The reference: Claude Code itself (read-only Read/Grep/Glob) finds the function(s) to change, in a plain export of
 the snapshot. Scored like everything else: a cited line inside a ground-truth function's span counts.
 
-  uv run python experiments/2026-11-research/agent.py [model=sonnet] [per_set=15] [split=dev] [workers=3]
-Cache: .work/cache/agent.<model>.json (resumable). Exports go to .work/a/<n> and are deleted after each run.
+  uv run python experiments/2026-11-research/agent.py [model=sonnet] [per_set=15] [split=dev] [workers=3] [seed=<pick>]
+seed=<pick cache name>: the prompt lists that pipeline's five (path:line name) as candidates to check first.
+Cache: .work/cache/agent.<model>[.seed-<pick>].json (resumable). Exports go to .work/a/<n> and are deleted after each run.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from lib import CACHE, WORK, git, queries
@@ -26,12 +28,28 @@ PROMPT = """Here is a request about this codebase:
 Find the function(s) or method(s) that would need to change to address it. Reply with up to 5 locations as \
 `path:line` (path relative to the repository root, line = where the function starts), best first, one per line, \
 and nothing else."""
+SEEDED = """Here is a request about this codebase:
+<request>
+{query}
+</request>
+A quick search suggested these candidates, best first (they may all be wrong):
+{seeds}
+Find the function(s) or method(s) that would need to change to address it. Check the candidates first, and search \
+further if none of them is where the change belongs. Reply with up to 5 locations as `path:line` (path relative to \
+the repository root, line = where the function starts), best first, one per line, and nothing else."""
+LOOKUP = """Here is a question about this codebase:
+<question>
+{query}
+</question>
+Find the function(s) or method(s) whose code answers it (the code that implements or explains what it asks about). \
+Reply with up to 5 locations as `path:line` (path relative to the repository root, line = where the function starts), \
+best first, one per line, and nothing else."""
 LOC = re.compile(r"([\w./\[\]()@+-]+\.[A-Za-z]+):(\d+)")
 
 
 def sample(split: str, per_set: int) -> list[dict]:
     out = []
-    for s in ("fresh", "swe", "poly"):
+    for s in ("fresh", "swe", "poly", "hold", "hold2", "hold3", "lookup"):
         qs = sorted(queries(split, (s,)), key=lambda q: hashlib.sha1(("agent:" + q["id"]).encode()).hexdigest())
         out += qs[:per_set]
     return out
@@ -62,8 +80,41 @@ def export(repo: str, commit: str, dest) -> None:
         i = nl + 1 + size + 1
 
 
-def ask(q: dict, n: int, model: str) -> dict:
-    d = WORK / "a" / str(n)  # short path: long scratch paths made agents mistype before
+def seed_text(q: dict, best: list, units: dict) -> str:
+    """The finalist's five as `n. path:line name` (line = the function's start in the snapshot)."""
+    if q["repo"] not in units:
+        from run import Repo  # heavy import, only for seeded runs
+        units[q["repo"]] = Repo(q["repo"]).u
+    u = units[q["repo"]]
+    start = {(u.file[r], u.name[r]): int(u.start[r]) for r in u.rows(q["commit"]).tolist()}
+    return "\n".join(f"{i}. {f}:{start[(f, n)]} {' '.join(n.split())[:60]}" for i, (f, n) in enumerate(best, 1))
+
+
+def same_file(f: str, g: str) -> bool:
+    return f == g or g.endswith("/" + f) or f.endswith("/" + g)
+
+
+def locate(u, rows, locs: list) -> list[int]:
+    """Each cited `path:line` -> the row of the innermost non-module unit of the snapshot containing it (rank_of's
+    file rule); citations outside every unit are dropped. One row per distinct unit, in citation order."""
+    by_file: dict[str, list[int]] = {}
+    for r in rows:
+        if u.kind[r] != "module":
+            by_file.setdefault(u.file[r], []).append(r)
+    out, seen = [], set()
+    for f, line in locs:
+        inside = [r for g, rs in by_file.items() if same_file(f, g) for r in rs if u.start[r] <= line <= u.end[r]]
+        if inside:
+            # Match lookup's unit_at: a short split class fragment can enclose a much longer method.
+            best = min(inside, key=lambda r: (u.kind[r] == "class", u.end[r] - u.start[r]))
+            if (unit := (u.file[best], u.name[best])) not in seen:
+                seen.add(unit)
+                out.append(best)
+    return out
+
+
+def ask(q: dict, n: int, model: str, prompt: str | None = None) -> dict:
+    d = WORK / "a" / f"{os.getpid()}-{n}"  # short path (long ones made agents mistype); pid: parallel runs
     shutil.rmtree(d, ignore_errors=True)
     d.mkdir(parents=True)
     try:
@@ -71,7 +122,8 @@ def ask(q: dict, n: int, model: str) -> dict:
         t0 = time.time()
         out = subprocess.run(["claude", "-p", "--model", model, "--tools", "Read,Grep,Glob", "--output-format", "json",
                               "--no-session-persistence", "--setting-sources", "user", "--",
-                              PROMPT.format(query=q["query"])], cwd=d, capture_output=True, text=True, timeout=1500)
+                              prompt or (LOOKUP if q["set"] == "lookup" else PROMPT).format(query=q["query"])],
+                             cwd=d, capture_output=True, text=True, timeout=1500)
         wall = time.time() - t0
         data = json.loads(out.stdout)
         if out.returncode or data.get("is_error"):  # e.g. a usage limit: must not be cached as "found nothing"
@@ -95,23 +147,37 @@ def main() -> None:
     args = dict(a.split("=", 1) for a in sys.argv[1:] if "=" in a)
     model = args.get("model", "sonnet")
     qs = sample(args.get("split", "dev"), int(args.get("per_set", 15)))
-    path = CACHE / f"agent.{model}.json"
+    seed = args.get("seed")  # seed=<pick cache name>: start the agent from that pipeline's five
+    path = CACHE / (f"agent.{model}.seed-{seed}.json" if seed else f"agent.{model}.json")
     cache = json.loads(path.read_text()) if path.exists() else {}
     todo = [(i, q) for i, q in enumerate(qs) if q["id"] not in cache]
-
-    def work(job):
-        i, q = job
-        try:
-            res = ask(q, i, model)
-        except Exception as exc:  # noqa: BLE001 - not cached; rerun retries
-            print(f"  {q['id']}: {type(exc).__name__} {str(exc)[:120]}", flush=True)
-            return
-        cache[q["id"]] = res
-        path.write_text(json.dumps(cache))
+    prompts, units = {}, {}
+    if seed:
+        best = json.loads((CACHE / f"pick.{seed}.json").read_text())
+        for _, q in todo:
+            prompts[q["id"]] = SEEDED.format(query=q["query"], seeds=seed_text(q, best[q["id"]]["best"], units))
 
     with ThreadPoolExecutor(int(args.get("workers", 3))) as pool:
-        list(pool.map(work, todo))
-    for s in ("fresh", "swe", "poly", None):
+        pending = {pool.submit(ask, q, i, model, prompts.get(q["id"])): q for i, q in todo}
+        for future in as_completed(pending):
+            if future.cancelled():
+                continue
+            q = pending[future]
+            try:
+                res = future.result()
+            except Exception as exc:
+                print(f"  {q['id']}: {type(exc).__name__} {str(exc)[:120]}", flush=True)
+                for job in pending:
+                    job.cancel()
+                continue
+            cache[q["id"]] = res
+            temporary = path.with_suffix(".tmp")
+            temporary.write_text(json.dumps(cache))
+            temporary.replace(path)
+    missing = [q["id"] for q in qs if q["id"] not in cache]
+    if missing:
+        raise SystemExit(f"Incomplete agent reference: {len(missing)}/{len(qs)} missing; rerun to resume")
+    for s in ("fresh", "swe", "poly", "hold", "hold2", "hold3", "lookup", None):
         sel = [q for q in qs if q["id"] in cache and (s is None or q["set"] == s)]
         if not sel:
             continue

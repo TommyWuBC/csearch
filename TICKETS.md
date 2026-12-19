@@ -12,6 +12,32 @@ Status legend:
 
 ## Active ticket order
 
+### Research audit follow-up — candidate keys collapse distinct spans (2026-12-05)
+
+Status: `TODO` before relabeling lookup or claiming precise-location accuracy.
+Problem: research results and pooled labels identify candidates by `file:symbol`. HTTPX `BaseClient.base_url`
+has separate getter (267–272) and setter (274–276) spans under one key; `pool.code_of` shows only the first.
+The independent audit initially disagreed after seeing the setter. That is an identity ambiguity, not a proven
+annotation error. Split classes have a related granularity issue. `pool inspect` now reports every matching span.
+Fix direction: preserve span identity through ranking, caches and judging in a separately versioned research
+format; explicitly define when class fragments count as an answer. Do not silently migrate frozen labels.
+Done: getter/setter and split-class regression cases preserve the selected span; a versioned dataset/report
+and annotation migration are reviewed before scoring. Expected files: research run.py, pool.py, versioned labels,
+integrity tests. Invariants: eval integrity, unchanged published comparison denominators; owner review for labels.
+
+### Audit follow-up — confidence floor cannot reject unrelated queries (2026-12-04)
+
+Status: `TODO` (before using confidence for offline/agent routing).
+Problem: in `core/search/fuse.py`, every dense rank-1 hit contributes 1/61, exceeding the 1/100 floor even when
+the query is unrelated. A nonempty index therefore cannot signal `no_confident_match` in normal retrieval.
+Fix direction: retain evidence about match strength, define a calibration protocol with both relevant and
+irrelevant queries, and evaluate abstention coverage/error before selecting a threshold. Do not just raise the
+RRF constant or change the score/schema meaning. Any new eval labels need the normal owner review.
+Expected files: `core/search/retrieve.py`, `core/search/fuse.py`, query tests and an eval delta report.
+Done: unrelated-query cases can abstain while vocabulary-gap recall remains measured; keyless and schema tests
+pass; before/after retrieval and abstention results recorded. Invariants: I6, I8, zero-key baseline.
+
+
 1. T1 — DONE
 2. T2 — DONE
 3. T3 — DONE

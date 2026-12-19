@@ -14,7 +14,7 @@ import sys
 from collections import Counter
 
 import numpy as np
-from lib import CACHE, DESC, HERE, TRAIN, chunk_db, path_prior, queries, slug, snapshot
+from lib import CACHE, DESC, HERE, TRAIN, chunk_db, lookup_all, path_prior, queries, slug, snapshot
 
 sys.path.insert(0, str(HERE.parent / "2026-11-accuracy"))
 from first_stage import toks  # noqa: E402  (camelCase/snake_case splitting + light stemming, as before)
@@ -31,7 +31,7 @@ class Units:
     @classmethod
     def load(cls, repo: str) -> "Units":
         path = CACHE / f"{slug(repo)}.units.pkl"
-        commits = sorted({q["commit"] for q in queries() + queries(file=TRAIN) if q["repo"] == repo})
+        commits = sorted({q["commit"] for q in queries() + queries(file=TRAIN) + queries("hold") + queries("hold2") + queries("hold3") + lookup_all() if q["repo"] == repo})
         if path.exists():
             u = pickle.loads(path.read_bytes())
             if u.version == cls.VERSION and u.commits == commits:
