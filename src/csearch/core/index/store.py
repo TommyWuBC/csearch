@@ -358,6 +358,16 @@ class IndexStore:
             self._conn.execute("DELETE FROM chunks WHERE file_path = ?", (file_path,))
             self._conn.execute("DELETE FROM files WHERE file_path = ?", (file_path,))
 
+    def document_frequencies(self, terms: Sequence[str]) -> dict[str, int]:
+        """How many chunks contain each keyword-index term (terms in no chunk are left out)."""
+
+        if not terms:
+            return {}
+        self._conn.execute("CREATE VIRTUAL TABLE IF NOT EXISTS temp.chunks_vocab USING fts5vocab(main, chunks_fts, row)")
+        marks = ",".join("?" * len(terms))
+        rows = self._conn.execute(f"SELECT term, doc FROM temp.chunks_vocab WHERE term IN ({marks})", list(terms))
+        return {str(row["term"]): int(row["doc"]) for row in rows}
+
     def count_chunks(self) -> int:
         """Return the number of stored chunks."""
 

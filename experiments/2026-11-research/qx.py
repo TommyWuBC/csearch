@@ -38,6 +38,8 @@ You cannot see the repository. Guess what that code probably looks like, in this
 1. up to 20 likely identifiers (function, method, class, variable and file names) and technical keywords;
 2. a short hypothetical snippet (under 25 lines) of the function that implements it.
 Output only JSON: {{"terms": ["..."], "code": "..."}}"""
+# R90b (2026-12-24, mode=short): the lookup prompt with less output, so the expansion fits a 10 s search.
+LOOKUP_SHORT = LOOKUP.replace("up to 20 likely", "up to 10 likely").replace("(under 25 lines)", "(under 10 lines)")
 MAX_QUERY = 6000
 
 
@@ -88,7 +90,8 @@ def main() -> None:
 
     def work(q):
         try:
-            res = ask(q, args.get("model", "haiku"), LOOKUP if q["set"] == "lookup" else
+            res = ask(q, args.get("model", "haiku"), (LOOKUP_SHORT if args.get("mode") == "short" else LOOKUP)
+                      if q["set"] == "lookup" else
                       TERMS_ONLY if args.get("mode") == "terms" else PROMPT,
                       args.get("lean") == "1")
         except Exception as exc:  # noqa: BLE001 - not cached; rerun retries

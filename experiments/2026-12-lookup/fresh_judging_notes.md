@@ -114,3 +114,40 @@ and type declarations are rejected by rule without that scan.
 - reject other parsers/connection internals, cluster transaction strategy, ExtBot-unrelated classes, render-side
   classes, ray-tune default space (no dfl; full source scanned), DFL module, plotting, YOLO/predict entry points,
   NMS/clip helpers, conformal model classes (sampling lives in utils), RLELoss class (class rule).
+
+## R90 F2 new lfreshc top-1s (2026-12-21, same procedure; lfreshc is spent, used as a second dev set)
+- accept axolotl causal_lm_bench_eval_callback_factory (encloses the gold on_evaluate, like PDFViewerApplication);
+  psycopg AsyncConnection.__init__ (creates the asyncio.Lock that serializes access: async twin of the accepted
+  Connection.__init__); ultralytics v5loader verify_image_label (the same function in the other loader, calls
+  segments2boxes); BboxLoss (class of gold forward).
+- uncertain lm-eval perplexity_fn (the per-sample metric is a pass-through of loglikelihoods: the reason, but the
+  rule rejects pass-throughs); PyInstaller Analysis.assemble (calls find_binary_dependencies under a comment that it
+  imports all packages in an isolated process; caller; full source scanned); torchao to_mx (the grouping mechanism;
+  the answer is the double transpose in from_float); bullmq RedisConnection (holds the constant and the version
+  check; the reason is in Worker, as RedisConnection.init before); ultralytics Format (per-instance masks, like
+  process_mask before); RandomPerspective (clips boxes after augmentation, like Instances.clip before).
+- reject ConfigurableTask (class not of the gold), paperless UnifiedSearchViewSet.list (dispatcher), PyInstaller
+  get_bootstrap_modules (lists bootstrap modules, not their format), DetectionValidator.get_dataloader (no plotting
+  selection), ultralytics yaml_model_load (caller of YAML.load) and temporary_modules (import aliasing).
+- R90 H1 (2026-12-21): uncertain paperless GlobalSearchView.get (title__icontains in the global search: the other search path, as DelayedFullTextQuery); reject jotai mountDependencies (store helper, as mountAtom).
+- R90 E1 (2026-12-21): reject OpenRLHF _ds_init_train_model (caller of get_ds_train_config); uncertain ultralytics BasePredictor.preprocess (predict-side letterbox: the other half of the val/predict difference).
+- R90 F3 (2026-12-23): reject paperless UnifiedSearchViewSet.filter_queryset (dispatcher, as .list).
+- R90 P1 (2026-12-24): uncertain toga BaseState (class containing the gold __enter__).
+- R90 G3 (2026-12-24): uncertain redis AsyncCoreCommands (the asker's starting point), ultralytics plot_images (max_subplots picks images within a batch; the batch choice is the gold).
+- R90 O1 (2026-12-24): accept toga DrawingActionDispatch._add_to_target (disables re-entry of the previous state, with the reason in a comment: the other half of the restriction). uncertain lerobot NormalizerProcessorStep.from_lerobot_dataset (the processor step the maintainer refers to, built from stats; gold wires it for pi0), postcss LazyResult (class of the gold methods). reject ultralytics default_class_names.
+- R90b F5 (2026-12-24): uncertain weighted_perplexity, OpenRLHF PPORayActorGroup._initiate_actors, toga App (class of
+  the gold create), pdf.js DownloadManager.download, jotai useAtomValue unsub, PyInstaller Analysis, ultralytics
+  v8DetectionLoss.get_assigned_targets_and_loss, PerplexityTask.aggregation, jotai useAtom implementation and the
+  writable overload (gold is the read-only overload), BaseTrainer.validate, non_max_suppression,
+  Instances.remove_zero_area_boxes; reject paperless get_schema, weighted_mean, Router.matchRoutes, ap_per_class,
+  Mosaic._cat_labels.
+- R90b K1 product path (2026-12-24): uncertain HFLM._loglikelihood_tokens (computes the per-sample loglikelihoods the
+  asker sees); reject axolotl validation mixins and do_preprocess (not the dataset merge).
+- R90b K1 remainder (2026-12-24 evening): uncertain maplibre Map._update and Map._render (direct caller / callee of
+  triggerRepaint), jotai useAtomValue overload signature (precedent), psycopg Connection (class of the accepted
+  Connection.__init__), redis AsyncRedisModuleCommands (named by the asker), PoseLoss26.calculate_rle_loss (calls the
+  accepted RLELoss.forward, as calculate_keypoints_loss); reject mikro-orm tests, EntityRepository.persist,
+  DatabaseTable and foreignKeysToProps, ultralytics BaseValidator and BaseValidator.__call__ for the val-padding
+  question (two steps away), YOLODataset.get_labels (reaches verify_image_label only through cache_labels),
+  PoseLoss26.loss/__init__, AsyncModuleCommands, DataAccessCommands, xgroup_createconsumer, psycopg pipeline/
+  transaction/server-cursor classes, paperless migration and tests, jotai recomputeDependents.

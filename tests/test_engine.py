@@ -105,6 +105,66 @@ def test_index_repository_removes_deleted_files(tmp_path: Path) -> None:
         assert store.count_chunks() == 0
 
 
+def test_index_repository_skips_unparsable_files(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "good.py").write_text("def one():\n    return 1\n", encoding="utf-8")
+    (repo / "broken.py").write_text("def broken(:\n    pass\n", encoding="utf-8")
+    config = RepoConfig(repo_root=repo)
+
+    stats = index_repository(config, FakeEmbedder(dims=4))
+
+    assert stats.files_indexed == 2
+    with IndexStore(config.db_path) as store:
+        store.migrate()
+        assert store.count_files() == 2  # recorded, so an unchanged broken file is not retried
+        assert store.count_chunks() >= 2  # good.py's module and function chunks
+
+
+class RecordingEmbedder:
+    def __init__(self) -> None:
+        self._fake = FakeEmbedder(dims=4)
+        self.model_id, self.dims = self._fake.model_id, self._fake.dims
+        self.seen: list[str] = []
+
+    def embed_texts(self, texts):
+        self.seen.extend(texts)
+        return self._fake.embed_texts(texts)
+
+
+def test_vectors_embed_path_and_name_and_old_indexes_are_rebuilt(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "sample.py").write_text("def answer():\n    return 42\n", encoding="utf-8")
+    config = RepoConfig(repo_root=repo)
+    embedder = RecordingEmbedder()
+
+    first = index_repository(config, embedder)
+    assert "sample.py :: answer\ndef answer():\n    return 42" in embedder.seen
+
+    with IndexStore(config.db_path) as store:  # an index from before the header: no embedding_text recorded
+        store.migrate()
+        store._conn.execute("DELETE FROM meta WHERE key = 'embedding_text'")
+        store._conn.commit()
+    rebuilt = index_repository(config, embedder)
+
+    assert rebuilt.chunks_embedded == first.chunks_embedded  # unchanged files re-embedded once
+    assert index_repository(config, embedder).chunks_embedded == 0
+
+
+def test_document_frequencies_count_chunks_per_term(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "a.py").write_text("def pay():\n    return charge()\n\ndef refund():\n    return charge()\n", encoding="utf-8")
+    config = RepoConfig(repo_root=repo)
+    index_repository(config, FakeEmbedder(dims=4))
+
+    with IndexStore(config.db_path) as store:
+        store.migrate()
+        df = store.document_frequencies(["charge", "refund", "nowhere"])
+    assert df["refund"] == 1 and df["charge"] >= 2 and "nowhere" not in df
+
+
 def test_get_index_status_reports_counts_and_staleness(tmp_path: Path) -> None:
     repo = tmp_path / "repo"
     repo.mkdir()
@@ -157,6 +217,26 @@ def _copy_fixture_repo(tmp_path: Path) -> Path:
             continue
         (repo / source.name).write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
     return repo
+
+
+def test_failed_forced_rebuild_keeps_the_old_index(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "sample.py").write_text("def one():\n    return 1\n", encoding="utf-8")
+    config = RepoConfig(repo_root=repo)
+    index_repository(config, FakeEmbedder(model_id="model-a", dims=4))
+
+    class FailingEmbedder(FakeEmbedder):
+        def embed_texts(self, texts):  # type: ignore[no-untyped-def]
+            raise RuntimeError("embedding failed")
+
+    with pytest.raises(RuntimeError, match="embedding failed"):
+        index_repository(config, FailingEmbedder(model_id="model-b", dims=6), force=True)
+
+    snapshot = get_index_status(config)
+    assert snapshot.embedding_model == "model-a"
+    assert snapshot.chunk_count > 0
+    assert sorted(p.name for p in config.db_path.parent.iterdir()) == [config.db_path.name]  # no partial rebuild left
 
 
 def test_cli_index_keeps_stdout_empty(

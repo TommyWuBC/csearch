@@ -1572,3 +1572,395 @@ Shipped-like J0 vs research L3:
   no default change is required for the AI-picks design.
 - This is D3's input (3). In the research harness the model gap stays in granite's favour but is not
   significant on 88. Through product code (D3 above) it is near zero once the keyword index and the prior are in.
+
+## 2026-12-19 — Claude — program R90: 90%+ accurate, under 10 s, cheaper than Claude grep (predeclaration, phase 1–2)
+Owner, 2026-12-19: "work with your recommendations" (D3 option (a) committed as b8924e0) and "all i want is the
+result, overall high accuracy (lets say 90%+) fast (lets say under 10s) and cheaper than claude grep. if you deem any
+one of multiple of those metrics impossibly, i need you to prove me why ... otherwise keep going at it with
+different approaches." Operational definitions, fixed now, before any run:
+- Task: "where is X" lookup with the asker's whole message (`ldevc` for development). Claims of 90% need a new
+  held-out lookup set (all others are spent); dev overestimated held-out by ~10 points last time (Uc 93 -> 83).
+- Accuracy: acceptable first answer, blind-judged with the 2026-12-05 procedure, "uncertain" counted as wrong; exact
+  maintainer function reported alongside.
+- Speed: median end-to-end wall seconds per search, < 10 s, one search at a time (concurrent runs are rough and are
+  re-timed one at a time on a subsample before any claim); p90 reported.
+- Cost: mean USD per search at API prices (CLI `total_cost_usd`), below the "Claude grep" reference: Claude Code
+  itself answering with Read/Grep/Glob in an export of the snapshot (`agent.py`, the user's settings, default effort).
+- Model versions: the CLI aliases now resolve to `claude-haiku-5-5` and `claude-sonnet-5-5`; earlier runs did not
+  record versions, so every R90 run is made fresh under the full model id and nothing old is mixed in.
+Phase 1, the bar (dev, 88 questions):
+- E1 = Sonnet 5.5 agent. Predicted acceptable 82–92%, exact 50–65%, median 25–60 s, $0.08–0.20 per search.
+- E1h = Haiku 5.5 agent. Predicted acceptable 72–85%, median 8–15 s, $0.006–0.015.
+Phase 2, fast pipelines (offline stage = L3 on the full message; no agent):
+- F1 = L3 top 100 -> Haiku 5.5 pick (think, focus, 10 lines each) -> Sonnet 5.5 finalist over the pick's 5 (lean, no
+  reasoning, 150 lines each). Predicted acceptable 80–90%, median < 10 s, ~$0.035.
+- F2 = F1 with `--effort low` on both calls. Predicted within 3 points of F1, median 20–40% faster.
+Decision rule: a pipeline goes to held-out confirmation if its acceptable accuracy is within 3 points of E1's (or
+above), its median is < 10 s, and its cost is below E1's. If none qualifies, phase 3 tries accuracy levers (stronger
+or better-informed finalist, product first stage, union with a fast agent under a deadline) before any confirmation.
+Hard-limit track, run alongside: every miss of the best system gets a source-based autopsy as pool miss (no
+acceptable answer in the top 100), selection miss, or question/label problem (underspecified question, several
+equally valid answers, wrong gold). A limit is only claimed if the label/question share alone exceeds 10% on held-out.
+Estimated spend ~$19 at API prices (plan usage): E1 ~$11, E1h ~$1, F1 ~$3.5, F2 ~$3.5.
+**R90 phase 2 results (dev `ldevc`, 88; 2026-12-19 ~16:00).** Run with `chains/r90_chain.sh`, 4 concurrent calls
+(times rough). 8 new top-1s judged blind (notes `2026-12-lookup/ldevc_judging_notes.md`, R90 section: 2 accepted,
+2 uncertain, 4 rejected). Acceptable first answer (95%) / exact / median and p90 seconds (pick + finalist; the
+offline stage adds well under 1 s) / cost per search:
+- F1 (default effort): 79/88 = 89.8% (82–95) / 56.8% / 8.2 s, p90 12.1 s / $0.030. Pick alone 78.4%.
+- F2 (`--effort low` on both calls): 79/88 = 89.8% (82–95) / 54.5% / 7.7 s, p90 10.3 s / $0.025. Pick alone 84.1%.
+- Paired, acceptable: F2 vs F1 +0/−0 (the same questions right); F2 vs P1 (D1's best, with the Haiku agent,
+  ~$0.044) +2/−4, p = 0.69; F2 vs U (A5lk) +3/−6, p = 0.51; F2 vs the old Haiku agent A3 +9/−2, p = 0.065.
+- Predictions: F1 80–90% and < 10 s, ~$0.035 -> inside (cost lower); F2 within 3 points and 20–40% faster -> same
+  accuracy, only ~6% faster at the median (thinking was already short), 15% at p90.
+- Next (exploratory, not in the predeclaration): F2 on `lfreshc` (spent held-out set, used as a second dev set with
+  the stricter judging procedure) to estimate the dev-to-held-out drop before building a new set.
+**R90 pause (2026-12-19 16:00):** the owner's 5-hour usage limit stopped E1h (55/88), F2 on lfreshc (60/86 picks)
+and G1 (46/88). Completed calls are cached; rerunning the same commands resumes. E1 (Sonnet agent) not started.
+
+## 2026-12-21 — Claude — R90 held-out lookup set 3 (`lheld` / `lheldc`), rules fixed before mining
+Why: every lookup set is spent; R90's 90% claim needs a new held-out set. Repos: `mine.py HELD`, 240 large
+Python/JS/TS projects absent from REPOS, MORE, FRESH, every benchmark file and every clone so far (checked by script
+against 315 used repos; aws-sdk-js-v3 dropped before mining as mostly generated code). Mining: the same two windows
+as the fresh set (2024-06-01..now and 2023-01-01..2024-05-31), separate files `candidates.held*.jsonl`. Card order:
+v1, then fresh, then held, so earlier card positions do not move. Review: the same two passes, rules and caps as
+v1/fresh (LOG 2026-12-01 and 2026-12-06), by Claude, question before answer; `lheldc` = title + body with links
+removed, as for `lfreshc`. Target size >= 150 questions (cap 15 per repo). No pipeline is run on these questions
+until the configurations to confirm and their predictions are predeclared; scored once.
+
+**R90 phase 1–2 complete (2026-12-21, dev `ldevc`, 88).** Usage came back; the stopped runs resumed from cache.
+Acceptable first answer (95%) / exact / median and p90 s / mean cost per search:
+- E1 = Claude grep, Sonnet 5.5 (`agent.py`, Read/Grep/Glob, default effort): 78/88 = 88.6% (80–94) / 56.8% /
+  8.6 s, p90 12.1 s / $0.112. Predicted 82–92%, 25–60 s, $0.08–0.20: accuracy and cost inside, far faster.
+- E1h = Claude grep, Haiku 5.5: 75/88 = 85.2% (76–91) / 56.8% / 11.5 s, p90 19.5 s / $0.005. Predicted 72–85%,
+  8–15 s, $0.006–0.015: inside, slightly cheaper.
+- F2 (from phase 2): 79/88 = 89.8% / 54.5% / 7.7 s, p90 10.3 s / $0.025 (pick $0.0035, 5.4 s; finalist $0.022,
+  2.2 s). Paired, acceptable: F2 vs E1 +6/−5 (p = 1.0); F2 vs E1h +8/−4 (p = 0.39).
+- G1 (finalist reasons first) 88.6%, G2 (finalist over 8) 88.6%: no gain over F2 (each −1, p = 1.0). Dropped.
+- **Decision rule (predeclared): F2 qualifies** (above E1, median < 10 s, 4.5x cheaper than E1). F1 also qualifies
+  but is slower and dearer for the same answers. Note for the report: Haiku grep is 5x cheaper than F2 but less
+  accurate and slower; the predeclared reference is the Sonnet agent (Claude Code's default class).
+**F2 on `lfreshc` (spent; second dev set, judged with the stricter 2026-12-06 procedure).** 13 new top-1s judged
+blind (notes `fresh_judging_notes.md`, R90 section: 4 accepted, 6 uncertain, 3 rejected). F2 65/86 = 75.6% (66–83),
+exact 57.0%, pick alone 73.3%; the earlier U (A5lk, with the Haiku agent) 82.6%. The 14-point dev-to-fresh drop is
+mostly judging strictness, not retrieval: of F2's 21 fresh misses, 13 are "uncertain" top-1s (plausible neighbours:
+the function the asker names, a caller, a declaration, the other half of a mechanism), 3 are selection errors (an
+accepted answer among the finalist's 5), 1 is in the pick's 100 and 4 are not in the top 100 (3 in ultralytics,
+whose v5/v8 trees duplicate most functions). On ldevc F2 has 0 uncertain top-1s; ldevc was judged mostly before the
+stricter procedure. Counting uncertain as right, F2 is 78/86 = 90.7% on fresh. The headline stays strict.
+Finalist vs pick: on fresh they disagree on 29 questions and are each right about half the time (pick 16,
+finalist 18), so the finalist's preference among neighbours, not the pool, is the main lever.
+**Phase 3, first lever (exploratory, dev sets only): H1 = F2 with a finalist prompt that spells out what counts as
+the answer** (`finalists.py prompt=2`: where the behaviour is decided or computed, over callers, dispatchers,
+pass-throughs, declarations, and a named function that only delegates). Prediction: fresh +3 to +6 points (fewer
+uncertain top-1s), dev within ±2. Also E1 on `lfreshc` (~$10) for a like-for-like reference under strict judging.
+**H1 result (2026-12-21): no effect.** ldevc 78/88 = 88.6% (F2 89.8%; paired +0/−1), lfreshc 65/86 = 75.6% (F2
+75.6%; +2/−2), uncertain top-1s on fresh 13 -> 13. Prediction (+3 to +6 on fresh) failed. Spelling out the judging
+criteria does not move the finalist off the plausible neighbours, which is what one expects if those questions are
+ambiguous rather than the finalist careless. Dropped; F2 stays the candidate.
+**Pool vs selection on fresh (2026-12-21, exploratory).** The expanded first stage (Haiku HyDE + terms, a 5.2 s
+call) holds a strict gold unit in its top 100 for 0.99 of dev and 0.94 of fresh questions (L3: 0.89, 0.88). Adding
+its top 3/5/8 to the pick's 5 lifts the share of fresh questions with an acceptable answer among the finalist's
+candidates from 77 to 78/79/80 of 86 (dev 84 -> 87). The finalist turns 65 of those 77 into a correct top-1: on 12
+it prefers a plausible neighbour. Majority votes over existing runs gain at most 2. E1 (Sonnet grep) on lfreshc
+finished; 2 of its top-1s await judging (session stopped at the usage limit).
+**E1 (Claude grep, Sonnet 5.5) on `lfreshc` (2026-12-23).** 65/86 = 75.6% (66–83) acceptable, exact 58.1%,
+17 uncertain top-1s; median 10.6 s, p90 14.4 s; $0.053 per search (dev $0.112; smaller repos). Paired: F2 vs E1
++6/−6 (p = 1.0); U (A5lk) vs E1 +9/−3 (p = 0.15). So under the strict procedure the reference agent itself scores
+76% on unseen questions, the same as F2, and its misses are even more often plausible neighbours (17 of 21). Counting
+uncertain as right: E1 95.3%, F2 90.7%, U 93.0%. Evidence for the hard-limit track (label ambiguity), not yet the
+predeclared test (that is the autopsy on the new held-out set).
+
+## 2026-12-23 — Claude — R90 confirmation predeclaration (written before `lheld` is built; no system output exists)
+Pass q on the held-out repos is done: 804 threads reviewed, 85 kept from 44 repos (pass a and the build follow; the
+size is reported as is, target was >= 150). A capped agent cannot join the fast pipeline: within 7 s only 2–20% of
+agent runs finish (agent.py walls on ldevc/lfreshc), so no agent union is confirmed.
+Configurations on `lheldc` (title + body, ids `~c`), each run once, judged in one blind pooled pass (2026-12-05
+procedure, the stricter 2026-12-06 reading used on lfresh; uncertain = wrong in the headline):
+- F2 (the candidate): `model=granite-r2-small fuse=rrf w=1 prior=1` top 100 -> `pick.py` Haiku 5.5 @low (n=100,
+  lines=10, think=1, focus=1) -> `finalists.py` Sonnet 5.5 @low (lean=1, think=0, k=5). **workers=1** on both, so
+  every wall time is a one-at-a-time measurement.
+- E1 (reference, "Claude grep"): `agent.py model=claude-sonnet-5-5` (Read/Grep/Glob), workers=3 (time is rough).
+- E1h (cheap reference): `agent.py model=claude-haiku-5-5`, workers=3.
+Predictions: F2 acceptable 72–84% (dev 89.8, fresh 75.6), uncertain top-1s 8–18%; E1 within ±6 points of F2;
+E1h 3–12 points below E1. F2 median 6–9 s (+ < 0.5 s offline first stage), p90 < 13 s, $0.022–0.032 per search;
+E1 $0.05–0.12.
+Decisions, fixed now:
+- Accuracy target met iff F2's strict acceptable share is >= 90%. Lenient (uncertain counted right) is reported
+  next to it, never as the headline.
+- Speed target met iff F2's median (pick + finalist, one at a time) plus 0.5 s is < 10 s.
+- Cost target met iff F2's mean cost is below E1's on the same questions.
+- Hard-limit autopsy: every question the best of F2/E1/E1h misses is classified from source as pool miss, selection
+  miss, or question/label problem (several equally valid answers, underspecified question, wrong gold). A hard limit
+  on strict accuracy is claimed only if the question/label share exceeds 10% of all questions AND the implied
+  ceiling, 1 - share * (1 - 1/k) with k the number of equally valid answers per such question (median), is < 90%.
+**F3 (exploratory, dev sets only; 2026-12-23).** F2 whose finalist also sees the expanded first stage's top 3
+units missing from the pick's five (`finalists.py extra='<S spec>:3'`; in a product the Haiku expansion call runs
+in parallel with the pick, so latency ~ max(5.2, 5.4) + finalist). Prediction: fresh +0 to +3, dev +0 to +2. It
+joins the confirmation only if it beats F2 on fresh by >= 2 questions without losing on dev, and the amendment is
+written before `lheld` is built. Opus as finalist is not tried: ~$0.055 per search would match E1's fresh cost
+($0.053), failing the cost target.
+**F3 result: not included.** ldevc 80/88 = 90.9% (F2 89.8; paired +3/−2), lfreshc 66/86 = 76.7% (F2 75.6; +3/−2),
+uncertain on fresh 13 -> 10; finalist $0.037 (F2 $0.022), finalist median 2.8 s. +1 question on fresh is below the
+predeclared bar (+2). The confirmation stays F2 / E1 / E1h as predeclared.
+**Held-out set 3 built (2026-12-23), frozen before any system ran on it.** Pass q kept 85 of 804 threads; pass a
+(maintainer link checked against the code at the snapshot) kept 62 questions from 32 repos (`lheld`, full-question
+`lheldc`). Below the >= 150 hoped for; scored as is rather than mining a second wave, because n = 62 already
+separates 76% from 90% (Wilson 95%: 64-85% vs 80-95%). Dropped in pass a: module-level or missing-file links, test
+links, and links that do not answer the question as asked. The predeclared configs (F2, E1, E1h) run now via
+`chains/r90_held_chain.sh`; F3 is not included (below its bar).
+
+## 2026-12-24 — Claude — R90 confirmation on held-out set 3 (`lheldc`, 62 questions, scored once)
+One blind pooled judging pass (96 candidates; notes in `2026-12-lookup/held_judging_notes.md`).
+
+| | Acceptable first answer (95% CI) | Uncertain | Lenient | Median time | Cost per search |
+|---|---|---|---|---|---|
+| F2 (offline top 100 -> Haiku pick -> Sonnet finalist, low effort) | 48/62 = 77.4% (66–86%) | 9 | 91.9% | 8.6 s (p90 10.5), one at a time | $0.030 |
+| E1, Claude grep, Sonnet 5.5 | 43/62 = 69.4% (57–79%) | 14 | 91.9% | 12 s (workers=3) | $0.061 |
+| E1h, Claude grep, Haiku 5.5 | 44/62 = 71.0% (59–81%) | 11 | 88.7% | 14 s (workers=3) | $0.005 |
+| F2's pick alone (Haiku) | 39/62 = 62.9% | 15 | | | |
+| L3 offline only | 13/62 = 21.0% | 18 | | | |
+
+Paired: F2 vs E1 +9/−4 (p = 0.27), F2 vs E1h +8/−4 (p = 0.39), E1h vs E1 +7/−6, finalist vs pick +13/−4 (p = 0.049).
+Predictions: F2 77.4% inside 72–84 (yes); uncertain 14.5% inside 8–18 (yes); E1 within ±6 of F2 (no: −8.0);
+E1h 3–12 below E1 (no: +1.6); F2 median 8.6 s inside 6–9 (yes), p90 10.5 < 13 (yes), cost $0.030 inside
+0.022–0.032 (yes); E1 $0.061 inside 0.05–0.12 (yes).
+**Decisions (as predeclared):**
+- Speed MET: 8.6 + 0.5 = 9.1 s < 10 s (p90 10.5 s).
+- Cost MET: $0.030 vs E1 $0.061 on the same questions (2.0x cheaper).
+- Accuracy NOT MET: 77.4% strict (upper 95% bound 86%), 91.9% lenient. F2 is the most accurate of the three
+  systems; the oracle best-of-three is 53/62 = 85.5%.
+**Autopsy (F2's 14 misses, classified from source):**
+- Question/label problems, 6 (9.7%): the asker names the function the system returned (SB3 `_sample_action`,
+  `ReplayBuffer.sample`, `collect_rollouts` in the unscale question), or there are two defensible places
+  (Flowise trace set-up for assistants vs chains, umami's distinct-session count vs session hashing, nicegui
+  `schedule_browser` vs its nested `in_thread`). Median k = 2.
+- Selection misses, 5: an acceptable unit was in the pick's five and the finalist chose a neighbour (SB3
+  `SACPolicy._build`, litgpt `fit`, freqtrade `ft_stoploss_adjust`, postgres `types` containing `serialize`, voila
+  `_load_jupyter_server_extension`).
+- Pool misses, 3: nothing acceptable in the pick's five (Flowise `processPrediction`, mkdocs
+  `findAnnotationMarkers`, both found by E1; torchmetrics, found by nobody).
+- Hard limit NOT established: the question/label share 9.7% is below the 10% bar, and the implied ceiling is
+  1 − 0.097 × 0.5 = 95% > 90%. Fixing all 8 selection and pool misses would give 56/62 = 90.3%, so 90% strict is
+  not ruled out, but it needs almost every non-label miss fixed.
+- Dev overstated accuracy: ldevc 89.8% vs lfreshc 75.6% vs lheldc 77.4%. The two unseen sets agree; dev was tuned
+  on. All three sets are now spent (development data from here on).
+**P1 (selection-capability probe on spent sets, 2026-12-24).** Same pick and five candidates as F2; the Sonnet 5.5
+finalist at effort high and reasoning first (`think=1`), on lfreshc and lheldc. Question: is the selector the
+limit (then a stronger selection step can reach 90%) or the labels (then a stronger selector gains little)?
+Prediction: +0 to +4 questions per set; latency likely breaks 10 s, so this is a probe, not a candidate.
+**P1 result: no gain.** lfreshc 63/86 = 73.3% (F2 75.6; paired +1/−3), lheldc 50/62 = 80.6% (F2 77.4; +4/−2);
+pooled over both 113/148 for each. Where the two finalists disagree (18 questions) each is right about half the
+time. More reasoning by the same model does not improve selection; finalist $0.026, median 5.1 s.
+**G3 (spent sets as development data, 2026-12-24).** Graph signal for selection. Offline check first: adding the
+units that the pick's top 2 call or contain (name-matched calls, nested functions) would bring an acceptable unit
+into reach for only 1 of 44 F2 misses (ldevc 0/9, lfreshc 0/21, lheldc 1/14), so expansion is dropped. 26 of
+the 44 misses already had an acceptable unit among the five. G3 = F2 + the finalist sees the call/contain edges
+among its five (`finalists.py graph=0`) and one sentence that a caller/wrapper/container is usually not the
+answer. Prediction: +0 to +3 per set. Bar to continue: >= +3 net over lfreshc + lheldc with no loss on ldevc.
+**G3 result: worse, dropped.** ldevc 78/88 (F2 79; +0/−1), lfreshc 62/86 (F2 65; +1/−4), lheldc 45/62 (F2 48;
++1/−4); uncertain top-1s rise (fresh 13 -> 17, held 9 -> 13). Telling the finalist which candidates call or
+contain which pushes it toward callees and members that are not the maintainer's spot as often as toward ones that
+are. Selection-side changes tried so far, all on the same pick: reasoning first (G1), 8 candidates (G2), an
+explicit definition of the answer (H1), the expanded search's extra candidates (F3), effort high (P1), call/contain
+relations (G3): none beats F2 by more than noise, two are worse.
+**O1 (owner-approved Opus probe, 2026-12-24; spent sets as development data).** F2 with only the finalist model
+swapped to Opus 5.5 (same pick, same five candidates, effort low, no reasoning first, lean): `finalists.py
+r90-o1-fin <split> ... model=claude-opus-5-5@low think=0`. On lfreshc and lheldc (148 questions), then ldevc if
+usage allows. Question: is the chooser's model capability the limit? Reading: >= +8 net over the two unseen sets
+(to ~82%+) says yes and justifies a held-out set 4 with an Opus finalist (cost permitting); <= +3 says the
+remaining misses are mostly not fixable by a stronger chooser. Prediction: +2 to +7.
+**O1 result (Opus 5.5 finalist): no meaningful gain.** lheldc 49/62 = 79.0% (F2 77.4; paired +4/−3), lfreshc
+66/86 = 76.7% (F2 75.6; +4/−3), ldevc 76/88 = 86.4% (F2 89.8; +1/−4). Unseen sets together: +2 net (115 vs
+113 of 148), below the predeclared +8 bar; by the reading fixed before the run, the remaining misses are mostly not
+fixable by a stronger chooser. Opus finalist $0.047 per search (F2 total would be ~$0.051), median 2.4 s.
+Where F2 and O1 disagree each is right about half the time (lfreshc 20 disagreements: 10 vs 11; lheldc 14: 7 vs
+8), the same pattern as P1. Oracle over every system run on each set (12 on lfreshc incl. the agents and the slow
+A-pipelines, 7 on lheldc): 79/86 = 91.9% and 56/62 = 90.3%. So the right answer is usually found by something,
+but no chooser tried (Haiku, Sonnet low/high, Opus, with or without reasoning, definitions, relations, more
+candidates) separates it from its defensible neighbour better than chance once they differ.
+**Status of R90:** speed and cost met on the held-out set; strict accuracy 77–79% on both unseen sets with every
+approach tried; lenient ~92%. The predeclared hard-limit test is not met (label share 9.7%), so impossibility is
+not proven; but the chooser-strength lever is now exhausted, and the remaining options change the target's
+definition or the product (owner decisions): report lenient accuracy, return two answers, or stop here.
+**Top-2/3 for the owner's decision (F2, no new runs; lower bounds, unjudged 2nd/3rd answers count as wrong):**
+lfreshc top-1 75.6%, top-2 >= 81.4%, top-3 >= 83.7%; lheldc 77.4%, >= 87.1%, >= 88.7%.
+
+## 2026-12-24 (later) — Claude — R90b: owner hands over the target definition; product-path measurements
+
+Owner (2026-12-24): "keep pushing until we met a hard limit/or you can prove we've reached one. you may also adjust
+the goals/criterias/product direction as you see fit (that fits the general idea of this project)". Codex's review
+(`2026-12-lookup/PEER_REVIEW_2026-12-24.md`) is taken on board: the ceiling formula used before does not bound a
+task where several answers can earn credit (dropped), product claims need the path a user runs, and the timing
+proxy (+0.5 s for the first stage) was optimistic.
+
+**Other success measures for F2 on the two unseen sets (spent; no new model calls; F2's ranks 2–5 judged blind
+with the same pooled cards, `pool.py cards <split> <max> F2` + `topk`):**
+
+| F2 | lfreshc (86) | lheldc (62) | both (148) |
+|---|---|---|---|
+| exact first answer (strict acc@1) | 75.6% | 77.4% | 113 = 76.4% |
+| right code in the top 3 (strict success@3) | 83.7% | 88.7% | 127 = 85.8% |
+| right code among the five shown (strict success@5) | 89.5% | 91.9% | 134 = 90.5% |
+| first answer in the right file (file@1, gold or accepted unit) | 82.6% | 87.1% | 125 = 84.5% |
+| first answer exact or an objective neighbour (same file / named by the asker / direct call or containment) | 84.9% | 88.7% | 128 = 86.5% |
+| first answer exact or judged defensible neighbour (lenient) | 90.7% | 91.9% | 135 = 91.2% |
+
+None of the extra 2nd–5th answers graded today was acceptable beyond what gold already gave; 13 were recorded as
+uncertain. 15 of F2's 22 "uncertain" first answers have an objective link to an acceptable unit; 7 rest on
+judgment alone. Sonnet grep (E1) is better on file@1 (86.0% / 88.7%) but worse on the exact unit.
+
+**Why 90% exact-first-answer is out of reach for this design (measured, not a formula):** the chooser can only
+return one of its five candidates, and an acceptable one is among them on 134/148 = 90.5% of unseen questions. 90%
+exact would need the chooser right on >= 133 of those 134. Measured conditional selection accuracy: Sonnet low
+113/134 (84%), Sonnet high + reasoning 113, Opus low 115 (86%); Haiku-only ordering lower. No chooser tried comes
+within 18 questions. A different architecture would have to raise both the five-candidate recall and selection;
+the agents tried (E1, E1h, capped agents) are slower and less exact. This is a limit of the tested design and
+models, not a proof for every possible system.
+
+**Where the five-candidate misses come from (14):** 10 have no acceptable unit in the first stage's top 100 at all
+(pick never saw it); 4 were in the top 100 (ranks 32–80) and the Haiku pick left them out. Query expansion (Haiku
+HyDE + terms, spec S) raises first-stage gold coverage (lfreshc top-20 56 -> 68, top-100 76 -> 81; ldevc top-100 78
+-> 87), but on the questions F2 misses it adds little: F2's five plus S's top 8 holds gold on 79/86 lfreshc (+2) and
+86/88 ldevc (+2).
+
+**Product-path timing (Codex #7), measured on a real index (axios, granite-small, cold `csearch query` process):**
+4.4–6.3 s, of which ~1.9 s were Hugging Face Hub update checks on every query although the model is cached. Fix
+(product): `LocalEmbedder` loads with `local_files_only=True` first and falls back to downloading only when the model
+is missing -> cold query 2.6–2.7 s, same results, no network on query. A `claude -p` call costs ~2.4 s wall for a
+one-word answer (API ~0.6 s): ~1.8 s is CLI start-up; starting the process early and writing the prompt later hides
+~0.9 s of it. Estimate for F2 on the product path with both calls pre-started: ~2.7 + 4.6 + 1.4 = ~8.7 s.
+
+**Decision (R90b, replaces the R90 accuracy definition):** the product returns a ranked list of five (CLI default,
+skill, schema), read by a coding agent; the plan of record's go/no-go metric was recall@5. Primary accuracy target:
+**strict success@5 >= 90%** (an acceptable unit among the five returned). Exact first answer (strict acc@1), lenient
+acc@1 and file@1 are always reported next to it. Speed: **median end-to-end < 10 s measured on the product path**
+(process start to output, both model calls included). Cost: below Claude grep (Sonnet agent) on the same questions.
+Confirmation on a new held-out set 4 (new repos), predeclared before it is built. The research pipeline becomes an
+opt-in product command so the confirmation measures what users run (scope change under the owner's 2026-12-24
+grant; `query` stays LLM-free).
+
+**F4 (next, spent sets as development data):** F2 + recall margin: a Haiku 5.5 expansion call starts with the
+question (in parallel with the pick), its first stage's top 5 units missing from the pick's five join the finalist,
+which ranks all (<= 10) and returns the best five (top 8 would put the finalist near $0.06 per search, about Sonnet
+grep's cost; run on lfreshc + lheldc only, to spare the owner's usage). Bar to replace F2: success@5 pooled over lfreshc + lheldc >= +3
+vs F2 with acc@1 not worse by more than 1 net, and a product-path median < 10 s. Prediction: +1 to +4 on success@5,
+acc@1 +0 to +2.
+**Held-out set 4 mining rule (2026-12-24, fixed before mining).** Repos: `2026-12-lookup/set4_repos.txt`, a seeded
+random sample (seed 20261224) of 420 from GitHub search results (python/typescript/javascript, > 2500 stars, pushed
+after 2025-10-01, not archived, issues on, < 400 MB, no list/tutorial-like names), minus every repo mined or cloned
+before (full and short name, so renamed repos are excluded too). Mining, pass q and pass a use the same filters and
+review rules as sets 1–3 (`mine.py --set=set4`, then `fresh_review.py`), cap 15 questions per repo. Whether set 4 is
+used, and for which frozen system, is decided after the product-path (K1) and F4 results, and written here before
+any system runs on it.
+**F5 (2026-12-24, spent sets as development data; written before results).** The expanded first stage with Haiku
+5.5 (S55: `hyde=h55 qx=h55`, the lookup expansion prompt, lean, effort low) has gold in its top 100 on 97% of
+lfreshc and 98% of lheldc (plain first stage: 88% / 92%). F5 = the same pick and finalist as F2 (n=100, lines=10,
+think, focus; Sonnet 5.5 low, lean, no reasoning) but the pick reads S55's top 100; pick lean=1 to match the
+product. Expansion must finish before the pick, so the product path is expand (~5.4 s, starts with the question)
+-> pick -> order: ~10 s; F5 is only worth a latency fix if it clears the bar. Bar: success@5 pooled over lfreshc +
+lheldc >= 138/148 (F2 + 4) with acc@1 not worse than F2 by more than 1 net. Prediction: success@5 137–141, acc@1
++0 to +4.
+**F4 result: dropped.** success@5 lfreshc 77/86, lheldc 57/62 = 134/148, identical to F2 (bar +3); acc@1 66 + 46 =
+112 vs F2 113 (lfreshc +4/−3, lheldc +1/−3). Finalist $0.044 per search (F2 $0.023), median 2.65 s. The expanded
+stage's top 5 rarely hold what the pick's five lack; when they do, the finalist does not rank it into the five.
+**F5 result: fails its bar.** Judged blind (all ranks, 0 unjudged misses): success@5 lfreshc 80/86, lheldc 56/62 =
+136/148 = 91.9% (F2 134; bar 138); acc@1 68 + 46 = 114 (F2 113). The expansion fixes coverage (only ~4 golds left
+outside the top 100) but the Haiku pick then drops ~8 golds it now sees, so the net gain is +2. A product F5 needs the
+expansion before the pick (short prompt `h55s`: median 4.4 s, p90 5.1 s, coverage@100 0.95 / 0.97 vs 0.97 / 0.98 for
+`h55`), which puts it at ~10–12 s. Not adopted.
+**Set 4 mining, second window (2026-12-24).** As for sets 1–3, set 4 is mined in both windows: 2024-06-01..now
+(running) and then 2023-01-01..2024-05-31 (`--since=2023-01-01 --until=2024-05-31`, chained after the first; log
+`mine_set4_old.log`). The first window yields about one candidate thread per repo (163 from 164 repos), so one
+window would give ~30 usable questions.
+**K1 interruption and product fix (2026-12-24).** The product-path run stopped after 32 of 62 lheldc questions:
+`index_repository` crashed on esphome's `async_thread.py` (`class AsyncThreadRunner[T]`, Python 3.12 syntax; the
+product runs on 3.11 and its Python chunker uses `ast`). The research index (build.py) already skips unparsable files
+("index nothing for it, as the product would"); the product did not. Fix: `index_repository` now indexes such a file
+empty with a warning (SyntaxError, UnicodeDecodeError, ValueError, RecursionError) and records its hash; test added.
+This matches the research behaviour, so F2/K1 parity holds. The remaining questions resume after the lfreshc run
+(`ask_eval2.log`); the already-finished rows are unaffected (indexing only).
+
+**R90b K1 result (2026-12-24 evening; `csearch ask` through the product path, one fresh process per question, both
+spent sets, judged blind with the pooled procedure; uncertain counts as wrong).**
+- lfreshc: success@1 61/86 (70.9%), @3 68, @5 72/86 (83.7%). F2 on the same questions: 65 / 72 / 77 (89.5%).
+- lheldc: success@1 46/62 (74.2%), @3 52, @5 53/62 (85.5%). F2: 48 / 55 / 57 (91.9%).
+- Pooled: K1 success@5 125/148 (84.5%), acc@1 107/148 (72.3%); F2 134 (90.5%) and 113 (76.4%).
+- Time: median 7.64 / 7.67 s, p90 8.87 / 8.86 s, 0 fallbacks (indexing reported apart).
+- So the shipped `ask` is 9 questions (6 points) below the research pipeline it copies. 18 questions differ at @5:
+  F2 only 13, K1 only 5.
+**Diagnosis (exploratory).** `ask_eval.py cov` on the nicegui question F2 gets at rank 1 and K1 misses
+(`DisableableElement.is_ignoring_events`): the product and research indexes hold the same 19,409 units, but the
+gold is outside the product's 100 candidates (research: rank 13). Per leg (`legs.py` scratch): keyword ranks are
+alike (product 2214, research 2061); the dense leg is the gap, product rank 270 vs research 5, same model. The
+product embeds the bare chunk text; research embeds `path :: name` + an outside docstring + the code (the D3
+`granite-hdr` variant, never shipped: +4/−0 recall@5 on 44 ldev questions, first answer unchanged). Two smaller
+differences: the product pool after dropping module chunks and repeated symbols is ~72 candidates, not 100; and the
+pick excerpts weight query words by idf over the candidates only (a shortcut flagged in `ask.py`), not the repo.
+**R90c K2 predeclaration (written before any K2 output; spent sets, so exploratory/dev evidence only).** Product
+change: vectors embed `path :: name` header + outside docstring + code (`engine.embedding_text`, index meta
+`embedding_text=path-name-v1`; an index embedded the old way is rebuilt once); `ask` searches 150 deep and keeps the
+first 100 distinct non-module candidates; pick excerpts use repo-wide idf (`IndexStore.document_frequencies`, FTS5
+vocab). Run: `RUN=k2 ask_eval.py run lheldc`, then lfreshc, same procedure as K1; rows also store `ask`'s 100
+candidates. Judge new units blind with the pooled procedure. Adopt the change if K2 success@5 pooled > K1 (125)
+and K2 acc@1 >= K1 (107); report candidate coverage@100 (gold or judged-ok unit in the pool) for K1-equivalent
+search is not available, so coverage is compared to research F2's top 100. Prediction: K2 success@5 128-136.
+The held-out confirmation stays set 4, predeclared separately before any system runs on it.
+**R90c F6 predeclaration (2026-12-24 evening, before any F6 output; spent sets = dev evidence).** Plain search's
+top 200 holds the right code for 140 of 148 unseen questions vs 133 at 100 (label ranks). F6 = F2 with the pick
+scanning the top 200 (`depth=200` legs, `n=200`), same prompt and the same total prompt size (120k characters, so
+600 per candidate instead of 1,200), lean CLI context as the product. Chain `chains/r90_f6_chain.sh` (lfreshc,
+lheldc). Bar to carry into the product (as K3): success@5 >= 138/148 pooled (F2 134 + 4) and acc@1 >= 112 (F2 113
+- 1), judged blind with the pooled procedure. Prediction: success@5 135-139.
+**R90c F6 result: bar failed, not adopted.** Judged blind (pooled procedure; lfreshc 8 new top-1s + 9 rank units,
+lheldc 1 + 5). success@5: lfreshc 78/86 (F2 77), lheldc 58/62 (F2 57), pooled 136/148 = 91.9% (bar 138). acc@1: 64
+and 45, pooled 109 (F2 113; bar 112); paired acc@1 vs F2 +4/−7 (p = 0.55). Gold-only cov@100 of the 200-deep
+fused list is unchanged (0.88 / 0.95): the deeper legs reorder little in the top 100. A 200-long list with half-size
+excerpts finds the right code on 2 more questions but the finalist then chooses worse. `run.py` now checks a deeper
+pick's fingerprint against `max(100, n)` candidates (scoring of n=100 picks unchanged: F2 lfreshc rerun identical).
+
+## 2026-12-24 (night) — Claude — held-out set 4 frozen; R90b confirmation predeclared (before any system runs on it)
+
+**Set 4 built.** Pass q kept 202 threads in 57 repos; pass a (maintainer link checked against the code at the
+snapshot, rules of 2026-12-01 unchanged; notes in `2026-12-lookup/held_judging_notes.md`) kept 131 questions from 46
+repos (`lset4`, full-question `lset4c`, `.work/bench/lookup_set4*.jsonl`). Drops in pass a: links to `master`
+with no commit at the thread date, module-level links, tests, examples, places to change, links that do not answer
+the question as asked. No system has run on set 4. At n = 131 a 90% rate has a Wilson 95% interval of ~84–94%.
+
+**What is tested (frozen now).**
+- *Product:* `csearch ask "<question>" --repo <snapshot> --json`, one fresh process per question, sequential, index
+  built before the timed call (`ask_eval.py run lset4c`, the K1 procedure). Code version: the K2 change if it passes
+  its rule above on the spent sets, else K1; the decision and the source hash (`git diff` of `src/` + HEAD) are
+  written here before the product run starts. No change to `src/` between that line and the end of the run.
+- *References (same questions):* E1 = Claude Code grep agent with Sonnet 5.5, E1h = the same with Haiku 5.5
+  (`agent.py`, up to 5 locations), F2 = the research pipeline (granite-small + RRF + path prior -> Haiku pick ->
+  Sonnet finalist). They do not depend on the K2 decision and may start first.
+- *Judging:* one blind pooled pass after all four have run (`pool.py cards lset4c`, then ranks 2–5 per config),
+  2026-12-06 strictness: acceptable = the code a maintainer would link as where the asked behaviour is decided or
+  computed; uncertain (a defensible neighbour, the class around the gold, a direct caller/callee, the function the
+  asker names) counts as wrong.
+
+**Targets (R90b) and how they are read.**
+- Accuracy: product strict success@5 >= 90% (>= 118/131). Exact first answer (strict acc@1), success@3 and
+  lenient (uncertain = right) are reported next to it.
+- Speed: product median `ask` wall time < 10 s (process start to JSON on stdout, both model calls included;
+  indexing reported separately: it runs once per repo state, not per search).
+- Cost: product mean Claude cost per question < E1's mean on set 4.
+- Reading: >= 118/131 = target met on unseen repos. 112–117 (85.5–89.3%) = not met; the interval still reaches
+  90%, reported as "not shown". <= 111 = the product misses the target on unseen repos.
+- Prediction: product success@5 112–120; F2 115–122; E1 success@5 110–120, E1 acc@1 95–105.
+**Usage-limit incident (2026-12-24, ~18:00–19:00).** The 5-hour plan limit was hit while K2 and E1 (set 4) ran.
+E1 caches only successful answers (60/131 done; resumed). K2 recorded 36 rows where `ask` fell back to plain search
+because Claude was unavailable (4 lheldc nicegui, 32 lfreshc); those rows are removed (backup `*.k2.jsonl.bak`) and
+rerun. `ask_eval.py run` now stops on a fallback instead of recording it, so the set-4 product run cannot silently
+include fallbacks.
+**E1 on set 4 finished (gold-only, before judging):** acc@1 0.53, acc@5 0.82, median 9 s, mean $0.119/search.
+**E1h on set 4 finished (gold-only, before judging):** acc@1 0.45, acc@5 0.72, median 12 s, mean $0.007/search.
+
+**R90c K2 result and set-4 product decision (2026-12-24 21:5x, written before the set-4 product run).** K2 reran
+cleanly after the usage-limit fix (148/148 rows, 0 fallbacks; median `ask` wall 7.9 s held, 7.7 s fresh, p90 9.1/8.9 s).
+New units judged blind (held: 1 top-1 + 2 ranks, all rejected; fresh: 1 top-1 uncertain, 9 ranks, 5 uncertain, 0 ok).
+Strict scores, K1 -> K2 (F2 for reference): held success@1 46 -> 48 (48), success@5 53 -> 58 (57); fresh success@1
+61 -> 62 (65), success@5 72 -> 72 (77). Pooled: success@5 125 -> **130** (bar > 125), success@1 107 -> **110** (bar
+>= 107). **K2 adopted** under its predeclared rule (spent sets: dev evidence only; the gain is all on the held set).
+Product for the set-4 run = K2, code at HEAD 1e3d9bc + working-tree src diff sha256[:16] f7d99e5b96e024cf
+(`git diff HEAD -- src | shasum -a 256`); src/csearch/ask.py sha256[:16] 351d23c571be3a6c. No src edits until the run ends.

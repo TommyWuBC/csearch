@@ -1,6 +1,6 @@
 """Mine real "where is X" questions answered by a maintainer's code link. GitHub API only (gh CLI); no model calls.
 
-  uv run python experiments/2026-12-lookup/mine.py [--since=YYYY-MM-DD --until=YYYY-MM-DD] [--set=fresh] [repo ...]
+  uv run python experiments/2026-12-lookup/mine.py [--since=YYYY-MM-DD --until=YYYY-MM-DD] [--set=fresh|held] [repo ...]
   (default: REPOS + MORE, 2024-06-01 onward; another date range writes candidates.<since>.jsonl)
 Per repo: issue and discussion search for threads whose comments link into the repo's own source
 (`"<repo>/blob"`, created from 2024-06-01, so the snapshot is inside our clones' history), keep threads that read
@@ -105,6 +105,57 @@ CUE = re.compile(
 QUESTION = re.compile(r"\?\s*$|^\W*(?:question|q:|how|where|which|what|why|is|are|does|do|can|could|should)\b", re.I)
 BODY_CUE = re.compile(r"\bwhere (?:is|are|does|do|can i find|in the (?:code|source))\b|"
                       r"\bwhich (?:file|function|class|method|module)\b|\bhow does\b[^.?\n]{0,60}\bwork", re.I)
+
+
+# Held-out set 3 for program R90 (2026-12-21, fixed before mining; `--set=held`): repos absent from REPOS, MORE,
+# FRESH and from every benchmark and clone so far. Same filters and review rules as v1 and the fresh set.
+HELD = """
+    jupyter/notebook ipython/ipython jupyter/nbconvert ipython/ipykernel voila-dashboards/voila spyder-ide/spyder
+    pypa/pipenv pypa/virtualenv pypa/build pypa/twine pypa/pipx pre-commit/pre-commit wntrblm/nox PyCQA/isort
+    PyCQA/flake8 falconry/falcon tornadoweb/tornado sanic-org/sanic bottlepy/bottle pallets/quart benoitc/gunicorn
+    Delgan/loguru hynek/structlog joke2k/faker FactoryBoy/factory_boy getsentry/responses kevin1024/vcrpy
+    pydantic/pydantic-settings boto/boto3 aws/sagemaker-python-sdk docker/docker-py ansible/ansible-lint
+    saltstack/salt prompt-toolkit/python-prompt-toolkit jazzband/pip-tools jazzband/django-debug-toolbar
+    pennersr/django-allauth django-cms/django-cms graphql-python/graphene strawberry-graphql/strawberry
+    coleifer/peewee MongoEngine/mongoengine python-trio/trio agronholm/anyio encode/httpcore urllib3/urllib3
+    paramiko/paramiko pytorch/ignite pytorch/rl UKPLab/sentence-transformers huggingface/evaluate huggingface/setfit
+    Lightning-AI/litgpt Lightning-AI/torchmetrics facebookresearch/hydra omry/omegaconf google/flax pyro-ppl/numpyro
+    arviz-devs/arviz Nixtla/statsforecast DLR-RM/stable-baselines3 Farama-Foundation/Gymnasium microsoft/promptflow
+    microsoft/graphrag agno-agi/agno camel-ai/camel letta-ai/letta mem0ai/mem0 Aider-AI/aider All-Hands-AI/OpenHands
+    browser-use/browser-use hiyouga/LLaMA-Factory abetlen/llama-cpp-python dottxt-ai/outlines
+    instructor-ai/instructor Arize-ai/phoenix explodinggradients/ragas confident-ai/deepeval qdrant/qdrant-client
+    rq/rq flyteorg/flytekit zenml-io/zenml Netflix/metaflow great-expectations/great_expectations sqlfluff/sqlfluff
+    tobymao/sqlglot holoviz/holoviews altair-viz/altair esphome/esphome OctoPrint/OctoPrint freqtrade/freqtrade
+    OpenBB-finance/OpenBB mkdocstrings/mkdocstrings squidfunk/mkdocs-material python-jsonschema/jsonschema
+    readthedocs/readthedocs.org element-hq/synapse certbot/certbot pyg-team/pytorch_geometric biopython/biopython
+    scverse/scanpy mne-tools/mne-python nilearn/nilearn sunpy/sunpy Unidata/MetPy pvlib/pvlib-python
+    rasterio/rasterio PostHog/posthog getsentry/sentry modelcontextprotocol/python-sdk invoke-ai/InvokeAI
+    zauberzeug/nicegui mealie-recipes/mealie beetbox/beets borgbackup/borg httpie/cli Kozea/WeasyPrint
+    qutebrowser/qutebrowser emberjs/ember.js alpinejs/alpine bigskysoftware/htmx hotwired/turbo preactjs/signals
+    marko-js/marko stenciljs/core react-bootstrap/react-bootstrap palantir/blueprint adobe/react-spectrum
+    shadcn-ui/ui tailwindlabs/headlessui ariakit/ariakit primefaces/primereact TanStack/form TanStack/virtual
+    jaredpalmer/formik jquense/yup ianstormtaylor/slate slab/quill codemirror/dev microsoft/monaco-editor
+    recharts/recharts plouc/nivo airbnb/visx vega/vega-lite observablehq/plot mapbox/mapbox-gl-js CesiumGS/cesium
+    visgl/deck.gl pmndrs/drei aframevr/aframe websockets/ws sindresorhus/got sindresorhus/ky hapijs/hapi
+    balderdashy/sails loopbackio/loopback-next meteor/meteor redwoodjs/redwood brianc/node-postgres
+    porsager/postgres sidorares/node-mysql2 redis/node-redis unjs/unbuild egoist/tsup privatenumber/tsx
+    TypeStrong/ts-node jasmine/jasmine avajs/ava testing-library/react-testing-library
+    testing-library/dom-testing-library karma-runner/karma styled-components/styled-components emotion-js/emotion
+    vanilla-extract-css/vanilla-extract chakra-ui/panda effector/effector nanostores/nanostores graphql/graphiql
+    dotansimha/graphql-yoga ardatan/graphql-tools hayes/pothos MichalLytek/type-graphql moment/moment lodash/lodash
+    ReactiveX/rxjs immutable-js/immutable-js ionic-team/capacitor facebook/react-native
+    software-mansion/react-native-gesture-handler callstack/react-native-paper eclipse-theia/theia
+    appsmithorg/appsmith ToolJet/ToolJet Budibase/budibase documenso/documenso formbricks/formbricks
+    umami-software/umami RocketChat/Rocket.Chat toeverything/AFFiNE laurent22/joplin bitwarden/clients
+    jitsi/jitsi-meet misskey-dev/misskey lobehub/lobe-chat danny-avila/LibreChat Mintplex-Labs/anything-llm
+    FlowiseAI/Flowise langfuse/langfuse mastra-ai/mastra modelcontextprotocol/typescript-sdk
+    huggingface/transformers.js tensorflow/tfjs hexojs/hexo markdown-it/markdown-it remarkjs/remark
+    highlightjs/highlight.js oclif/oclif vadimdemedes/ink SBoudrias/Inquirer.js lerna/lerna changesets/changesets
+    semantic-release/semantic-release Hopding/pdf-lib foliojs/pdfkit diegomura/react-pdf exceljs/exceljs
+    parallax/jsPDF aws/aws-cdk parse-community/parse-server nodemailer/nodemailer winstonjs/winston pinojs/pino
+    jaredhanson/passport panva/jose nextauthjs/next-auth better-auth/better-auth clerk/javascript hey-api/openapi-ts
+    swagger-api/swagger-ui Redocly/redoc
+""".split()
 
 
 def asks(t: dict) -> bool:
@@ -226,14 +277,21 @@ if __name__ == "__main__":
     opts = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--"))
     SINCE, UNTIL = opts.get("since", SINCE), opts.get("until", UNTIL)
     tag = "" if SINCE == "2024-06-01" else f".{SINCE}"
-    fresh = opts.get("set") == "fresh"
+    fresh, held, set4 = opts.get("set") == "fresh", opts.get("set") == "held", opts.get("set") == "set4"
+    SET4 = [r for r in (Path(__file__).parent / "set4_repos.txt").read_text().splitlines() if r and not r.startswith("#")]
+    if set4:  # held-out set 4 (R90b): new repos only
+        tag = f".set4{tag}"
+        assert not set(SET4) & set(REPOS + MORE + FRESH + HELD) and len(set(SET4)) == len(SET4), "set 4 repos must be new"
     if fresh:  # separate files: v1 candidate files (and their card positions) stay untouched
         tag = f".fresh{tag}"
         assert not set(FRESH) & set(REPOS + MORE), "fresh repos must be new"
+    if held:
+        tag = f".held{tag}"
+        assert not set(HELD) & set(REPOS + MORE + FRESH) and len(set(HELD)) == len(HELD), "held repos must be new"
     path, done_path = OUT / f"candidates{tag}.jsonl", OUT / f"mined_repos{tag}.txt"
     done = {json.loads(x)["repo"] for x in path.read_text().splitlines()} if path.exists() else set()
     done |= set(done_path.read_text().split()) if done_path.exists() else set()
-    for repo in [a for a in sys.argv[1:] if not a.startswith("--")] or (FRESH if fresh else REPOS + MORE):
+    for repo in [a for a in sys.argv[1:] if not a.startswith("--")] or (FRESH if fresh else HELD if held else SET4 if set4 else REPOS + MORE):
         if repo in done:
             continue
         try:

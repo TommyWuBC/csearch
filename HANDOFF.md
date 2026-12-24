@@ -2,33 +2,68 @@
 
 ## Live — Claude Code ⇄ Codex baton
 
-Updated: 2026-12-09 by Claude Code. Branch `explore/accuracy-and-ab`; all changes local and uncommitted.
+Status: IN_PROGRESS
 
-- **2026-12-09 (owner: "do both", then asleep):** D3 DONE, WAITING_FOR_USER (final yes on the product change).
-  - The product change is in the working tree, uncommitted. Three parts:
-    - The default model becomes granite-small-r2 (pinned, no remote code).
-    - The path prior in `core/search` (`path_prior`, `path_weights`, `reciprocal_rank_fuse(weights=)`).
-    - The research keyword index: `lexical.words`, schema v3 single-column `chunks_fts`, upgraded in place on open.
-    - `--force` now deletes and rebuilds the index, which is also how to move an index to a new model.
-  - Tests updated: 109 passed, keyless. `evals/REPORT_G1.md` is regenerated from the working tree.
-  - D3 results (LOG 2026-12-09):
-    - Old → new, 44 dev questions through product code: acc@1 9% → 30% (title) and 18% → 39% (full question).
-    - G1 suite: r@5 0.481 → 0.635. The rule says switch.
-    - The gain is the keyword index and the prior; the model is accuracy-neutral.
-    - G1 passes with jina + the two fixes and fails with granite, by 1 of 14 vocab_gap queries.
-    - Granite indexes ~3x faster and answers queries 2–3x faster.
-  - Owner decision:
-    - (a) Commit as is (recommended), or
-    - (b) keep jina and commit only the keyword index + prior: revert `DEFAULT_LOCAL_MODEL_ID`/dims and the
-      tests that name granite, then regenerate REPORT_G1.
-  - D2 DONE on all 88 (LOG): full-question cov@100 J0 84.1% vs L3 88.6% (rule: no change needed for AI-picks).
-    acc@1 20.5% vs 26.1/28.4% (n.s.). No jobs running.
-  - Tools:
-    - `evals/run_eval.py` gained `--embedder jina` and `--no-prior`.
-    - `experiments/2026-12-lookup/product_eval.py` has `run`, `variants` and `compare`.
-    - `embed.py jina-code` names jina explicitly.
-  - If the owner says yes to (a): also update AGENTS.md T17's "not yet the shipped jina default" note and T13B's
-    model list, then commit. `.sbatch` files need scrubbing before any push.
+2026-12-24 (late night) • Claude • K2 adopted; product (K2) running on set 4; F2/E1/E1h on set 4 done
+
+- Owner (2026-12-24): "keep pushing until we met a hard limit/or you can prove we've reached one. you may also
+  adjust the goals/criterias/product direction as you see fit ... autopilot".
+- Decision R90b (LOG): primary accuracy = strict success@5; exact first answer, lenient and file@1 always reported;
+  speed = median end-to-end on the product path; cost < Sonnet grep. F2 (research form) on both spent unseen sets:
+  success@5 134/148 = 90.5%, acc@1 113/148.
+- K1 (`csearch ask`, product path): success@5 125/148 (84.5%), acc@1 107, median 7.6 s. Gap diagnosed (product
+  embedded bare chunk text; research embeds `path :: name` + code). F6 (pick over the top 200): 136/148, acc@1 109,
+  bar failed (LOG).
+- Product changes (uncommitted, tests 116 green, ruff clean): offline model load, deep legs, `csearch ask`,
+  unparsable-file skip, atomic forced rebuild, README/AGENTS amendment; R90c: `engine.embedding_text` (header +
+  outside docstring + code; meta `embedding_text=path-name-v1`; old index rebuilt once), `document_frequencies`,
+  `ask` 150 deep -> 100 distinct non-module candidates, repo-wide idf.
+- Set 4 BUILT and FROZEN: 131 questions, 46 repos (`lset4`/`lset4c`); predeclaration in LOG "2026-12-24 (night)"
+  (product = K2 if it passes its rule else K1, src hash written before the product run; references E1, E1h, F2;
+  target success@5 >= 118/131). Pass-a notes in `held_judging_notes.md`. `resolve.py` gained `--set4`.
+- K2 passed its rule (LOG "R90c K2 result"): success@5 130/148 (K1 125), acc@1 110 (K1 107); pool coverage
+  59/62 + 77/86. Code fingerprint for the set-4 run in LOG. Do not edit `src/csearch` until the set-4 product run ends.
+- Done on lset4c (unjudged): F2 (gold-only acc@1 0.57, acc@5 0.78, cov@100 0.90), E1 (0.53 / 0.82, 9 s, $0.119),
+  E1h (0.45 / 0.72, 12 s, $0.007).
+- Running (background): `RUN=k2 ask_eval.py run lset4c` -> `.work/lookup/ask_s4.log` (indexes each repo first;
+  hours). Keep Claude-heavy jobs off while it runs (clean timing).
+- Next: when it ends -> `RUN=k2 ask_eval.py export lset4c` + `time lset4c`; ONE blind pooled pass over K2, F2, E1,
+  E1h on lset4c (top-1 cards, then `cards lset4c 1000000 <cfg>` per config, judging each batch before the next);
+  score topk 1/3/5; apply the predeclared reading; write up. Scratch `poolcov.py` (scratchpad) gives pool coverage.
+- Waiting on user — Nothing.
+
+### Previous checkpoint and original plan (Claude Code, 2026-12-23)
+
+Branch `explore/accuracy-and-ab`. The chain listed below has finished.
+
+- **2026-12-19 (owner: "work with your recommendations"; "you decide whats best"):** WORKING (Claude).
+  - D3 shipped on this branch (not pushed): `b8924e0` product switch (granite-small, research keyword index, path
+    prior), `1e3d9bc` research. `.claude/settings.json` and `.codex/hooks.json` local path edits left uncommitted.
+  - New target (program R90, LOG 2026-12-19): lookup with the full message, 90%+ acceptable first answers on a new
+    held-out set, median < 10 s per search, cheaper than Claude Code grepping by itself. If a target is impossible,
+    prove it with evidence of a hard limit; otherwise keep trying approaches.
+  - 2026-12-21 (owner: "usage is back, keep going ... autopilot mode"): WORKING (Claude). Phase 1–2 done (LOG
+    2026-12-21): on ldevc, Claude grep Sonnet 88.6% / 8.6 s / $0.112, Haiku 85.2% / 11.5 s / $0.005; F2 89.8% /
+    7.7 s / $0.025 -> F2 qualifies for held-out confirmation. F2 on lfreshc 75.6% (13 of 21 misses "uncertain"
+    neighbours; 90.7% counting those). G1/G2 no gain.
+  - 2026-12-23 (owner: "continue"): WORKING (Claude). Done: E1 on lfreshc judged -> 75.6% = F2 (17 uncertain;
+    LOG). H1 dropped. Pool-vs-selection analysis and capped-agent timing in LOG. Held-out pass q DONE (804 threads,
+    85 kept, 44 repos). R90 confirmation PREDECLARED (LOG 2026-12-23): F2 (workers=1 for clean timing), E1, E1h on
+    `lheldc`, one blind pooled judging pass, autopsy rule with an explicit ceiling formula.
+  - Later 2026-12-23: F3 (finalist also sees the expanded stage's top 3) +1 question per set, below its bar, not
+    included. Held-out set 3 BUILT and frozen: `lheld`/`lheldc`, 62 questions, 32 repos (LOG). Pass a labels in
+    `labels.jsonl`.
+  - 2026-12-24: CONFIRMATION SCORED (LOG 2026-12-24, judging notes `held_judging_notes.md`): F2 77.4% strict
+    (91.9% lenient), 8.6 s median, $0.030; E1 69.4% / 12 s / $0.061; E1h 71.0% / 14 s / $0.005. Speed and cost
+    met; accuracy not met; hard limit not shown (label share 9.7% < 10%). All lookup sets now spent.
+  - P1 (Sonnet finalist @high) and G3 (call/contain relations shown to the finalist) DONE on spent sets: no gain /
+    worse (LOG 2026-12-24). `finalists.py` has `graph=<n>` and `graph_extra()` (kept for the record).
+  - 2026-12-24 (owner approved the Opus probe): O1 DONE (LOG 2026-12-24): no meaningful gain (+2 of 148 unseen,
+    −3 on dev). Chooser strength is exhausted as a lever. Auto-resume cron deleted.
+  - WAITING_FOR_USER: how to proceed on accuracy: (a) accept the result (speed and cost met; 77–79% strict, ~92%
+    lenient), (b) count defensible neighbours (lenient) as the target, (c) product change: return two answers,
+    (d) stop R90. Any new candidate needs held-out set 4. No commits made; nothing pushed.
+  - Experiment calls take `model=<id>@<effort>` (lib.claude, agent.py) for the CLI's `--effort`.
 
 - **2026-12-08 (owner: "I trust your judgement, go ahead"):** product change made: AGENTS.md T17 now specifies that
   the skill passes the user's whole request as the query (not a keyword rewrite); `tests/test_lexical.py` gained a

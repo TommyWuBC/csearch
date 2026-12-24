@@ -4,7 +4,7 @@ Within a repo, threads come in the bench's stable-hash order; a repo stops getti
 threads are verified or still awaiting pass a (bench keeps the first CAP verified in that order, so the result is the
 same as reviewing everything). No model calls.
 
-  uv run python experiments/2026-12-lookup/fresh_review.py cards [n=40]    next undecided fresh threads
+  uv run python experiments/2026-12-lookup/fresh_review.py [--set=held] cards [n=40]    next undecided fresh threads
   uv run python experiments/2026-12-lookup/fresh_review.py label '<json>'  {"f3": "v" | "rewritten query", ...};
                                                                            every other code of the batch is dropped
 """
@@ -20,9 +20,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "2026-11-research"))
 from build import h  # noqa: E402
 from lib import slug  # noqa: E402
-from resolve import CAP, LABELS, LK, TEMPLATE, candidates, fresh_repos  # noqa: E402
+from resolve import CAP, LABELS, LK, TEMPLATE, candidates, fresh_repos, held_repos, set4_repos  # noqa: E402
 
-MAP = LK / "fresh_q_map.json"
+HELD = "--set=held" in sys.argv  # R90 held-out set 3 (LOG 2026-12-21): same rules, its own card map
+SET4 = "--set=set4" in sys.argv  # R90b held-out set 4 (LOG 2026-12-24): same rules, its own card map
+MAP = LK / ("held_q_map.json" if HELD else "set4_q_map.json" if SET4 else "fresh_q_map.json")
 
 
 def decisions() -> tuple[dict, dict]:
@@ -39,7 +41,7 @@ def thread_id(r: dict) -> str:
 
 def todo(n: int) -> list[dict]:
     q, a = decisions()
-    new, by_repo = fresh_repos(), {}
+    new, by_repo = held_repos() if HELD else set4_repos() if SET4 else fresh_repos(), {}
     for r in sorted((r for r in candidates() if r["repo"] in new), key=lambda r: h(thread_id(r))):
         by_repo.setdefault(r["repo"], []).append(r)
     out = []
@@ -83,7 +85,8 @@ def label(picks: dict) -> None:
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "cards":
-        cards(int(sys.argv[2]) if len(sys.argv) > 2 else 40)
+    args = [a for a in sys.argv[1:] if a not in ("--set=held", "--set=set4")]
+    if args[0] == "cards":
+        cards(int(args[1]) if len(args) > 1 else 40)
     else:
-        label(json.loads(sys.argv[2]))
+        label(json.loads(args[1]))

@@ -234,7 +234,8 @@ def evaluate(split: str, spec: str, sets: tuple[str, ...] | None = None, by: str
     for name, rq in sorted(by_repo.items()):
         repo = Repo(name)
         for q in rq:
-            ranked = rank(repo, q, cfg, k=100)
+            # a pick over a deeper list (R90c F6: n=200) is checked against that many candidates
+            ranked = rank(repo, q, cfg, k=max(100, int(picks[q["id"]]["n"])) if cfg.get("pick") else 100)
             if cfg.get("pick"):
                 picked = picks[q["id"]]
                 if parse(picked["spec"]) != {k: v for k, v in cfg.items() if k != "pick"}:

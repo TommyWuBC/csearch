@@ -145,18 +145,22 @@ class LocalEmbedder:
 
         pinned = _PINNED.get(self._model_id)
         if pinned is None:
-            self._model = SentenceTransformer(self._model_id)
+            kwargs: dict[str, Any] = {}
         elif "code_revision" not in pinned:
-            self._model = SentenceTransformer(self._model_id, revision=pinned["revision"])
+            kwargs = {"revision": pinned["revision"]}
         else:
             code = {"code_revision": pinned["code_revision"]}
-            self._model = SentenceTransformer(
-                self._model_id,
-                revision=pinned["revision"],
-                trust_remote_code=True,
-                model_kwargs=code,
-                config_kwargs=code,
-            )
+            kwargs = {
+                "revision": pinned["revision"],
+                "trust_remote_code": True,
+                "model_kwargs": code,
+                "config_kwargs": code,
+            }
+        try:
+            # A cached model loads without contacting the Hub (~2 s of update checks per query otherwise).
+            self._model = SentenceTransformer(self._model_id, local_files_only=True, **kwargs)
+        except (OSError, ValueError):  # not cached yet: download it once
+            self._model = SentenceTransformer(self._model_id, **kwargs)
         return self._model
 
 

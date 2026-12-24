@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import os
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -15,11 +16,13 @@ from csearch.core.index.store import IndexStore
 from csearch.core.schema import IndexMeta, OpenCommands, QueryResult, ResultItem
 from csearch.core.search.explain import explain_match
 from csearch.core.search.fuse import is_confident, reciprocal_rank_fuse
-from csearch.core.search.retrieve import path_weights, retrieve_candidates
+from csearch.core.search.retrieve import TOP_K_PER_LEG, path_weights, retrieve_candidates
 from csearch.core.walk import RepoWalker
 
 logger = logging.getLogger(__name__)
 QUERY_STALE_SAMPLE_SIZE = 64
+# What each chunk vector embeds. Bump it when that text changes: an index embedded the old way is rebuilt once.
+EMBEDDING_TEXT = "path-name-v1"
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,8 +60,22 @@ def index_repository(
     """Chunk, embed, and store supported source files under repo_root."""
 
     config.db_path.parent.mkdir(parents=True, exist_ok=True)
-    if force:  # a clean rebuild, which is also the way to move an index to a different embedding model
-        config.db_path.unlink(missing_ok=True)
+    if not force and not _embedding_text_outdated(config.db_path):
+        return _index_into(config.db_path, config, embedder, force=False)
+    # A clean rebuild (also the way to move an index to a different embedding model) is built beside the old index
+    # and swapped in only once complete, so a failed rebuild keeps the old index and leaves no partial file.
+    rebuild = config.db_path.with_name(config.db_path.name + ".rebuild")
+    rebuild.unlink(missing_ok=True)
+    try:
+        stats = _index_into(rebuild, config, embedder, force=True)
+    except BaseException:
+        rebuild.unlink(missing_ok=True)
+        raise
+    os.replace(rebuild, config.db_path)
+    return stats
+
+
+def _index_into(db_path: Path, config: RepoConfig, embedder: Embedder, *, force: bool) -> IndexStats:
     walker = RepoWalker(config.repo_root)
     source_files = list(walker.iter_source_files())
     seen_paths: set[str] = set()
@@ -68,7 +85,7 @@ def index_repository(
     chunks_embedded = 0
     pending_files: list[tuple[str, str, list[Chunk]]] = []
 
-    with IndexStore(config.db_path) as store:
+    with IndexStore(db_path) as store:
         store.migrate()
         _ensure_embedder_compatible(store, embedder)
         store.record_embedder(embedder)
@@ -81,12 +98,18 @@ def index_repository(
                 files_skipped += 1
                 continue
 
-            chunks = [_with_relative_path(chunk, rel_path) for chunk in chunk_file(path)]
+            try:
+                chunks = [_with_relative_path(chunk, rel_path) for chunk in chunk_file(path)]
+            except (SyntaxError, UnicodeDecodeError, ValueError, RecursionError) as exc:
+                # One unparsable file (e.g. newer Python syntax than this interpreter's) must not abort the index.
+                # shortcut: such a file is indexed empty, not searchable; parse Python with tree-sitter if users hit it.
+                logger.warning("skipped %s: cannot parse (%s)", rel_path, type(exc).__name__)
+                chunks = []
 
             pending_files.append((rel_path, content_hash, chunks))
 
         all_texts = [
-            chunk.text
+            embedding_text(chunk)
             for _rel_path, _content_hash, chunks in pending_files
             for chunk in chunks
         ]
@@ -115,6 +138,7 @@ def index_repository(
 
         store.set_meta("repo_root", str(config.repo_root.resolve()))
         store.set_meta("indexed_at", datetime.now(UTC).replace(microsecond=0).isoformat())
+        store.set_meta("embedding_text", EMBEDDING_TEXT)
 
     return IndexStats(
         files_scanned=len(source_files),
@@ -177,8 +201,12 @@ def query_repository(
         _ensure_embedder_compatible(store, embedder)
         if store.count_chunks() == 0:
             raise IndexNotFoundError(config.db_path)
+        if store.get_meta("embedding_text") != EMBEDDING_TEXT:
+            logger.warning("index was built by an older csearch; run `csearch index --repo %s` to rebuild it",
+                           config.repo_root)
 
-        retrieved = retrieve_candidates(store, embedder, query)
+        # Deep lists (e.g. `ask`'s 100 candidates) search each leg as deep; the default 5 still uses 40 per leg.
+        retrieved = retrieve_candidates(store, embedder, query, limit_per_leg=max(TOP_K_PER_LEG, limit))
         fused_hits = reciprocal_rank_fuse(
             retrieved.dense,
             retrieved.lexical,
@@ -291,6 +319,24 @@ def _ensure_embedder_compatible(store: IndexStore, embedder: Embedder) -> None:
             indexed_dims=int(stored_dims),
             requested_dims=embedder.dims,
         )
+
+
+def embedding_text(chunk: Chunk) -> str:
+    """The text a chunk's vector embeds: its path and qualified name, then a docstring kept outside the code (JSDoc),
+    then the code. The header tells the model where the code lives; for a small method it is most of the signal."""
+
+    doc = f"{chunk.docstring}\n" if chunk.docstring and chunk.docstring not in chunk.text else ""
+    return f"{chunk.file_path} :: {chunk.name}\n{doc}{chunk.text}"
+
+
+def _embedding_text_outdated(db_path: Path) -> bool:
+    """True for an existing index whose vectors embed another text than EMBEDDING_TEXT (before it: the bare code)."""
+
+    if not db_path.is_file():
+        return False
+    with IndexStore(db_path) as store:
+        store.migrate()
+        return store.count_chunks() > 0 and store.get_meta("embedding_text") != EMBEDDING_TEXT
 
 
 def _with_relative_path(chunk, rel_path: str):

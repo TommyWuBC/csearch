@@ -12,6 +12,82 @@ Status legend:
 
 ## Active ticket order
 
+### 2026-12-24 review — protect the previous index on a forced rebuild
+
+Status: `DONE` (2026-12-24, Claude: rebuilds go to `<db>.rebuild`, swapped in with `os.replace` on success and deleted
+on any failure; tests for a failed embed and for unparsable files, which are now indexed empty instead of aborting) ·
+urgent product fix · medium. Files: `src/csearch/core/engine.py`, `tests/test_engine.py`.
+Goal: keep the last usable database through every failed model change. A local probe indexed one file,
+then raised in the new embedder under `force=True`. The old two chunks vanished and status showed an empty
+database with the new model. The CLI recommends this path for upgrades.
+
+Build the replacement in a unique sibling file. Close and validate it before atomic replacement. Clean up
+only the temporary database on exceptions. Keep SQL in the store and leave incremental updates alone.
+Done when injected embedding and write failures preserve the old identity, counts and a working query,
+a successful model switch replaces all three, and no temporary files remain. Test first build failure too.
+Risks: I7 model identity, I9 incrementality, disk space for two databases during a rebuild.
+
+### 2026-12-24 review — restore real first-result acceptance on the CLI
+
+Status: `TODO` · urgent product fix · medium. Files: `src/csearch/core/search/fuse.py`, query tests,
+and generated evaluation deltas. Goal: meet AGENTS §14 step 3 using the actual default model.
+
+Index a clean copy of `tests/fixture_repo` and run `csearch query "parse configuration from environment"
+--repo <copy> --json`. Granite puts the module first and function second. Keywords reverse them.
+The fused scores tie and chunk ID puts lines 1–5 before the function at 17–20. The CLI tests substitute
+a deterministic embedder that favors the function. Add a slow pinned-model CLI test and a fast synthetic
+tie case with reversed insertion order. Test an evidence-based secondary sort on exact ties, such as best
+lexical rank then stable location. Check broader effects before choosing it. Never special-case the fixture.
+Done when the actual first span covers the function, the fake tests still pass, and both harness deltas
+are generated and reviewed. Risks: I5, I8 and changing rank for other ties without checking recall.
+
+### 2026-12-24 review — reject incomplete comparisons before judging or announcing results
+
+Status: `TODO` · urgent research fix · medium. Files: `experiments/2026-12-lookup/pool.py`,
+`tests/test_research_integrity.py`. Goal: every advertised system accounts for every question exactly once.
+
+Repro: pass one correct prediction for a two-question split. The scorer prints 1/2 and zero unjudged.
+Check the declared systems before generating cards. Compare run IDs against the split before converting
+to dictionaries. For shared agent caches check all expected IDs while allowing unrelated splits.
+Distinguish explicit empty answers from missing output. Refuse to overwrite pending cards. Require every
+non-gold alternative to have a judgment before a final or paired comparison. Keep partial diagnostics labeled.
+Done when missing system, missing ID, duplicate ID, foreign run ID, pending map and unjudged alternative
+all fail clearly in fixtures. A complete run including an explicit abstention must reproduce its old score.
+Risks: I8, blindness and frozen denominators. Preserve the active run and its labels.
+
+### 2026-12-24 review — preserve citation order when reporting first-answer accuracy
+
+Status: `TODO` · urgent before first-citation claims · medium. Files: research `agent.py`, lookup `pool.py`,
+`tests/test_research_integrity.py` and report notes. Goal: explain exactly which citation was measured.
+
+Give `locate` an unmappable line followed by a valid symbol. The pool currently credits the later symbol
+as the first answer. Retain original positions, distinguish unmapped from empty, and name the old measure
+“first mappable symbol”. Keep the frozen comparison intact. Obtain owner review before changing any metric.
+Done when unmapped-first, duplicate, ambiguous suffix and normal citations have regression coverage and
+the report identifies any promoted citations. Risks: I8, changing a baseline after seeing predictions.
+
+### 2026-12-24 review — scope the relay status to the current checkpoint
+
+Status: `TODO` · urgent before unattended handoff · simple. Files: `scripts/relay.py`, `tests/test_relay.py`.
+Goal: read only the current Live status. A missing Live status let a superseded DONE stop eligibility.
+Require one valid status at the start of Live before history or a subheading. Surface malformed input
+explicitly in status and the automation log. Never use a historical value as a fallback.
+Done when tests cover all three valid states, absent and duplicate status, and stale DONE or WAITING in
+history. Use fixtures only, with no real agent launch. Risk: unattended agent starts or missed takeovers.
+
+### 2026-12-24 review — verify research ranking and replay independently
+
+Status: `TODO` · before reusing research code on new data · medium. Files: research `run.py`, lookup
+`product_eval.py`, `tests/test_research_integrity.py`. Goal: preserve repeatability of historical evidence.
+First pin the historical product comparison to its original engine or fail explicitly with replay instructions.
+The old `lexr` builder calls a removed class. Confirm saved dumps still compare and a clean miniature replay
+works under the documented version. Separately exercise an empty lexical list and missing vectors during
+research fusion. Exclude nonmatches before assigning ranks in a new version, test that the dense winner
+survives, and measure the delta on spent sets only. Risks: I8, invalidating frozen caches or old results.
+
+Review details and remaining reporting limitations are in
+[`PEER_REVIEW_2026-12-24.md`](experiments/2026-12-lookup/PEER_REVIEW_2026-12-24.md).
+
 ### Research audit follow-up — candidate keys collapse distinct spans (2026-12-05)
 
 Status: `TODO` before relabeling lookup or claiming precise-location accuracy.

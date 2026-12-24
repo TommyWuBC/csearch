@@ -72,7 +72,10 @@ extension consumes the same JSON later.
 - **I2 — No generative LLM in the query path (v1).** Query-time embedding uses whatever
   embedder built the index — local by default; an API embedder only if the index was built
   with one (explicit opt-in, surfaced by `status`/`doctor`). Generative rerank/synthesis is
-  post-v1 and flag-gated.
+  post-v1 and flag-gated. **Amendment (owner grant, 2026-12-24, LOG "R90b"):** the opt-in
+  `csearch ask` command (`src/csearch/ask.py`, outside `core/`) may call Claude through the
+  user's `claude` CLI to pick and order `query`'s candidates, and must fall back to plain results
+  when Claude is unavailable. `index` and `query` stay free of generative calls.
 - **I3 — Gate G1 before any graph work (A2).** No code, imports, or tickets touching
   `core/graph/` until `evals/REPORT.md` shows G1 passed (§10). Everything graph-dependent
   (`related` via edges, graph boost) degrades to a no-op when absent.
@@ -104,7 +107,7 @@ commands · gated graph enhancement (post-G1): `related`, graph boost · eval ha
 published numbers · incremental indexing · PyPI release · SKILL.md packaging.
 
 **Out (do not build, do not scaffold "for later"):** git-history search · watch mode /
-daemon · VS Code extension code · generative LLM rerank or answer synthesis · multi-repo /
+daemon · VS Code extension code · generative LLM rerank (except opt-in `ask`, I2) or answer synthesis · multi-repo /
 global index · non-code files (docs/PDF — Graphify's turf) · plugin systems · any server or
 external DB · languages beyond the three · GUI.
 

@@ -22,6 +22,10 @@ HOLD3 = WORK / "bench/holdout3.jsonl"  # split "hold3": 8 more new repos (2026-1
 LOOKUP = WORK / "bench/lookup.jsonl"  # splits "ldev"/"ltest": real "where is X" questions (2026-12-lookup)
 LOOKUP_FRESH = WORK / "bench/lookup_fresh.jsonl"  # split "lfresh": new repos, one-shot lookup confirmation (12-06)
 LOOKUP_CTX = WORK / "bench/lookup_ctx.jsonl"  # splits "ldevc"/"lfreshc": same questions, title + question body
+LOOKUP_HELD = WORK / "bench/lookup_held.jsonl"  # split "lheld": R90 held-out set 3 (2026-12-21)
+LOOKUP_HELD_CTX = WORK / "bench/lookup_held_ctx.jsonl"  # split "lheldc": lheld with the question body
+LOOKUP_SET4 = WORK / "bench/lookup_set4.jsonl"  # split "lset4": R90b held-out set 4 (2026-12-24)
+LOOKUP_SET4_CTX = WORK / "bench/lookup_set4_ctx.jsonl"  # split "lset4c": lset4 with the question body
 SNAP = WORK / "snap"
 CHUNKS = WORK / "chunks"
 VEC = WORK / "vec"
@@ -84,13 +88,16 @@ def local_llm(prompt: str, model: str) -> tuple[dict, float]:
 def claude(prompt: str, model: str, lean: bool = False) -> tuple[dict, float]:
     """One tool-free `claude -p` call -> (CLI JSON envelope, wall seconds). CLI and quota errors raise RuntimeError.
     lean: a short system prompt and no user settings, plugins, hooks, MCP servers or skills (~1k instead of ~21k
-    fixed input tokens per call; same subscription login). model "local:..." goes to `local_llm` instead."""
+    fixed input tokens per call; same subscription login). model "local:..." goes to `local_llm` instead.
+    model "haiku@low": the CLI's --effort level after the @ (2026-12-19)."""
     if model.startswith("local:"):
         return local_llm(prompt, model)
+    model, _, effort = model.partition("@")
     flags = (["--system-prompt", LEAN_SYSTEM, "--setting-sources", "", "--strict-mcp-config",
               "--disable-slash-commands"] if lean else ["--setting-sources", "user"])
     t0 = time.monotonic()
-    out = subprocess.run(["claude", "-p", "--model", model, "--tools", "", "--no-session-persistence",
+    out = subprocess.run(["claude", "-p", "--model", model, *(["--effort", effort] if effort else []), "--tools", "",
+                          "--no-session-persistence",
                           "--output-format", "json", *flags], input=prompt, capture_output=True, text=True,
                          timeout=600)
     wall = time.monotonic() - t0
@@ -105,14 +112,17 @@ def claude(prompt: str, model: str, lean: bool = False) -> tuple[dict, float]:
 
 def queries(split: str | None = None, sets: tuple[str, ...] | None = None, file: Path = BENCH) -> list[dict]:
     file = {"hold": HOLD, "hold2": HOLD2, "hold3": HOLD3, "ldev": LOOKUP, "ltest": LOOKUP, "lfresh": LOOKUP_FRESH,
-            "ldevc": LOOKUP_CTX, "lfreshc": LOOKUP_CTX}.get(split, file) if file == BENCH else file
+            "ldevc": LOOKUP_CTX, "lfreshc": LOOKUP_CTX, "lheld": LOOKUP_HELD,
+            "lheldc": LOOKUP_HELD_CTX, "lset4": LOOKUP_SET4,
+            "lset4c": LOOKUP_SET4_CTX}.get(split, file) if file == BENCH else file
     rows = [json.loads(line) for line in file.read_text().splitlines()] if file.exists() else []
     return [r for r in rows if (split is None or r["split"] == split) and (sets is None or r["set"] in sets)]
 
 
 def lookup_all() -> list[dict]:
     """Every lookup question in every split and variant (indexing commits, embedding queries)."""
-    return queries(file=LOOKUP) + queries(file=LOOKUP_FRESH) + queries(file=LOOKUP_CTX)
+    return (queries(file=LOOKUP) + queries(file=LOOKUP_FRESH) + queries(file=LOOKUP_CTX) + queries(file=LOOKUP_HELD)
+            + queries(file=LOOKUP_HELD_CTX) + queries(file=LOOKUP_SET4) + queries(file=LOOKUP_SET4_CTX))
 
 
 def chunk_db(repo: str) -> sqlite3.Connection:

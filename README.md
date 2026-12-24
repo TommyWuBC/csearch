@@ -96,6 +96,7 @@ runs offline. `--repo` defaults to the git root of the current directory.
 |---|---|---|
 | `csearch index` | `--repo PATH`, `--force` (re-embed everything), `--embedder local`, `-v` / `-vv` | Build or incrementally update `.csearch/csearch.db` |
 | `csearch query TEXT` | `--repo PATH`, `-n N` (default 5), `--json`, `--embedder local`, `-v` | Hybrid search; prints one `file:start-end` per line |
+| `csearch ask TEXT` | `--repo PATH`, `-n N` (1–5, default 5), `--json`, `--embedder local`, `-v` | Opt-in: Claude picks and orders the best of `query`'s top 100 (needs the `claude` CLI; falls back to plain `query` results without it) |
 | `csearch status` | `--repo PATH`, `--json` | File and chunk counts, model, `indexed_at`, stale-file count |
 | `csearch doctor` | `--json` | Checks Python version, sqlite-vec, the model cache and the current repo's index |
 
@@ -223,7 +224,10 @@ go deeper.
 
 ## Limitations
 
-- Python, TypeScript, TSX, JavaScript and JSX only. Other files are ignored.
+- Python, TypeScript, TSX, JavaScript and JSX only. Other files are ignored. A file the parser cannot read (for
+  example Python 3.12+ syntax when csearch runs on 3.11) is indexed empty, with a warning.
+- `ask` sends the question and code excerpts of up to 100 candidates to Claude through your `claude` CLI (two calls:
+  Haiku picks five, Sonnet orders them). `index` and `query` never call a model.
 - Local embeddings only; the `api:` embedder spec is a stub.
 - Cold indexing of large repos on CPU is currently too slow (see above). Incremental
   re-indexing is cheap because unchanged files are skipped by hash.

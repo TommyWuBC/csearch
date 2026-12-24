@@ -535,3 +535,57 @@ regenerated (hybrid r@5 0.481 → 0.635; G1 still FAIL on vocab_gap). Product-pa
 keyword index + prior; the model is accuracy-neutral, but faster and smaller. Full suite 109 passed, 1 skipped.
 D2 finished on all 88 (vllm, airflow, sympy embedded throttled, free memory >= 67%): full-question cov@100 84 vs
 89%, acc@1 20 vs 28% (n.s.); D2 rule unchanged. Scratch worktree of HEAD removed.
+
+## 2026-12-21/23 — Claude — R90 accuracy/speed/cost program, held-out set 3
+Experiments only, no product code changed. `finalists.py` gained `prompt=2` (H1) and `extra='<spec>:<n>'` (F3);
+`lib.claude` takes `model@effort`; `mine.py --set=held`, `resolve.py bench held`, `context.py held`,
+`fresh_review.py --set=held` build held-out set 3 (`lheld`/`lheldc`, 62 questions, 32 new repos). Confirmation
+chain: `experiments/2026-11-research/chains/r90_held_chain.sh`. Results in LOG.md and RESEARCH_RECORD.md.
+
+## 2026-12-24 — Codex independent product and experiment review
+
+Reviewed the December commits and uncommitted work. No evidence of deliberate interference in the reviewed
+changes. Both full offline runs passed 110 tests, and smoke and real reports reproduced byte for byte.
+The gate still fails on vocabulary gaps. No product code, metrics, labels, predictions or reports changed.
+
+- The handoff lacked a standalone Live status. The relay returned a historical DONE even while a separate
+  confirmation job was running. Added the current IN_PROGRESS status and verified it through
+  `python3 scripts/relay.py status`. The parser still scans history. Tests and code fix queued.
+- A failed forced rebuild left zero chunks under a new model identity in a disposable repository. The old
+  index is unlinked before embedding. Filed a replacement strategy that keeps the last working database.
+- Recomputed completed development and fresh lookup results. Reproduced promotion of later citations, silent
+  handling of missing predictions, zero lexical matches contributing ranks, and a broken historical keyword
+  replay. Documented the effects, tests and fixes in TICKETS and the
+  [peer review](experiments/2026-12-lookup/PEER_REVIEW_2026-12-24.md).
+- The held-out run continued independently. Checked only its metadata, counts and existing aggregate logs.
+  The read-only coverage check in the review correctly flagged incomplete Sonnet output before judging.
+  No paid calls initiated by Codex. Isolated outputs in `experiments/2026-11-research/.work/review-2026-12-24/`.
+- Additional real CLI check on an isolated fixture copy found an AGENTS §14 step 3 failure. Initial indexing
+  embedded 13 chunks. The next run embedded zero. Three JSON queries all ranked the module at lines 1–5
+  above the required function at lines 17–20. Each scored 1/61 + 1/62, with the earlier chunk ID winning.
+  Both the tie rule and the deterministic test embedder predate this change. The slow test loads Granite
+  without testing its ranking. Queued a real integration test and a general tie-rule evaluation. Raw timings
+  are in `cli.json` and `engine.json` beside the verification logs.
+- At 01:07 EET Claude's confirmation chain completed. The same read-only coverage check passed for all
+  five outputs and all 62 frozen IDs. Benchmark and label hashes were unchanged. Blind judgment pending.
+2026-12-24: confirmation scored on held-out set 3 (F2 77.4% / 8.6 s / $0.030 vs Sonnet grep 69.4% / 12 s / $0.061;
+speed and cost met, accuracy not). Probes P1 and G3 on spent sets: no gain. `finalists.py` gained `graph=`.
+2026-12-24: Opus finalist probe (O1) done on dev/fresh/held: no meaningful gain. R90 waits for the owner's call.
+2026-12-24 (later): owner hands over the target ("adjust the goals ... autopilot"). R90b: accuracy = strict
+success@5 (F2 90.5% on 148 unseen). Product: cached models load offline (cold query 2.6 s); deep `query` limits
+search each leg as deep; new opt-in `csearch ask` (src/csearch/ask.py, tests/test_ask.py; AGENTS.md amended).
+Research: F4 and F5 dropped (no success@5 gain worth the cost/latency); `qx.py mode=short`; pool.py ranks 2–5
+(`topk`, `cards <split> N <config>`); set-4 mining (both windows) running. Product-path eval (`ask_eval.py`) running.
+2026-12-24 (evening): K1 (`csearch ask` on 148 unseen questions) scored: success@5 84.5% vs F2 90.5%, 7.6 s median.
+Cause: product vectors embedded bare code; research embeds `path :: name` + code. Product: `engine.embedding_text`
+(+ meta `embedding_text`, old indexes rebuilt once, query warns), `IndexStore.document_frequencies`, `ask` keeps 100
+distinct candidates from a 150-deep search and uses repo-wide idf; tests 116 green. Research: `ask_eval.py` RUN=k2
+(+ stored candidate pools, `cov`), pool.py K2; set-4 pass q done (202 kept / 498); resolver running. K2 running.
+
+## 2026-12-24 (night) — Claude
+- F6 (pick over the top 200) judged: 136/148 success@5, acc@1 109; bar (138, 112) failed, not adopted. `run.py`
+  checks deeper picks against `max(100, n)` candidates.
+- Held-out set 4 built and frozen: 131 questions from 46 new repos (pass a 231 threads reviewed). `resolve.py
+  --set4` restricts resolving to set-4 repos (old leftover threads were cloning PostHog for 30 min).
+- Set-4 confirmation predeclared in LOG before any run; Claude-grep references (Sonnet, Haiku) started on it.
+- K2 (product with header embeddings, 100 distinct candidates, repo-wide idf) still running on the spent sets.

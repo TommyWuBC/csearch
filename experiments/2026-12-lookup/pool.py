@@ -39,7 +39,30 @@ CONFIGS = {
     # Offline first stage, AI only picks (D1, LOG 2026-12-08)
     "P0": "model=granite-r2-small fuse=rrf w=1 prior=1 pick=off-100x10-think-focus",
     "P1": "model=granite-r2-small fuse=rrf w=1 prior=1 pick=fin-union-off-lk",
+    # R90 fast pipelines, Haiku/Sonnet 5.5 (LOG 2026-12-19): pick, then finalist over the pick's five
+    "F1p": "model=granite-r2-small fuse=rrf w=1 prior=1 pick=r90-f1-pick",
+    "F1": "model=granite-r2-small fuse=rrf w=1 prior=1 pick=r90-f1-fin",
+    "F2p": "model=granite-r2-small fuse=rrf w=1 prior=1 pick=r90-f2-pick",
+    "F2": "model=granite-r2-small fuse=rrf w=1 prior=1 pick=r90-f2-fin",
+    "G1": "model=granite-r2-small fuse=rrf w=1 prior=1 pick=r90-g1-fin",  # F2 + finalist reasons first
+    "G2": "model=granite-r2-small fuse=rrf w=1 prior=1 pick=r90-g2-fin",  # F2 + finalist over 8
+    "H1": "model=granite-r2-small fuse=rrf w=1 prior=1 pick=r90-h1-fin",  # F2 + finalist prompt=2 (what counts as the answer)
+    "F3": "model=granite-r2-small fuse=rrf w=1 prior=1 pick=r90-f3-fin",  # F2 + expanded stage top 3 to the finalist
+    "P1h": "model=granite-r2-small fuse=rrf w=1 prior=1 pick=r90-p1-fin",  # R90 P1 probe: F2 finalist at high effort, reasons first
+    "G3": "model=granite-r2-small fuse=rrf w=1 prior=1 pick=r90-g3-fin",  # F2 + call/contain relations among the five
+    "O1": "model=granite-r2-small fuse=rrf w=1 prior=1 pick=r90-o1-fin",  # probe: F2 with an Opus 5.5 finalist
+    "F4": "model=granite-r2-small fuse=rrf w=1 prior=1 pick=r90-f4-fin",  # R90b: F2 + Haiku 5.5 expansion's top 5 extra
+    "F5p": "model=granite-r2-small hyde=h55 fuse=rrf w=1 prior=1 qx=h55 pick=r90-f5-pick",  # R90b: pick over S55
+    "F5": "model=granite-r2-small hyde=h55 fuse=rrf w=1 prior=1 qx=h55 pick=r90-f5-fin",  # R90b: F5p + finalist
+    "F6p": "model=granite-r2-small fuse=rrf w=1 prior=1 depth=200 pick=r90-f6-pick",  # R90c: pick scans top 200
+    "F6": "model=granite-r2-small fuse=rrf w=1 prior=1 depth=200 pick=r90-f6-fin",  # R90c: F6p + finalist
+    "K1": "ask-k1",  # R90b: `csearch ask` through the product path (ask_eval.py)
+    "K2": "ask-k2",  # R90c: K1 + path/name header in the vectors, 100 distinct candidates, repo-wide idf
 }
+# Ranks 2-5 of every configuration ("F2#3" = F2's 3rd answer) for success@k (2026-12-24); cards/score skip them unless
+# asked for with cards' need=<config>.
+RANKS = {f"{c}#{k + 1}": (c, k) for c in CONFIGS for k in range(1, 5)}
+AGENTS = {"A3": "agent.haiku", "E1h": "agent.claude-haiku-5-5", "E1": "agent.claude-sonnet-5-5"}  # first citation
 
 
 def tops(split: str) -> dict[str, dict[str, str]]:
@@ -48,16 +71,23 @@ def tops(split: str) -> dict[str, dict[str, str]]:
     for name, spec in CONFIGS.items():
         path = WORK / "runs" / f"{spec.replace(' ', '_')}.{split}.json"
         if path.exists():
-            out[name] = {r["id"]: (r["top"] or [""])[0] for r in json.loads(path.read_text())}
-    agent = CACHE / "agent.haiku.json"
-    if agent.exists():
+            rows = json.loads(path.read_text())
+            out[name] = {r["id"]: (r["top"] or [""])[0] for r in rows}
+            for derived, (base, k) in RANKS.items():
+                if base == name:
+                    out[derived] = {r["id"]: (r["top"] + [""] * 5)[k] for r in rows}
+    for name, file in AGENTS.items():
+        agent = CACHE / f"{file}.json"
+        if not agent.exists():
+            continue
         cache, got = json.loads(agent.read_text()), {}
         for q in queries(split):
             if q["id"] in cache:
                 u = Units.load(q["repo"])
                 hit = locate(u, u.rows(q["commit"]).tolist(), cache[q["id"]]["locs"])
                 got[q["id"]] = f"{u.file[hit[0]]}:{u.name[hit[0]]}" if hit else ""
-        out["A3"] = got
+        if got:
+            out[name] = got
     return out
 
 
@@ -112,7 +142,7 @@ def inspect_candidate(split: str, qid: str, unit: str) -> None:
         print(f"{n}: {source[n - 1]}")
 
 
-def cards(split: str, limit: int) -> None:
+def cards(split: str, limit: int, need: str = "") -> None:
     # 2026-12-05 procedure (after Codex's label audit) for every new card: longer previews; rejecting a truncated
     # unit needs inspect. Earlier ldev judgments used 12-line / 350-character previews.
     preview_lines, preview_chars = 30, 800
@@ -122,6 +152,12 @@ def cards(split: str, limit: int) -> None:
         for name, conf in tops(part).items():
             if name in SKIP or (name == "O3a" and part == "ldev"):  # O3a strict top 1 fell below L3: not pooled
                 continue
+            if ("#" in name) != bool(need) or (need and not name.startswith(need + "#")):  # need=F2: only ranks 2.. where no earlier rank is ok
+                continue
+            if need:
+                earlier = [ok_by_question(part, need)] + [
+                    ok_by_question(part, f"{need}#{j}") for j in range(2, int(name.split("#")[1]))]
+                conf = {i: u for i, u in conf.items() if not any(e.get(i) for e in earlier)}
             for qid, unit in conf.items():
                 by_q.setdefault(qid if part == base else qid.split("~")[0], set()).add(unit)
     codes, shown = {}, 0
@@ -182,9 +218,23 @@ def paired(split: str, a: str, b: str) -> None:
     print(f"pooled acc@1 {a} vs {b}: +{wins} / -{losses}, exact sign test p = {sign_test(wins, losses):.4f}")
 
 
+def topk(split: str, name: str, k: int) -> None:
+    """success@k: any of a config's first k answers acceptable (ranks 2.. pooled via RANKS)."""
+    hits = [ok_by_question(split, name)] + [ok_by_question(split, f"{name}#{j}") for j in range(2, k + 1)]
+    done, conf = judged(), [tops(split)[name]] + [tops(split)[f"{name}#{j}"] for j in range(2, k + 1)]
+    qs = {q["id"]: q for q in queries(split)}
+    n_ok = sum(any(h[i] for h in hits) for i in qs)
+    open_ = sum(not any(h[i] for h in hits) and any(c.get(i) and c[i] not in gold_units(qs[i]) and (i, c[i]) not in done
+                                                     for c in conf) for i in qs)
+    lo, hi = wilson(n_ok, len(qs))
+    print(f"{name} success@{k} {n_ok}/{len(qs)} {n_ok / len(qs):.1%} (95% {lo:.0%}-{hi:.0%})  unjudged misses {open_}")
+
+
 def score(split: str) -> None:
     qs, done, unsure = {q["id"]: q for q in queries(split)}, judged(), judged("uncertain")
     for name, conf in tops(split).items():
+        if "#" in name:
+            continue
         strict = sum(conf.get(i, "") in gold_units(q) for i, q in qs.items())
         pooled = sum(conf.get(i, "") in gold_units(q) or done.get((i, conf.get(i, ""))) is True for i, q in qs.items())
         open_ = sum(bool(conf.get(i)) and conf[i] not in gold_units(q) and (i, conf[i]) not in done
@@ -198,11 +248,13 @@ def score(split: str) -> None:
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "cards":
-        cards(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 10**6)
+        cards(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 10**6, sys.argv[4] if len(sys.argv) > 4 else "")
     elif cmd == "judge":
         judge(sys.argv[2] if len(sys.argv) > 2 else "", sys.argv[3] if len(sys.argv) > 3 else "")
     elif cmd == "inspect":
         inspect_candidate(sys.argv[2], sys.argv[3], sys.argv[4])
+    elif cmd == "topk":
+        topk(sys.argv[2], sys.argv[3], int(sys.argv[4]))
     elif cmd == "paired":
         paired(sys.argv[2], sys.argv[3], sys.argv[4])
     else:

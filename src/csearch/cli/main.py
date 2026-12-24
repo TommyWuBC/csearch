@@ -207,6 +207,47 @@ def query(
 
 
 @app.command()
+def ask(
+    text: Annotated[str, typer.Argument(help="The question, ideally the user's whole message.")],
+    repo: Annotated[
+        Path | None,
+        typer.Option("--repo", help="Repository root to query (defaults to git root of cwd)."),
+    ] = None,
+    limit: Annotated[int, typer.Option("-n", help="Number of results, 1 to 5.")] = 5,
+    as_json: Annotated[bool, typer.Option("--json", help="Emit machine-readable JSON.")] = False,
+    embedder: Annotated[
+        str,
+        typer.Option("--embedder", help="Embedder spec: local or api:NAME."),
+    ] = "local",
+    verbose: VerboseOption = 0,
+) -> None:
+    """Search, then let Claude (via the `claude` CLI) pick and order the best results. Opt-in; uses your
+    Claude Code login. Falls back to plain search results if Claude is unavailable."""
+
+    from csearch.ask import ask_repository
+
+    configure_logging(verbose)
+    try:
+        config = RepoConfig.from_options(resolve_repo_option(repo))
+        result = ask_repository(config, create_embedder(embedder), text, limit=limit)
+    except EmbedderMismatchError as exc:
+        logging.getLogger(__name__).error("%s", exc)
+        raise typer.Exit(code=4) from exc
+    except IndexNotFoundError as exc:
+        logging.getLogger(__name__).error("%s", exc)
+        raise typer.Exit(code=2) from exc
+    except (ValueError, NotImplementedError) as exc:
+        logging.getLogger(__name__).error("%s", exc)
+        raise typer.Exit(code=1) from exc
+
+    if as_json:
+        typer.echo(result.model_dump_json(indent=2))
+        return
+    for item in result.results:
+        typer.secho(f"{item.file_path}:{item.start_line}-{item.end_line}", fg=typer.colors.CYAN)
+
+
+@app.command()
 def doctor(
     as_json: Annotated[bool, typer.Option("--json", help="Emit machine-readable JSON.")] = False,
 ) -> None:

@@ -1,0 +1,224 @@
+"""Opt-in AI-assisted lookup behind `csearch ask` (owner-approved scope change, LOG 2026-12-24 "R90b").
+
+csearch's own search returns up to 100 candidates; Claude Haiku picks five, Claude Sonnet puts them in order. The
+prompts are the research pipeline F2's (experiments/2026-11-research/pick.py, finalists.py). This module is outside
+`core/`, which stays free of generative calls (I2). It calls the `claude` CLI (the user's Claude Code login) and
+reads no API keys. Both CLI processes start before the local search, so their start-up overlaps it.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import math
+import re
+import shutil
+import subprocess
+import threading
+import time
+from collections.abc import Callable
+from pathlib import Path
+
+from csearch.core.config import RepoConfig
+from csearch.core.engine import query_repository
+from csearch.core.index.embedder import Embedder
+from csearch.core.index.lexical import words
+from csearch.core.index.store import IndexStore
+from csearch.core.schema import QueryResult, ResultItem
+
+logger = logging.getLogger(__name__)
+
+PICK_MODEL = "claude-haiku-5-5@low"
+ORDER_MODEL = "claude-sonnet-5-5@low"
+CANDIDATES = 100
+SEARCH_DEPTH = 150
+PICK_LINES = 10
+ORDER_LINES = 150
+MAX_QUERY = 6000  # characters; long pasted messages are cut
+MAX_CODE_CHARS = 120_000  # whole pick prompt; line limits alone do not bound minified code
+MAX_ORDER_CHARS = 8000  # per candidate in the ordering prompt
+TIMEOUT_S = 120
+SYSTEM = "You are a precise assistant for code search. Follow the requested output format exactly."
+
+PICK_PROMPT = """A developer searched the "{repo}" codebase with this request:
+<request>
+{query}
+</request>
+Below are {n} candidate code chunks. Pick the 5 that best answer the request (the code that actually implements \
+what it is about, or would have to change for it), best first. First, in at most three short sentences, reason \
+about which behaviour the request is really about and where it would be fixed or implemented. Then, on the last \
+line, output JSON: {{"best": [<id>, <id>, <id>, <id>, <id>]}}
+
+{body}"""
+ORDER_PROMPT = """A developer asked this question about the "{repo}" codebase:
+<question>
+{query}
+</question>
+A search narrowed it down to these {n} functions. Read their code and decide which one actually answers the question: \
+the code that implements or explains what it asks about, not code that merely calls it or looks similar. \
+Output only JSON ranking all {n}, best first: {{"best": [<id>, ...]}}
+
+{body}"""
+
+
+class AskError(RuntimeError):
+    """The AI step failed; callers fall back to plain search results."""
+
+
+class ClaudeProcess:
+    """One `claude -p` call whose process starts before its prompt is known."""
+
+    def __init__(self, model: str, runner: Callable[..., subprocess.Popen] = subprocess.Popen) -> None:
+        exe = shutil.which("claude")
+        if exe is None:
+            raise AskError("`claude` (Claude Code CLI) is not on PATH")
+        name, _, effort = model.partition("@")
+        self._proc = runner(
+            # stream-json input: the process waits for its prompt as long as needed (plain stdin times out)
+            [exe, "-p", "--model", name, *(["--effort", effort] if effort else []), "--tools", "",
+             "--no-session-persistence", "--input-format", "stream-json", "--output-format", "stream-json",
+             "--verbose", "--system-prompt", SYSTEM, "--setting-sources", "", "--strict-mcp-config",
+             "--disable-slash-commands"],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        )
+
+    def ask(self, prompt: str) -> str:
+        timer = threading.Timer(TIMEOUT_S, self._proc.kill)
+        timer.start()
+        try:
+            message = {"type": "user", "message": {"role": "user", "content": prompt}}
+            self._proc.stdin.write(json.dumps(message) + "\n")
+            self._proc.stdin.close()
+            result = None
+            for line in self._proc.stdout:
+                if line.strip() and (event := json.loads(line)).get("type") == "result":
+                    result = event
+                    break
+        except (OSError, ValueError) as exc:
+            raise AskError(f"claude call failed: {exc}") from exc
+        finally:
+            timer.cancel()
+        if result is None:
+            raise AskError(f"claude gave no result (exit {self._proc.poll()}): {self._proc.stderr.read()[-200:]}")
+        if result.get("is_error"):
+            raise AskError(f"claude failed: {str(result.get('result'))[:200]}")
+        return str(result.get("result", ""))
+
+    def close(self) -> None:
+        if self._proc.poll() is None:
+            self._proc.kill()
+            self._proc.wait()
+
+
+def parse_best(text: str, n: int) -> list[int]:
+    """The last {"best": [...]} in a reply: min(5, n) distinct ids in range."""
+    found = re.findall(r'\{\s*"best"\s*:\s*\[[^\]]*\]\s*\}', text)
+    if not found:
+        raise AskError("no ranking JSON in the reply")
+    best = json.loads(found[-1])["best"]
+    if (not isinstance(best, list) or len(best) != min(5, n) or len(set(map(str, best))) != len(best)
+            or any(type(i) is not int or not 0 <= i < n for i in best)):
+        raise AskError(f"bad ids in the reply: {best}")
+    return best
+
+
+def excerpt(text: str, lines: int, weight: dict[str, float], name: str) -> str:
+    """First line, signature and the best query-matching lines (with neighbours), in source order."""
+    rows = text.splitlines()
+    if len(rows) <= lines:
+        return text
+    short = re.escape(name.rsplit(".", 1)[-1])
+    defines = re.compile(rf"(?<![\w$]){short}\s*[(:=<{{]|\bclass\s+{short}\b") if short else None
+    sig = next((i for i, row in enumerate(rows) if defines and defines.search(row)), 1)
+    keep = {0, sig} if lines > 1 else {0}
+    score = [sum(weight.get(t, 0.0) for t in sorted(set(words(row)))) for row in rows]
+    for i in sorted(range(1, len(rows)), key=lambda i: (-score[i], i)):
+        if len(keep) >= lines or score[i] <= 0:
+            break
+        keep.update(j for j in (i, i - 1, i + 1)[:lines - len(keep)] if 0 <= j < len(rows))
+    for i in range(len(rows)):  # unused budget goes to the top lines
+        if len(keep) >= lines:
+            break
+        keep.add(i)
+    out, prev = [], -1
+    for i in sorted(keep):
+        if i != prev + 1:
+            out.append("    ...")
+        out.append(rows[i])
+        prev = i
+    return "\n".join(out + (["    ..."] if prev < len(rows) - 1 else []))
+
+
+def _weights(config: RepoConfig, query: str) -> dict[str, float]:
+    """Query word -> idf over the whole index (as the research pick): words common in the repo mark few lines."""
+    with IndexStore(config.db_path) as store:
+        n, df = store.count_chunks(), store.document_frequencies(sorted(set(words(query, drop_stopwords=True))))
+    return {t: math.log(1 + (n - d + 0.5) / (d + 0.5)) for t, d in df.items()}
+
+
+def _code(config: RepoConfig, item: ResultItem) -> str:
+    try:
+        rows = (config.repo_root / Path(item.file_path)).read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return item.snippet
+    return "\n".join(rows[item.start_line - 1:item.end_line])
+
+
+def _query_text(query: str) -> str:
+    return query if len(query) <= MAX_QUERY else query[:MAX_QUERY] + "\n[...]"
+
+
+def ask_repository(
+    config: RepoConfig,
+    embedder: Embedder,
+    query: str,
+    *,
+    limit: int = 5,
+    start: Callable[[str], ClaudeProcess] = ClaudeProcess,
+) -> QueryResult:
+    """Search, then let Claude pick and order the best five. Any AI failure returns the plain search results."""
+    if not 1 <= limit <= 5:
+        raise ValueError("ask returns 1 to 5 results")
+    calls: list[ClaudeProcess] = []
+    try:
+        calls = [start(PICK_MODEL), start(ORDER_MODEL)]
+    except AskError as exc:
+        logger.warning("csearch ask: %s; showing plain search results", exc)
+    t0 = time.monotonic()
+    # Searched deeper than CANDIDATES: module chunks and further pieces of a split symbol are dropped below.
+    found = query_repository(config, embedder, query, limit=SEARCH_DEPTH)
+    pool: dict[tuple[str, str], ResultItem] = {}  # one candidate per symbol, no module chunks (as in research F2)
+    for item in found.results:
+        if item.kind != "module":
+            pool.setdefault((item.file_path, item.symbol), item)
+    pool = list(pool.values())[:CANDIDATES]
+    if not calls or len(pool) <= 1:
+        return found.model_copy(update={"results": found.results[:limit]})
+    try:
+        t1 = time.monotonic()
+        texts = [_code(config, item) for item in pool]
+        weight, budget = _weights(config, query), min(6000, MAX_CODE_CHARS // len(pool))
+        body = "\n\n".join(f"### id={i} {item.file_path}:{item.start_line} {item.symbol}\n"
+                           + excerpt(text, PICK_LINES, weight, item.symbol)[:budget]
+                           for i, (item, text) in enumerate(zip(pool, texts, strict=True)))
+        repo = config.repo_root.name
+        picked = parse_best(calls[0].ask(PICK_PROMPT.format(repo=repo, query=_query_text(query), n=len(pool),
+                                                              body=body)), len(pool))
+        t2 = time.monotonic()
+        body = "\n\n".join(f"### id={i} {pool[j].file_path}:{pool[j].start_line} {pool[j].symbol}\n"
+                           + "\n".join(texts[j].splitlines()[:ORDER_LINES])[:MAX_ORDER_CHARS]
+                           for i, j in enumerate(picked))
+        order = parse_best(calls[1].ask(ORDER_PROMPT.format(repo=repo, query=_query_text(query), n=len(picked),
+                                                              body=body)), len(picked))
+        logger.info("csearch ask: search %.1f s, pick %.1f s, order %.1f s", t1 - t0, t2 - t1, time.monotonic() - t2)
+    except AskError as exc:
+        logger.warning("csearch ask: %s; showing plain search results", exc)
+        return found.model_copy(update={"results": found.results[:limit]})
+    finally:
+        for call in calls:
+            call.close()
+    results = [pool[picked[i]].model_copy(update={
+        "rank": rank, "matched_via": ["ai_pick", *pool[picked[i]].matched_via],
+        "explanation": "Chosen by Claude from csearch's top candidates. " + pool[picked[i]].explanation,
+    }) for rank, i in enumerate(order[:limit], start=1)]
+    return found.model_copy(update={"results": results, "no_confident_match": False})

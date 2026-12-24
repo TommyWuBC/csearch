@@ -120,7 +120,9 @@ def ask(q: dict, n: int, model: str, prompt: str | None = None) -> dict:
     try:
         export(q["repo"], q["commit"], d)
         t0 = time.time()
-        out = subprocess.run(["claude", "-p", "--model", model, "--tools", "Read,Grep,Glob", "--output-format", "json",
+        name, _, effort = model.partition("@")  # "sonnet@low": the CLI's --effort level
+        out = subprocess.run(["claude", "-p", "--model", name, *(["--effort", effort] if effort else []),
+                              "--tools", "Read,Grep,Glob", "--output-format", "json",
                               "--no-session-persistence", "--setting-sources", "user", "--",
                               prompt or (LOOKUP if q["set"] == "lookup" else PROMPT).format(query=q["query"])],
                              cwd=d, capture_output=True, text=True, timeout=1500)

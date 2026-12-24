@@ -77,3 +77,22 @@ Written to `pooled_ldev_rejudge_2026-12-06.jsonl` (original `pooled.jsonl` untou
   (the image size behind the 16384, like get_max_image_tokens), PagedAttention.multi_query_kv_attention (applies
   the per-prompt attn_bias: the splitting); reject EditableBuilder._setup_build, EnvManager.get (caller; full
   sources scanned), DocFieldTransformer.
+
+## R90 F1/F2 new ldevc top-1s (2026-12-19, same procedure)
+- accept xarray _chunk_ds (applies `chunks` to one opened file's dataset: why open_mfdataset chunks per file; full
+  source read), llama_index OpenAI (class of gold _prepare_chat_with_tools).
+- uncertain axios defaults.transformRequest (an isFormData(data) check on request data, but serialization, not the
+  let-the-browser-set-Content-Type logic the maintainer links; the asker's screenshot is missing); trl
+  DPOTrainer.concatenated_forward (IRPO is DPO's rpo_alpha, so it is the asked component, but the maintainer and the
+  asker's variable name point at ORPO).
+- reject axios utils export object (data listing), xarray DatasetCoordinates.dims (accessor), poetry
+  IsolatedEnv.install (buffers installer output; the build hooks run with quiet_subprocess_runner in the gold; full
+  sources read), sphinx DocFieldTransformer._transform_step_1 (generic field processing).
+
+## R90 G1/G2 new ldevc top-1s (2026-12-21)
+- accept httpx ByteStream.__iter__ (the yield of the accepted ByteStream). uncertain zustand useStore overload
+  signature (sits on the gold, no body: as jotai useAtomValue). reject Hono.constructor (registers routes; the 404
+  comes from compose's dispatch), llama_index MetadataAwareTextSplitter._get_metadata_str (splitter helper, not where
+  the generator adds metadata).
+- reject vllm SamplingParams.from_optional (E1; constructor that stores the seed; neither use of the seed).
+- R90 O1 (2026-12-24): reject xarray Variable.encoding (the sibling property for encoding, not attrs).

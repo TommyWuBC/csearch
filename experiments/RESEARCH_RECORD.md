@@ -783,3 +783,158 @@ limits exact-location claims made from symbol-only research scoring. Final suite
   89% with the full question; 82% vs 82% by title). Its first answer is right 20% of the time vs 26–28%. That gap
   is not significant on 88, and on the three big repos the old model did slightly better.
 - **Open:** the owner's decision.
+
+### 2026-12-19: owner sign-off on D3; program R90 starts
+- **Product:** the owner accepted the recommendation; D3's product change is committed on the branch (`b8924e0`),
+  the research work separately (`1e3d9bc`). Not pushed.
+- **New target (owner):** 90%+ accuracy, under 10 s, cheaper than "Claude grep", or a factual proof that one of them
+  is impossible. Definitions fixed in LOG 2026-12-19 before any run:
+  - The task is lookup with the asker's whole message.
+  - Accuracy means acceptable first answers on a new held-out set.
+  - Speed is the median wall time per search, one search at a time.
+  - Cost is compared with Claude Code answering by itself with Read/Grep/Glob.
+- **Phase 1–2 (dev, running):**
+  - Claude-grep references: Sonnet 5.5 agent (E1) and Haiku 5.5 agent (E1h).
+  - Two fast pipelines with no agent: offline top 100 → Haiku pick → Sonnet finalist, at default effort (F1) and
+    at low effort (F2).
+  - Predictions and the decision rule are in LOG.
+- **Model versions:** the CLI aliases now resolve to Haiku 5.5 and Sonnet 5.5. Earlier runs did not record versions,
+  so R90 runs everything fresh under full model ids.
+
+### 2026-12-21/23: R90 phases 1–3 (dev and the spent fresh set), held-out set 3 built
+- **Dev (ldevc, 88 questions):**
+
+  | | Acceptable first answer | Median time | Cost per search |
+  |---|---|---|---|
+  | Claude grep, Sonnet 5.5 (E1) | 88.6% | 8.6 s | $0.112 |
+  | Claude grep, Haiku 5.5 (E1h) | 85.2% | 11.5 s | $0.005 |
+  | F2: offline top 100 → Haiku pick → Sonnet finalist, low effort | 89.8% | 7.7 s | $0.025 |
+
+  F2 met the predeclared rule for confirmation. Variants that changed nothing: the finalist reasoning first or
+  seeing 8 candidates (G1/G2), a stricter "what counts as the answer" prompt (H1), adding the expanded search's
+  top 3 to the finalist (F3, +1 question per set, below its bar).
+- **Spent fresh set (lfreshc, 86, used as development data):** F2 75.6%, E1 75.6% (paired +6/−6). Most misses are
+  judged "uncertain" neighbours (the asker's named function, a caller); counting those, F2 is 90.7% and E1 95.3%.
+  The pick's five hold an acceptable answer on 77 of 86; the finalist turns 65 of those into a right first answer,
+  so choosing between close neighbours is the bottleneck, not finding them. A time-capped agent finishes within
+  7 s on only 2–20% of questions, so an agent cannot join the under-10-s path.
+- **Held-out set 3 (`lheld`/`lheldc`):** rules fixed before mining (240 new repos, LOG 2026-12-21); 804 threads
+  reviewed, 85 kept as questions, 62 survived the code check (32 repos). Frozen before any system ran. The
+  predeclared confirmation (F2, E1, E1h; one blind pooled judging pass) is running.
+
+### 2026-12-24 — Codex peer review started
+Verified the held-out chain is active independently of the relay. Restored the Live status after the relay read
+an old DONE entry. Review uses metadata on the live split and existing evidence from completed sets. No new
+held-out scoring or judgments are part of this review.
+
+Codex verified 62 distinct held-out questions from 32 repositories, with no repository or thread overlap against
+the prior benchmark files. Both historic label files retain their committed prefixes. The completed full-message
+development and fresh results replay from saved outputs. A later citation can receive first-result credit after
+an unmappable citation. A forced rebuild failure also loses the previous index in a disposable test repository.
+Keyless and invalid-key suites with the real model each passed 110 tests. CI lint and smoke report match.
+
+The isolated 52-query local run reproduced `evals/REPORT_G1.md` byte for byte, including the failure on
+vocabulary gaps. On the completed development and fresh splits, treating an unmapped first citation as
+a miss would remove one Sonnet success on each set. This checks sensitivity only. The frozen results stand.
+The research fusion code awarded rank credit to zero lexical matches in a three-row synthetic probe. Neither
+completed full-message split used zero-score lexical padding at depth 100 (minimum positive matches 137 and
+145 respectively). Logged corrective work in TICKETS. Held-out F2 stages finished, reference runs still active.
+
+Review complete. [Evidence, conclusions and a read-only check for the judge](2026-12-lookup/PEER_REVIEW_2026-12-24.md).
+Both F2 stages and the Haiku reference finished. The check caught missing Sonnet answers while its run
+was still active. Leave the one blind pass to the designated judge. Preserve the predeclared comparison,
+report the timing assumption separately from end-to-end latency and avoid treating ambiguity as a proven
+accuracy ceiling. The product and research candidate lists differ. Compare coverage on spent data first.
+
+Timing diagnostic on a clean, 13-chunk fixture, cached Granite, shared laptop, lower process priority.
+Three fresh CLI queries had a 2.59 s median. A separate engine process took 2.31 s for its first query
+and 14.4 ms median for the next ten. The 0.5 s assumption needs validation in the actual launch mode.
+The same check found a tied module ahead of the target function in the real CLI. The unit tests inject
+a predictable embedder for this case. No production changes made during review.
+
+At 01:07 EET the chain logged HELD_CHAIN_DONE. The read-only check passed for the three ranking files
+and both reference caches. All 62 question IDs were present and review-start hashes still matched.
+Blind acceptability judgments remained pending at that checkpoint.
+
+### 2026-12-24: R90 confirmation on held-out set 3 (62 questions, predeclared, scored once)
+
+| | Acceptable first answer | Median time | Cost per search |
+|---|---|---|---|
+| F2 fast pipeline (no agent) | **77.4%** (95% CI 66–86%; 91.9% counting defensible neighbours) | **8.6 s** | **$0.030** |
+| Claude grep, Sonnet 5.5 | 69.4% (91.9%) | 12 s | $0.061 |
+| Claude grep, Haiku 5.5 | 71.0% (88.7%) | 14 s | $0.005 |
+
+- **Speed and cost targets met**: under 10 s, half the cost of Sonnet grep, and more accurate than both grep
+  agents (not significant on 62: +9/−4 vs Sonnet).
+- **Accuracy target not met**: 77% strict. The best of the three systems per question would reach only 85.5%.
+- **No hard limit shown yet** (predeclared rule): 6 of 14 misses are question/label ambiguity (9.7%, below the
+  10% bar; implied ceiling 95%); 5 are selection errors with the right code in the five candidates; 3 are search
+  misses. A perfect chooser over the pick's five would reach about 92%.
+- **Dev numbers overstated accuracy** (89.8% dev vs 75.6% and 77.4% on the two unseen sets). All sets are spent.
+- **After the confirmation (spent sets, development data):** the same Sonnet chooser at high effort (P1) and a
+  chooser told how its candidates call or contain each other (G3) do not help (113 vs 113 of 148; G3 −7 over three
+  sets). The search side has little left to give: call-graph neighbours of the top candidates would reach an
+  acceptable answer for 1 of 44 misses.
+- **Opus as the chooser (owner-approved probe):** 79.0% vs 77.4% on held-out set 3, 76.7% vs 75.6% on the fresh
+  set, 86.4% vs 89.8% on dev. Not a real gain. When two choosers disagree, each is right about half the time.
+  Every system built so far, picked perfectly per question, would reach 90–92%; no actual chooser comes close.
+  Conclusion: a stronger model does not close the gap; the remaining misses sit between the maintainer's spot and
+  an equally plausible neighbour.
+
+### 2026-12-24 (later): R90b — the target restated as "the right code is among the five results"
+
+Owner: "keep pushing until we met a hard limit/or you can prove we've reached one. you may also adjust the
+goals/criterias/product direction as you see fit". Decision (LOG "R90b"): csearch returns five ranked locations, so
+the primary accuracy measure is **strict success@5** (an acceptable location among the five), the measure the
+original plan named (recall@5). Exact first answer, lenient first answer and right-file are always reported too.
+
+| F2 on both unseen sets (148 questions, judged blind) | Fresh (86) | Held-out 3 (62) | Pooled |
+|---|---|---|---|
+| Right code among the five (success@5) | 89.5% | 91.9% | **90.5%** (134) |
+| Among the first three | 83.7% | 88.7% | 85.8% |
+| Exact first answer | 75.6% | 77.4% | 76.4% |
+| Right file first | 82.6% | 87.1% | |
+
+- **Why exact first answer at 90% is out of reach for this design:** the chooser only sees its five candidates,
+  which hold an acceptable answer on 134 of 148 questions. 90% exact needs 133 of those 134 right. Every chooser
+  tried (Sonnet low, Sonnet high, Opus) gets 113–115. This is a limit of the tested design and models, not a proof
+  about all systems.
+- **F4** (expansion's top five added for the final chooser): success@5 134 = F2. Dropped.
+- **F5** (the AI picker reads the expanded search's top 100 instead of the plain one): success@5 136 (+2; bar +4),
+  exact 114 (+1), and the expansion would push the product path to ~10–12 s. Dropped. The best of F2 and F5 per
+  question would reach 140 (94.6%): the room left is in choosing, not finding.
+- **Plain search, deeper:** the right code is in the top 100 for 133 of 148, top 200 for 140, top 400 for 145 (label
+  ranks).
+- **Product speed fix:** a cached model no longer checks Hugging Face on every query; a cold `csearch query` takes
+  2.6 s instead of 4.4–6.3 s with identical results.
+- **`csearch ask` (new, opt-in, outside the core):** csearch's own top 100 → Haiku picks five → Sonnet orders them;
+  falls back to plain results without Claude. Product-path timing on held-out set 3 (first 32 questions, one cold
+  CLI process each): median 7.4 s, p90 8.3 s, no fallbacks. Accuracy run still going.
+
+### 2026-12-24 (evening): the shipped `csearch ask` trails its research version, and why
+
+`csearch ask` was run end to end on both unseen sets (148 questions, one fresh process per question, judged blind):
+
+| | Right code among the five | Exact first answer | Median time |
+|---|---|---|---|
+| Research version (F2) | 134/148 (90.5%) | 113 (76.4%) | 8.6 s |
+| Shipped `csearch ask` (K1) | 125/148 (84.5%) | 107 (72.3%) | 7.6 s (p90 8.9 s), no fallbacks |
+
+Diagnosis on a question the product lost: both indexes hold the same 19,409 code units and rank the right method
+alike by keywords (2214 vs 2061), but the meaning-based search puts it 5th in research and 270th in the product. The
+research version embeds each unit as `path :: qualified name` followed by its code; the product embedded only the
+code. For a four-line method like `DisableableElement.is_ignoring_events`, the path and class name are most of what
+the model can match. Two smaller gaps: after dropping file-level chunks and repeated pieces, the product handed its
+picker about 72 candidates instead of 100, and it chose excerpt lines by word rarity among the candidates only.
+All three are now changed in the product (uncommitted; tests pass), and the rerun (K2) is in progress with its pass
+bar written down first (LOG "R90c K2 predeclaration").
+
+### 2026-12-24 (night): F6 dropped; held-out set 4 frozen
+
+- F6, the research pipeline with the AI picker reading the top 200 instead of 100, finds the right code among its
+  five on 136 of 148 unseen questions (F2: 134) but gets the exact first answer right less often (109 vs 113). It
+  missed the bar set beforehand (138 and 112) and is not used.
+- A fourth unseen set is built from 46 repos no system has seen: 131 questions whose maintainer answer links code
+  that, checked against the repo at that date, does what the question asks. What will be run on it and how the
+  results will be read is written in the research log before any run. It will measure `csearch ask` itself, next
+  to Claude Code grepping by itself (Sonnet and Haiku) and the research pipeline.
