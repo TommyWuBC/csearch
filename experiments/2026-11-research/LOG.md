@@ -1964,3 +1964,23 @@ Strict scores, K1 -> K2 (F2 for reference): held success@1 46 -> 48 (48), succes
 >= 107). **K2 adopted** under its predeclared rule (spent sets: dev evidence only; the gain is all on the held set).
 Product for the set-4 run = K2, code at HEAD 1e3d9bc + working-tree src diff sha256[:16] f7d99e5b96e024cf
 (`git diff HEAD -- src | shasum -a 256`); src/csearch/ask.py sha256[:16] 351d23c571be3a6c. No src edits until the run ends.
+**Commit and push (2026-12-25, owner's request).** All work committed and the branch pushed to origin
+(`explore/accuracy-and-ab`, not merged). Before pushing, the branch's unpushed history was rewritten
+(`git filter-branch`) only to replace the cluster account and home path in `remote/*.sbatch` with placeholders;
+every tree is otherwise byte-identical (old tip kept locally as `backup/pre-scrub-2026-12-25`). Hashes changed:
+old 1e3d9bc = new 73f1bb1. The set-4 product code fingerprinted above is exactly `src/` at **af68f53** (tracked-src
+diff 73f1bb1..af68f53 hashes to f7d99e5b96e024cf, ask.py to 351d23c571be3a6c; verified).
+
+**Set-4 extra reporting, fixed before any set-4 judging (2026-12-25 01:10).** Spent-set breakdowns (exploratory,
+`bysize.py` scratch; K2/F2 on lheldc+lfreshc, F2 also ldevc) show no subgroup off the overall rate: success@5 by repo
+size (<3k / 3-10k / >10k units), gold language (py / other) and title type (why / how / is-does-can / other) all sit
+at 83-95% with n 17-110 each. On set 4 these are reported as descriptive only (no subgroup claim without a new set).
+Also reported on set 4, secondary: file@5 (any of the five in a gold file) and lenient success@5 (uncertain counts).
+**Ceiling audit (set 4, after scoring):** for every question no system answers within five (union of K2, F2, E1, E1h,
+strict), read the thread once more and sort it: (a) label problem (gold not the answer a careful reader would give,
+or two equally valid places), (b) search miss (gold not in any system's top 100 / not cited), (c) choice miss. Share
+(a) bounds the strict score any system can be expected to reach on this set.
+Pool misses on the spent sets (K2: 12/148 with no gold/ok unit in the 100 candidates): 8 of 12 have another unit
+from a gold file in the pool; most are behaviour questions whose answer is a mechanism named nowhere in the question
+("Why does training pause after each epoch?" -> InfiniteDataLoader; "Is document search case sensitive?" ->
+TitleContentFilter.filter).
