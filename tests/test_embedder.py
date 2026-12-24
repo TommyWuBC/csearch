@@ -1,9 +1,12 @@
+import os
+
 import pytest
 
 from csearch.core.index.embedder import (
     DEFAULT_LOCAL_MODEL_ID,
     FakeEmbedder,
     LocalEmbedder,
+    embed_query,
 )
 
 
@@ -102,3 +105,60 @@ def test_local_embedder_batches_by_text_size_and_preserves_order() -> None:
 
     assert model.batch_sizes == [16, 4, 1]
     assert vectors == [(1.0,), (2.0,), (3.0,)]
+
+
+def test_single_query_preserves_custom_embedder_and_warm_model(monkeypatch) -> None:
+    import csearch.core.index.embedder as module
+
+    monkeypatch.setattr(module, "_GraniteQueryEncoder", lambda: pytest.fail("unexpected load"))
+    fake = FakeEmbedder()
+    assert embed_query(fake, "text") == fake.embed_texts(["text"])[0]
+    for local in [LocalEmbedder("another-model"), LocalEmbedder(dims=3), LocalEmbedder()]:
+        if local.model_id == DEFAULT_LOCAL_MODEL_ID and local.dims == 384:
+            local._model = object()
+        monkeypatch.setattr(local, "embed_texts", lambda texts: [(42.0,)])
+        assert embed_query(local, "question") == (42.0,)
+
+
+@pytest.mark.parametrize("cached", [False, True])
+def test_missing_or_unrecognized_tokenizer_uses_reference(monkeypatch, tmp_path, cached) -> None:
+    import huggingface_hub
+
+    path = tmp_path / "tokenizer.json"
+    path.write_text("unrecognized")
+    monkeypatch.setattr(
+        huggingface_hub, "try_to_load_from_cache", lambda *a, **kw: str(path) if cached else None
+    )
+    local = LocalEmbedder()
+    monkeypatch.setattr(local, "embed_texts", lambda texts: [(float(len(texts[0])),)])
+    assert embed_query(local, "abc") == (3.0,)
+    assert local._query_encoder is None
+
+
+def test_long_query_reaches_reference_untruncated(monkeypatch) -> None:
+    local = LocalEmbedder()
+    monkeypatch.setattr(local, "embed_texts", lambda texts: [(float(len(texts[0])),)])
+    assert embed_query(local, "a" * 4097) == (4097.0,)
+    assert "_query_encoder" not in vars(local)
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(os.environ.get("CSEARCH_RUN_SLOW") != "1", reason="needs pinned Granite")
+def test_cached_granite_matches_reference_across_attention_windows() -> None:
+    warm, cold = LocalEmbedder(), LocalEmbedder()
+    for text in (
+        "where do we validate the checkout form",
+        "",
+        "  案例\n  café 🚀\t",
+        "a " * 64,
+        "File: views.py, line 12\n" * 20,
+        "a " * 510,
+    ):
+        expected = warm.embed_texts([text])[0]
+        assert embed_query(cold, text) == pytest.approx(expected, abs=1e-4)
+        assert cold._model is None
+    # 511 single-token words plus start and end tokens exceed the fast attention budget.
+    long_text = "a " * 511
+    assert embed_query(cold, long_text) == pytest.approx(warm.embed_texts([long_text])[0], abs=1e-4)
+    assert cold._model is not None
+    assert "_query_encoder" not in vars(cold)

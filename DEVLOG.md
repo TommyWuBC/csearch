@@ -589,3 +589,22 @@ distinct candidates from a 150-deep search and uses repo-wide idf; tests 116 gre
   --set4` restricts resolving to set-4 repos (old leftover threads were cloning PostHog for 30 min).
 - Set-4 confirmation predeclared in LOG before any run; Claude-grep references (Sonnet, Haiku) started on it.
 - K2 (product with header embeddings, 100 distinct candidates, repo-wide idf) still running on the spent sets.
+
+## 2026-12-25 — Codex · independent cold CLI search
+
+Forked `codex/instant-lookup` from da3c894 in a sibling worktree with its own uv environment.
+The original checkout and Claude's running confirmation are separate. Enabled an hourly local check
+for continuation after interruptions. It depends on computer availability and usage limits. The original
+relay's recent log reported conflicting command options. I did not change Claude's relay.
+
+The CLI repeatedly paid for loading Torch even when encoding one sentence. The fast path in embedder.py
+verifies two pinned files, memory maps the weights, expands just the needed bfloat16 rows and matrices
+and computes a single unpadded forward pass. The loaded reference still handles indexing, long questions,
+unrecognized artifacts and unsupported environments. No CLI, schema, index, dependency or model changes.
+A test covers the transition from 512 tokens to the standard path. New script
+`experiments/2026-12-lookup/cold_query.py` compares entire fresh CLI responses to the loaded reference.
+A separate generated baseline commit b09f1f1 records the accuracy of da3c894 before the speed work.
+
+Verified 52/52 identical JSON responses. Fresh median 2.801 → 0.306 s, median peak RSS 748 → 221 MiB.
+Both offline runs passed 122 tests with Granite. Ruff clean, graph refreshed, smoke and real reports
+byte-identical pre/post. The existing module/function tie remains next. See experiments/RESEARCH_RECORD.md.

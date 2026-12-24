@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from csearch.core.index.embedder import Embedder
+from csearch.core.index.embedder import Embedder, embed_query
 from csearch.core.index.lexical import search_bm25
 from csearch.core.index.store import IndexStore
 from csearch.core.search.fuse import RankedCandidate, path_prior
@@ -29,7 +29,7 @@ def retrieve_candidates(
 ) -> RetrievedCandidates:
     """Retrieve dense top-k and lexical top-k candidates for a query."""
 
-    query_vector = embedder.embed_texts([query])[0]
+    query_vector = embed_query(embedder, query)
     dense = [
         RankedCandidate(chunk_id=chunk_id, rank=rank, matched_via="vector")
         for rank, (chunk_id, _distance) in enumerate(

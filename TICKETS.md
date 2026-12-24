@@ -12,6 +12,14 @@ Status legend:
 
 ## Active ticket order
 
+### 2026-12-25 — independent branch · fresh-process offline lookup
+
+Status: `DONE` · 52 paired searches, 306 ms median, identical output · owner-directed work on `codex/instant-lookup`.
+Goal: keep the pinned embedding space and quality while avoiding full model runtime startup for one query.
+Done when fresh-process median falls below 500 ms on a small prebuilt index here, parity checks and both
+harnesses are recorded, a missing accelerator falls back cleanly and keyless tests pass. Expected files:
+embedder.py, tests, benchmark notes and documentation. Risks: I1, I5, I7, I8 and silent numerical drift.
+
 ### 2026-12-24 review — protect the previous index on a forced rebuild
 
 Status: `DONE` (2026-12-24, Claude: rebuilds go to `<db>.rebuild`, swapped in with `os.replace` on success and deleted

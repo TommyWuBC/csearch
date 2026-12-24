@@ -938,3 +938,37 @@ bar written down first (LOG "R90c K2 predeclaration").
   that, checked against the repo at that date, does what the question asks. What will be run on it and how the
   results will be read is written in the research log before any run. It will measure `csearch ask` itself, next
   to Claude Code grepping by itself (Sonnet and Haiku) and the research pipeline.
+
+### 2026-12-25 — Codex independent offline lookup
+
+Separate worktree from da3c894. Test whether one query with the pinned model can bypass the cost of
+importing Torch and Transformers. Target a sub-500 ms median fresh CLI on an indexed small repo with
+matching top-five rankings, lower memory, no new downloads or paid calls. Check the reference vectors,
+the local labeled suites and the fixture. No access to live set 4 for tuning or evaluation.
+
+The key distinction is launch cost versus embedding work. The baseline starts the full framework to
+answer one short question. The branch checks the exact tokenizer and weight digests and uses a short
+single-sequence ModernBERT forward pass with CLS pooling, local and global attention, and a gated
+feedforward layer. Only one matrix is expanded from bfloat16 at a time. Missing files, mismatched
+bytes, unsupported models and long queries stay on the reference path. No extra packages or downloads.
+
+Six initial paired CLI launches on the 13-chunk fixture had a median of 2.843 s before and 0.280 s after.
+The first real-repo run returned identical complete JSON on 52/52 questions against a resident reference.
+A separate in-process comparison at depth 150 also matched on all 52, without invoking Claude.
+Before the final test I chose to alternate the two fresh CLI processes within each question to control
+for system load. Run with a separate copy of the original source from da3c894 and the same uv environment.
+
+Before changing the engine I regenerated the labeled report with the committed da3c894 source. The tracked
+report predates path-name-v1. The actual hybrid top-five counts are 32/52 overall and 1/14 on vocabulary
+gaps. Committed that generated output separately in b09f1f1 to avoid attributing the change to acceleration.
+The smoke report was current. Flask d73fa1c and Requests 611c616. No change to questions or criteria.
+
+Final paired result on this Apple Silicon laptop, cached model, prebuilt copies, alternating order, 52
+distinct questions. Both fresh CLIs and the loaded reference returned identical JSON on every question.
+Wall median 2.801 → 0.306 s (9.15×), p90 3.368 → 0.385 s. Median of per-process peak RSS measured with
+`/usr/bin/time -l` was 748.4 → 220.7 MiB. All new calls finished under 0.5 s. Maximum component difference
+was 4.77e-6. Timings include process start through exit. The laptop was shared. This says nothing about
+index speed, AI call latency or other CPUs. Near ties can still move outside the measured sample.
+Reproduce with `HF_HUB_OFFLINE=1 uv run python experiments/2026-12-lookup/cold_query.py <da3c894 checkout>/src`
+using the same Python environment. The adapter work remains gated. Raw rows in `.work/instant/comparison.json`.
+Final verification passed. Both report files matched the pre-change runs byte for byte. Both real-model test runs passed 122 tests.

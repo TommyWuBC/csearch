@@ -4,6 +4,27 @@
 
 Status: IN_PROGRESS
 
+2026-12-25 • Codex independent offline search • branch `codex/instant-lookup`
+
+- Goal — Improve offline search accuracy while preserving the verified startup and memory improvements.
+  This branch's first milestone is complete. Continue from the next unblocked ticket in this worktree.
+- Isolation — Work only in `/Users/bwu/Repositories/csearch-codex`, forked from da3c894. Claude owns
+  `/Users/bwu/Repositories/csearch`, the AI-assisted `ask` experiment, its timings, and set 4.
+  The pre-fork checkpoint below is historical here. Do not run its commands or touch its artifacts.
+- Done so far — Fresh process speed milestone complete. 52/52 JSON matches, median 2.801 to 0.306 s,
+  median peak RSS 748 to 221 MiB. Warm reference and depth-150 checks also matched. Keyless and invalid-key
+  suites both passed 122 tests, Ruff clean, both harnesses byte-identical before and after. Graphify updated.
+  Baseline b09f1f1 corrects the old report. G1 fails at 1/14 on vocabulary gaps.
+- Next — Fix the real first-result acceptance case in TICKETS. Reproduce with
+  `HF_HUB_OFFLINE=1 uv run --frozen csearch query "parse configuration from environment" --repo .work/instant/fixture --json`.
+  The module ties the intended function on fused rank. Test a general tie rule on both harnesses and
+  a fresh CLI. Keep the new inference path, leave the frozen labels alone and commit locally only.
+- Running jobs — None. Hourly continuation enabled. The last verification ended in VERIFIED.
+  Inspect `tail .work/instant/verify.log` and `tail .work/instant/comparison.log` for evidence.
+- Waiting on user — Nothing.
+
+### Historical parent checkpoint (belongs to Claude's separate checkout)
+
 2026-12-24 (late night) • Claude • K2 adopted; product (K2) running on set 4; F2/E1/E1h on set 4 done
 
 - Owner (2026-12-24): "keep pushing until we met a hard limit/or you can prove we've reached one. you may also
