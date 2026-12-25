@@ -1670,3 +1670,131 @@
 {"id": "modelcontextprotocol__python-sdk-i344~c", "unit": "src/mcp/server/streamable_http.py:StreamableHTTPServerTransport.__init__", "ok": false}
 {"id": "porsager__postgres-i858~c", "unit": "cjs/src/types.js:handleValue", "ok": false}
 {"id": "porsager__postgres-i858~c", "unit": "cjs/src/types.js:inferType", "ok": false}
+{"id": "Future-House__paper-qa-d803~c", "unit": "paperqa/readers.py:chunk_pdf", "ok": false, "uncertain": true}
+{"id": "Future-House__paper-qa-i1172~c", "unit": "src/paperqa/agents/search.py:fetch_kwargs_from_manifest", "ok": false, "uncertain": true}
+{"id": "Future-House__paper-qa-i677~c", "unit": "paperqa/agents/main.py:run_fake_agent", "ok": false, "uncertain": true}
+{"id": "LMCache__LMCache-i167~c", "unit": "lmcache/cache_engine.py:LMCacheEngine._prefix_hash", "ok": false, "uncertain": true}
+{"id": "LMCache__LMCache-i167~c", "unit": "lmcache/cache_engine.py:LMCacheEngine._hash", "ok": false, "uncertain": true}
+{"id": "NomicFoundation__hardhat-i3633~c", "unit": "packages/hardhat-core/src/internal/hardhat-network/stack-traces/consoleLogger.ts:ConsoleLogger._collectExecutionLogs", "ok": false, "uncertain": true}
+{"id": "NomicFoundation__hardhat-i3633~c", "unit": "packages/hardhat-core/src/internal/hardhat-network/stack-traces/consoleLogger.ts:ConsoleLogger", "ok": false, "uncertain": true}
+{"id": "WhiskeySockets__Baileys-i1441~c", "unit": "src/Utils/process-message.ts:processMessage", "ok": false, "uncertain": true}
+{"id": "autogluon__autogluon-d3382~c", "unit": "timeseries/src/autogluon/timeseries/learner.py:TimeSeriesLearner.predict", "ok": false}
+{"id": "autogluon__autogluon-d3529~c", "unit": "core/src/autogluon/core/models/greedy_ensemble/ensemble_selection.py:EnsembleSelection._fit", "ok": true}
+{"id": "autogluon__autogluon-d3529~c", "unit": "core/src/autogluon/core/models/greedy_ensemble/ensemble_selection.py:EnsembleSelection._calculate_weights", "ok": true}
+{"id": "autogluon__autogluon-d3675~c", "unit": "multimodal/src/autogluon/multimodal/utils/data.py:split_train_tuning_data", "ok": false, "uncertain": true}
+{"id": "autogluon__autogluon-d4947~c", "unit": "core/src/autogluon/core/models/greedy_ensemble/ensemble_selection.py:EnsembleSelection._calculate_weights", "ok": true}
+{"id": "davidjerleke__embla-carousel-d1247~c", "unit": "packages/embla-carousel-svelte/src/components/emblaCarouselSvelte.ts:emblaCarouselSvelte", "ok": false, "uncertain": true}
+{"id": "electron-userland__electron-builder-i7619~c", "unit": "packages/app-builder-lib/src/winPackager.ts:WinPackager.shouldSignFile", "ok": false, "uncertain": true}
+{"id": "electron-userland__electron-builder-i9312~c", "unit": "packages/app-builder-lib/src/toolsets/windows.ts:getMakeNsisPath", "ok": false, "uncertain": true}
+{"id": "fail2ban__fail2ban-d3821~c", "unit": "fail2ban/server/jail.py:Jail.restoreCurrentBans", "ok": false, "uncertain": true}
+{"id": "fail2ban__fail2ban-d3872~c", "unit": "fail2ban/server/actions.py:Actions.add", "ok": false, "uncertain": true}
+{"id": "giampaolo__psutil-i2334~c", "unit": "psutil/_pslinux.py:Process.exe", "ok": false, "uncertain": true}
+{"id": "graphdeco-inria__gaussian-splatting-i352~c", "unit": "scene/gaussian_model.py:GaussianModel.get_rotation", "ok": false}
+{"id": "jumpserver__jumpserver-i11678~c", "unit": "apps/terminal/permissions.py:IsSessionAssignee", "ok": false, "uncertain": true}
+{"id": "jumpserver__jumpserver-i14422~c", "unit": "apps/users/api/user.py:UserViewSet.bulk_remove", "ok": false, "uncertain": true}
+{"id": "jumpserver__jumpserver-i15829~c", "unit": "apps/terminal/utils/components.py:ComputeLoadUtil._compute_system_stat_status", "ok": false, "uncertain": true}
+{"id": "leeoniya__uPlot-i1007~c", "unit": "src/uPlot.js:addSeries", "ok": true}
+{"id": "livekit__agents-i2779~c", "unit": "livekit-agents/livekit/agents/voice/events.py:UserInputTranscribedEvent", "ok": false, "uncertain": true}
+{"id": "ljharb__qs-i500~c", "unit": "lib/parse.js:normalizeParseOptions", "ok": false, "uncertain": true}
+{"id": "lllyasviel__Fooocus-d3211~c", "unit": "modules/async_worker.py:worker", "ok": false, "uncertain": true}
+{"id": "lllyasviel__Fooocus-i2834~c", "unit": "modules/patch.py:patched_sampling_function", "ok": false, "uncertain": true}
+{"id": "modelscope__ms-swift-i1851~c", "unit": "swift/llm/utils/template.py:Internvl2Template._encode", "ok": false}
+{"id": "modelscope__ms-swift-i1851~c", "unit": "swift/llm/utils/template.py:InternvlTemplate", "ok": false}
+{"id": "modelscope__ms-swift-i4940~c", "unit": "swift/llm/template/base.py:Template._preprocess_inputs", "ok": false, "uncertain": true}
+{"id": "modelscope__ms-swift-i9801~c", "unit": "swift/trainers/patcher.py:add_train_message", "ok": false, "uncertain": true}
+{"id": "neoclide__coc.nvim-d5353~c", "unit": "src/language-client/diagnostic.ts:DiagnosticRequestor.pullWorkspaceAsync", "ok": false, "uncertain": true}
+{"id": "neoclide__coc.nvim-d5353~c", "unit": "src/language-client/diagnostic.ts:DiagnosticRequestor.pullWorkspace", "ok": false}
+{"id": "nicolargo__glances-i2426~c", "unit": "glances/plugins/processlist/model.py:PluginModel._get_process_curses_vms", "ok": false, "uncertain": true}
+{"id": "prowler-cloud__prowler-d2362~c", "unit": "prowler/providers/aws/services/ecr/ecr_service.py:ECR.__get_repository_lifecycle_policy__", "ok": false, "uncertain": true}
+{"id": "resend__react-email-d1956~c", "unit": "packages/preview-server/src/components/send.tsx:Send", "ok": false, "uncertain": true}
+{"id": "searxng__searxng-d2669~c", "unit": "searx/webadapter.py:get_search_query_from_webapp", "ok": false, "uncertain": true}
+{"id": "searxng__searxng-d4654~c", "unit": "searx/utils.py:gen_useragent", "ok": true}
+{"id": "searxng__searxng-d6952~c", "unit": "searx/valkeylib.py:incr_counter", "ok": false, "uncertain": true}
+{"id": "searxng__searxng-d6952~c", "unit": "searx/valkeydb.py:initialize", "ok": false}
+{"id": "searxng__searxng-i2993~c", "unit": "searx/botdetection/ip_limit.py:filter_request", "ok": true}
+{"id": "state-spaces__mamba-i410~c", "unit": "mamba_ssm/modules/mamba_simple.py:Mamba.forward", "ok": false, "uncertain": true}
+{"id": "streamlink__streamlink-d5361~c", "unit": "src/streamlink/stream/dash.py:DASHStreamWriter.write", "ok": false, "uncertain": true}
+{"id": "ymcui__Chinese-LLaMA-Alpaca-i749~c", "unit": "scripts/training/build_dataset.py:build_instruction_dataset", "ok": false, "uncertain": true}
+{"id": "yt-dlp__yt-dlp-i14788~c", "unit": "yt_dlp/utils/_utils.py:sanitize_filename", "ok": false, "uncertain": true}
+{"id": "yt-dlp__yt-dlp-i15188~c", "unit": "yt_dlp/extractor/tiktok.py:TikTokBaseIE._parse_aweme_video_app", "ok": true}
+{"id": "yt-dlp__yt-dlp-i9815~c", "unit": "yt_dlp/extractor/youtube.py:YoutubeIE.extract_id", "ok": false, "uncertain": true}
+{"id": "Future-House__paper-qa-i677~c", "unit": "paperqa/settings.py:AgentSettings", "ok": false, "uncertain": true}
+{"id": "Future-House__paper-qa-i677~c", "unit": "paperqa/agents/tools.py:PaperSearch", "ok": false}
+{"id": "LMCache__LMCache-i167~c", "unit": "lmcache/blend/retriever.py:SPTBlendRetriever.new_request", "ok": false, "uncertain": true}
+{"id": "LMCache__LMCache-i167~c", "unit": "lmcache/blend/executor.py:CacheBlendImpl.blend", "ok": false}
+{"id": "electron-userland__electron-builder-i7619~c", "unit": "packages/app-builder-lib/src/winPackager.ts:WinPackager.sign", "ok": false, "uncertain": true}
+{"id": "electron-userland__electron-builder-i9312~c", "unit": "packages/app-builder-lib/src/toolsets/windows.ts:nsisChecksums", "ok": false, "uncertain": true}
+{"id": "electron-userland__electron-builder-i9312~c", "unit": "packages/app-builder-lib/src/toolsets/windows.ts:getNsisBundlePath", "ok": false, "uncertain": true}
+{"id": "electron-userland__electron-builder-i9312~c", "unit": "packages/app-builder-lib/src/toolsets/windows.ts:getLegacyNsisBin", "ok": false, "uncertain": true}
+{"id": "fail2ban__fail2ban-d3821~c", "unit": "fail2ban/server/actions.py:Actions.__checkBan", "ok": false}
+{"id": "fail2ban__fail2ban-d3821~c", "unit": "fail2ban/server/database.py:Fail2BanDb.getCurrentBans", "ok": true}
+{"id": "fail2ban__fail2ban-d3872~c", "unit": "fail2ban/server/actions.py:Actions", "ok": false}
+{"id": "fail2ban__fail2ban-d3872~c", "unit": "fail2ban/server/actions.py:Actions.reload", "ok": false, "uncertain": true}
+{"id": "fail2ban__fail2ban-d3872~c", "unit": "fail2ban/server/action.py:ActionBase", "ok": false, "uncertain": true}
+{"id": "fail2ban__fail2ban-d3872~c", "unit": "fail2ban/server/actions.py:Actions._load_python_module", "ok": false, "uncertain": true}
+{"id": "jumpserver__jumpserver-i11678~c", "unit": "apps/terminal/permissions.py:IsSessionAssignee.has_permission", "ok": false, "uncertain": true}
+{"id": "jumpserver__jumpserver-i11678~c", "unit": "apps/terminal/permissions.py:IsSessionAssignee.has_object_permission", "ok": false, "uncertain": true}
+{"id": "jumpserver__jumpserver-i11678~c", "unit": "apps/terminal/api/session/session.py:SessionViewSet.filter_queryset", "ok": false}
+{"id": "livekit__agents-i2779~c", "unit": "livekit-agents/livekit/agents/voice/room_io/room_io.py:RoomIO._on_user_input_transcribed", "ok": false}
+{"id": "livekit__agents-i2779~c", "unit": "livekit-agents/livekit/agents/voice/agent_activity.py:AgentActivity.on_final_transcript", "ok": false, "uncertain": true}
+{"id": "livekit__agents-i2779~c", "unit": "livekit-agents/livekit/agents/voice/agent_activity.py:AgentActivity.on_interim_transcript", "ok": false, "uncertain": true}
+{"id": "livekit__agents-i2779~c", "unit": "livekit-agents/livekit/agents/voice/agent_activity.py:AgentActivity._on_input_audio_transcription_completed", "ok": false}
+{"id": "lllyasviel__Fooocus-i2834~c", "unit": "ldm_patched/modules/samplers.py:sampling_function", "ok": false, "uncertain": true}
+{"id": "lllyasviel__Fooocus-i2834~c", "unit": "ldm_patched/modules/samplers.py:calc_cond_uncond_batch", "ok": false}
+{"id": "lllyasviel__Fooocus-i2834~c", "unit": "modules/patch.py:compute_cfg", "ok": false}
+{"id": "lllyasviel__Fooocus-i2834~c", "unit": "ldm_patched/unipc/uni_pc.py:model_wrapper", "ok": false}
+{"id": "modelscope__ms-swift-i1851~c", "unit": "swift/llm/utils/template.py:Template.training_context._pre_forward_hook", "ok": false, "uncertain": true}
+{"id": "modelscope__ms-swift-i1851~c", "unit": "swift/llm/utils/template.py:Internvl2Template", "ok": false}
+{"id": "modelscope__ms-swift-i1851~c", "unit": "swift/llm/utils/model.py:get_model_tokenizer_internvl", "ok": false}
+{"id": "modelscope__ms-swift-i1851~c", "unit": "swift/llm/utils/template.py:InternvlTemplate._post_encode", "ok": false, "uncertain": true}
+{"id": "modelscope__ms-swift-i4940~c", "unit": "swift/llm/template/base.py:Template._load_image", "ok": false}
+{"id": "modelscope__ms-swift-i4940~c", "unit": "swift/llm/template/vision_utils.py:_build_transform", "ok": false}
+{"id": "modelscope__ms-swift-i4940~c", "unit": "swift/trainers/rlhf_trainer/dpo_trainer.py:DPOTrainer", "ok": false}
+{"id": "modelscope__ms-swift-i4940~c", "unit": "swift/llm/template/vision_utils.py:rescale_image", "ok": false, "uncertain": true}
+{"id": "modelscope__ms-swift-i9801~c", "unit": "swift/megatron/callbacks/print.py:PrintCallback.on_log", "ok": false, "uncertain": true}
+{"id": "neoclide__coc.nvim-d5353~c", "unit": "src/language-client/diagnostic.ts:DiagnosticRequestor.createProvider", "ok": false, "uncertain": true}
+{"id": "neoclide__coc.nvim-d5353~c", "unit": "src/language-client/diagnostic.ts:DiagnosticFeatureProviderImpl.constructor", "ok": false}
+{"id": "neoclide__coc.nvim-d5353~c", "unit": "src/language-client/diagnostic.ts:DiagnosticRequestor.constructor", "ok": false}
+{"id": "nicolargo__glances-i2426~c", "unit": "glances/plugins/processlist/model.py:PluginModel.__msg_curse_header", "ok": false}
+{"id": "nicolargo__glances-i2426~c", "unit": "glances/plugins/processlist/model.py:PluginModel.get_process_curses_data", "ok": false}
+{"id": "nicolargo__glances-i2426~c", "unit": "glances/plugins/processlist/model.py:PluginModel", "ok": false}
+{"id": "nicolargo__glances-i2426~c", "unit": "glances/plugins/processlist/model.py:PluginModel._get_process_curses_rss", "ok": false, "uncertain": true}
+{"id": "searxng__searxng-d6952~c", "unit": "searx/limiter.py:initialize", "ok": false, "uncertain": true}
+{"id": "searxng__searxng-d6952~c", "unit": "searx/valkeylib.py:incr_sliding_window", "ok": false, "uncertain": true}
+{"id": "searxng__searxng-d6952~c", "unit": "searx/botdetection/link_token.py:ping", "ok": true}
+{"id": "searxng__searxng-d6952~c", "unit": "searx/limiter.py:is_installed", "ok": false}
+{"id": "state-spaces__mamba-i410~c", "unit": "mamba_ssm/ops/selective_scan_interface.py:mamba_inner_fn", "ok": false}
+{"id": "state-spaces__mamba-i410~c", "unit": "mamba_ssm/modules/mamba_simple.py:Mamba.step", "ok": false, "uncertain": true}
+{"id": "state-spaces__mamba-i410~c", "unit": "mamba_ssm/ops/selective_scan_interface.py:selective_scan_ref", "ok": false, "uncertain": true}
+{"id": "state-spaces__mamba-i410~c", "unit": "mamba_ssm/modules/mamba_simple.py:Mamba", "ok": false, "uncertain": true}
+{"id": "streamlink__streamlink-d5361~c", "unit": "src/streamlink/stream/segmented.py:SegmentedStreamReader.__init__", "ok": false, "uncertain": true}
+{"id": "streamlink__streamlink-d5361~c", "unit": "src/streamlink/stream/dash.py:DASHStreamReader", "ok": false, "uncertain": true}
+{"id": "streamlink__streamlink-d5361~c", "unit": "src/streamlink/stream/segmented.py:SegmentedStreamReader", "ok": false, "uncertain": true}
+{"id": "streamlink__streamlink-d5361~c", "unit": "src/streamlink/stream/segmented.py:SegmentedStreamWriter", "ok": false, "uncertain": true}
+{"id": "yt-dlp__yt-dlp-i14788~c", "unit": "yt_dlp/YoutubeDL.py:YoutubeDL.prepare_outtmpl.filename_sanitizer", "ok": true}
+{"id": "yt-dlp__yt-dlp-i9815~c", "unit": "yt_dlp/extractor/common.py:InfoExtractor._match_valid_url", "ok": false}
+{"id": "yt-dlp__yt-dlp-i9815~c", "unit": "yt_dlp/extractor/youtube.py:YoutubeYtBeIE", "ok": false}
+{"id": "yt-dlp__yt-dlp-i9815~c", "unit": "yt_dlp/utils/_utils.py:sanitize_url", "ok": false}
+{"id": "yt-dlp__yt-dlp-i9815~c", "unit": "yt_dlp/extractor/youtube.py:YoutubeIE", "ok": false, "uncertain": true}
+{"id": "WhiskeySockets__Baileys-i1441~c", "unit": "src/Utils/process-message.ts:decryptPollVote", "ok": false, "uncertain": true}
+{"id": "electron-userland__electron-builder-i7619~c", "unit": "packages/app-builder-lib/src/winPackager.ts:WinPackager.signApp", "ok": false, "uncertain": true}
+{"id": "electron-userland__electron-builder-i9312~c", "unit": "packages/app-builder-lib/src/targets/nsis/NsisTarget.ts:NsisTarget.executeMakensis", "ok": false}
+{"id": "electron-userland__electron-builder-i9312~c", "unit": "packages/app-builder-lib/src/toolsets/windows.ts:getNsisElevatePath", "ok": false}
+{"id": "fail2ban__fail2ban-d3872~c", "unit": "fail2ban/server/action.py:ActionBase.__init__", "ok": false, "uncertain": true}
+{"id": "fail2ban__fail2ban-d3872~c", "unit": "fail2ban/server/actions.py:Actions.stopActions", "ok": false}
+{"id": "jumpserver__jumpserver-i14422~c", "unit": "apps/users/api/user.py:UserViewSet.remove", "ok": false, "uncertain": true}
+{"id": "lllyasviel__Fooocus-d3211~c", "unit": "modules/flags.py:Performance.steps_uov", "ok": false, "uncertain": true}
+{"id": "lllyasviel__Fooocus-d3211~c", "unit": "modules/upscaler.py:perform_upscale", "ok": false}
+{"id": "lllyasviel__Fooocus-d3211~c", "unit": "modules/config.py:downloading_upscale_model", "ok": false}
+{"id": "modelscope__ms-swift-i4940~c", "unit": "swift/trainers/rlhf_trainer/rlhf_mixin.py:RLHFTrainerMixin.compute_loss", "ok": false}
+{"id": "modelscope__ms-swift-i4940~c", "unit": "swift/plugin/loss.py:register_loss_func", "ok": false}
+{"id": "neoclide__coc.nvim-d5353~c", "unit": "src/language-client/diagnostic.ts:DiagnosticFeature", "ok": false}
+{"id": "nicolargo__glances-i2426~c", "unit": "glances/processes.py:GlancesProcesses.update", "ok": false, "uncertain": true}
+{"id": "prowler-cloud__prowler-d2362~c", "unit": "prowler/providers/aws/services/ecr/ecr_service.py:ECR.__describe_registries_and_repositories__", "ok": false}
+{"id": "prowler-cloud__prowler-d2362~c", "unit": "prowler/providers/aws/services/ecr/ecr_repositories_lifecycle_policy_enabled/ecr_repositories_lifecycle_policy_enabled.py:ecr_repositories_lifecycle_policy_enabled", "ok": false, "uncertain": true}
+{"id": "resend__react-email-d1956~c", "unit": "apps/web/src/app/api/send/test/route.ts:POST", "ok": true}
+{"id": "searxng__searxng-d6952~c", "unit": "searx/botdetection/ip_limit.py:filter_request", "ok": false, "uncertain": true}
+{"id": "state-spaces__mamba-i410~c", "unit": "mamba_ssm/ops/selective_scan_interface.py:mamba_inner_ref", "ok": false, "uncertain": true}
+{"id": "state-spaces__mamba-i410~c", "unit": "mamba_ssm/ops/selective_scan_interface.py:MambaInnerFn", "ok": false}
+{"id": "streamlink__streamlink-d5361~c", "unit": "src/streamlink/stream/segmented.py:SegmentedStreamWriter.write", "ok": false}
+{"id": "ymcui__Chinese-LLaMA-Alpaca-i749~c", "unit": "scripts/training/build_dataset.py:DataCollatorForSupervisedDataset", "ok": false}

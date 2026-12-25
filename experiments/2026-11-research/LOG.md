@@ -2119,3 +2119,26 @@ Predictions: K3 success@5 86-93%, median 8.5-9.5 s, cost $0.045-0.055; E1 $0.06-
 with no commit/file at the thread date, module-only links, examples, tests, configs/locale tables, workarounds and
 links that do not answer the question as asked. Product code for the K3 run: `src/csearch` tree 59985e2bcea2720a638c47f3c6b44aa5020a2562 (commit
 3117af6; unchanged since). Wilson half-width at n=73, p=0.9: about +-7 points.
+
+**Set-5 result (2026-12-25; held-out, read by the predeclared rule).** 73 questions, 36 repos, one blind pooled
+judging pass over K3 and E1 (top-1 cards 48 units; K3 ranks 58; E1 ranks 22; notes in `held_judging_notes.md`
+conventions; uncertain counts as wrong).
+
+| | success@1 | success@3 | success@5 (95% CI) | median wall | mean cost |
+|---|---|---|---|---|---|
+| K3 (`csearch ask`, product path, cold process) | 45 (61.6%) | 58 | **63/73 = 86.3%** (77-92%) | **8.98 s** (p90 12.1) | **$0.048** |
+| E1 (Claude Code grep, Sonnet) | 41 (56.2%) | 56 | 61/73 = 83.6% (73-90%) | 8 s | $0.109 |
+
+Reading: (1) accuracy NOT met (86.3% < 90.0%; would need 66/73); (2) speed met; (3) cost met (2.3x cheaper than
+E1). K3 beats E1 at every k (paired success@5: both 59, K3 only 4, E1 only 2, neither 8; not significant).
+Agent timeouts 0, fallbacks 0. Prediction (86-93%) held at its low end. Lenient@5 (uncertain counted ok) is 73/73
+for both systems: every miss returned a defensible neighbour.
+Search pool coverage (gold among `ask`'s 100 search candidates, agent excluded): 60/73 (82%), lower than sets 1-4.
+Ceiling audit of K3's 10 misses: doubtful label 5 (fail2ban `load_python_module` is the maintainer's guess; Fooocus
+cfg=1 speed-up is per-step in `patched_sampling_function`, which K3 returned, not the one-off CLIP skip in `worker`;
+glances `_get_process_curses_vms/rss` apply `auto_unit` to memory_info[1]/[0]; ms-swift `rescale_image` by
+max_pixels; livekit gold is a workaround, not the event); granularity 3 (returned the class/container or direct
+caller of the gold: coc.nvim `createProvider`, mamba `Mamba`, yt-dlp `YoutubeIE`; gold ranked 0 and 5 in the search
+pool for mamba and coc and was dropped by pick/vote); real miss 2 (ms-swift forward entry `compute_loss` not found;
+streamlink `FFMPEGMuxer` at pool rank 16 not picked, E1 found it). With granularity misses counted, 66/73 = 90.4%.
+Set 5 is now spent (dev data).

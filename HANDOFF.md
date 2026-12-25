@@ -12,16 +12,9 @@ Status: IN_PROGRESS
   = 91.0% -> PASSES; cost $0.047-0.051 vs E1 $0.053-0.119; median max-wall 8.7-8.9 s (LOG).
 - K3 = product `csearch ask`: K2 + lean agent in parallel (30 s cap), merged by vote (src/csearch/ask.py,
   commits 21d0525, 3117af6). Tests 118 passed; core stays AI-free. ask_eval RUN=k3 uses full git snapshots.
-- SET 5 (held-out, frozen predeclaration in LOG "Set-5 predeclaration (2026-12-25 ...)", commit afdf0c9):
-  607 threads mined, pass q kept 103, pass a -> 73 questions / 36 repos (lset5c built, LOG). Running: step 2
-  (`RUN=k3 ... run lset5c`, log .work/lookup/ask_s5.log; resumable).
-  NEXT (exact):
-  1. When resolve ends: pass a (gold review) like set 4 (`fresh_review.py --set=set5` / resolve cards), then
-     `resolve.py bench set5` and `context.py set5` -> lset5c.
-  2. `RUN=k3 nice uv run python 2026-12-lookup/ask_eval.py run lset5c` (sequential, cold) then `export` + `time`.
-  3. E1: `agent.py model=claude-sonnet-5-5 per_set=<n> split=lset5c workers=3` (after K3, for clean timing).
-  4. Blind pooled judging (top-1 cards, then ranks per config; judge each batch before the next), topk 1/3/5,
-     K3 cost from logged $; apply the predeclared reading; ceiling audit; write up. Commit locally only.
+- SET 5 RESULT (LOG "Set-5 result"): K3 success@5 63/73 = 86.3% (CI 77-92), @1 45; median 8.98 s; $0.048.
+  E1 61/73, @1 41, $0.109. Accuracy target missed; speed + cost met. Ceiling audit: 5 doubtful labels, 3
+  granularity (class/caller of gold), 2 real misses. All 5 sets spent. Next: see LOG for the next accuracy idea.
 - Local commits after da3c894 are NOT pushed (576dd73..afdf0c9 + this). Push/merge needs the owner's OK.
 
 - Owner (2026-12-24): "keep pushing until we met a hard limit/or you can prove we've reached one. you may also

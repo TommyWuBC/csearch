@@ -596,3 +596,10 @@ distinct candidates from a 150-deep search and uses repo-wide idf; tests 116 gre
 - `pool.py`: agent configs (E1/E1h/A3) now expose their 2nd–5th cited units as `name#k`.
 - `pick.py k=`: pick more than 5 (default prompt unchanged). P10 running on the spent sets.
 - `mine.py --set=set5`: set-5 repo sample (500, seed 20261225, `set5_repos.txt`); mining running.
+
+## 2026-12-25 (evening) — Claude
+- `csearch ask` gained the lean search agent and vote (src/csearch/ask.py; tests 118 green); T279 passed on spent sets.
+- Set 5 built (73 questions / 36 repos), K3 product run (cold processes, full snapshots) and E1 run, judged blind.
+  K3 86.3% success@5 (E1 83.6%), 8.98 s median, $0.048 (E1 $0.109). Accuracy target missed; speed and cost met.
+- `pool.py` CONFIGS: T, K3. `ask_eval.py` RUN=k3 (full snapshots, cost/timeout logging). `resolve.py`/`fresh_review.py`
+  /`context.py`: set-5 flags.

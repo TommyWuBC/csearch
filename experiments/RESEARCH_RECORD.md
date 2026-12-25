@@ -960,3 +960,24 @@ would link; defensible neighbours count as wrong):
   choice of five, not the search. That is the next thing to fix ("P10": the cheap model keeps ten, the stronger one
   chooses five), with a fifth unseen set being mined to confirm whatever passes.
 - `ask` is strongest on "where/what" questions (96%) and weakest on "why" questions (69%; Sonnet grep 84%).
+
+### 2026-12-25 (evening): held-out set 5 — the new `csearch ask` beats Claude grep, is fast and cheap, but stops at 86%
+
+What changed in the product: `csearch ask` now runs a small, locked-down Claude Code search agent (Sonnet, read-only
+tools, no user settings) next to its own search and AI pick, and merges the two lists by vote. On the four spent
+sets this combination reached 91.0% (254 of 279), so it was tested on a fifth unseen set built for it: 73 questions
+from 36 repos, rules and pass marks written down before any system ran.
+
+| | Right code among the five | Exact first answer | Median time | Cost per search |
+|---|---|---|---|---|
+| `csearch ask` (new) | 63 (86.3%, 95% range 77-92%) | 45 (61.6%) | 9.0 s | $0.048 |
+| Claude Code grep, Sonnet | 61 (83.6%) | 41 (56.2%) | 8 s | $0.109 |
+
+- Speed (under 10 s) and cost (cheaper than Claude grep, here by 2.3x) are met on unseen data.
+- Accuracy is not: 86.3% against 90%. The 4-point gap between the spent sets (91%) and fresh data repeats what set 4
+  showed; tuned numbers overstate fresh accuracy by about that much.
+- Of the 10 misses, 5 have a doubtful expected answer (the system returned a place at least as good), 3 returned
+  the class or function directly around the expected one, and 2 are real misses. Every miss returned a defensible
+  neighbour. Counting the 3 near-misses, 90.4%.
+- Claude grep has the same profile (83.6% strict, every miss a defensible neighbour). Neither the product nor the
+  reference gets past the high 80s on strict scoring of unseen questions.
