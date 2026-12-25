@@ -219,24 +219,7 @@ def query_repository(
             stored = store.get_chunk(hit.chunk_id)
             if stored is None:
                 continue
-            chunk = stored.chunk
-            results.append(
-                ResultItem(
-                    rank=rank,
-                    file_path=chunk.file_path,
-                    start_line=chunk.start_line,
-                    end_line=chunk.end_line,
-                    kind=chunk.kind,
-                    symbol=chunk.name,
-                    language=language_for_path(chunk.file_path),
-                    score=round(hit.score, 6),
-                    matched_via=hit.matched_via,
-                    explanation=explain_match(hit.matched_via),
-                    snippet=_snippet(chunk.text),
-                    open=_open_commands(config, chunk.file_path, chunk.start_line),
-                    related=[],
-                )
-            )
+            results.append(chunk_result(config, stored.chunk, rank=rank, score=hit.score, matched_via=hit.matched_via))
 
         stale_files = count_stale_files(
             store,
@@ -380,6 +363,26 @@ class IndexNotFoundError(RuntimeError):
     def __init__(self, db_path: Path) -> None:
         self.db_path = db_path
         super().__init__(f"no csearch index found at {db_path}; run `csearch index` first")
+
+
+def chunk_result(config: RepoConfig, chunk: Chunk, *, rank: int, score: float, matched_via: list[str]) -> ResultItem:
+    """One stored chunk as a result item of the v1 schema."""
+
+    return ResultItem(
+        rank=rank,
+        file_path=chunk.file_path,
+        start_line=chunk.start_line,
+        end_line=chunk.end_line,
+        kind=chunk.kind,
+        symbol=chunk.name,
+        language=language_for_path(chunk.file_path),
+        score=round(score, 6),
+        matched_via=matched_via,
+        explanation=explain_match(matched_via),
+        snippet=_snippet(chunk.text),
+        open=_open_commands(config, chunk.file_path, chunk.start_line),
+        related=[],
+    )
 
 
 def _snippet(text: str) -> str:

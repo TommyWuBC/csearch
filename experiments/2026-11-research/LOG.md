@@ -2090,3 +2090,13 @@ questions; T is checked on all three unseen-origin spent sets. Run E1L on lfresh
 model=claude-sonnet-5-5 per_set=<n> split=<s> workers=3 lean=1`), build T = vote(E1L, K2) per split, judge blind,
 pooled. Bar to build T into `ask` and confirm on set 5: T success@5 >= 251/279 (90.0%) pooled, cost < E1 on each
 set, median wall < 10 s. Prediction: K2 240 -> T 249-255.
+**T279 result (2026-12-25; blind pooled judging, 0 unjudged misses; spent sets, dev evidence): PASSES.** E1L on
+lfreshc 77/86, lheldc 52/62 (set 4 110/131). T = vote(E1L, K2), agent first: lfreshc **80/86**, lheldc **58/62**,
+lset4c **116/131** -> **254/279 = 91.0%** (bar 251; K2 alone 72+58+110 = 240 = 86.0%). Cost per search (product =
+F2's cached Haiku pick + Sonnet finalist, as before; E1L measured): lfreshc $0.047 vs E1 $0.053, lheldc $0.049 vs
+E1 $0.061, lset4c $0.051 vs E1 $0.119 -> below E1 on every set (margin 14% on lfreshc). Median max(K2 wall, E1L
+wall): 8.9 / 8.7 / 8.7 s (p90 11.4-11.9). E1 (Sonnet grep) success@5 on the same sets: 79 (4 unjudged), 55 (3
+unjudged), 111. Caveats: the 279 are spent (E1L's prompt/settings were not tuned on them, but T's design came from
+set-4 combos); the cost margin vs E1 depends on E1's fixed context, which was smaller on fresh/held runs.
+Next (as predeclared): build T into `csearch ask` (lean agent in parallel with search + pick + order, then vote;
+core untouched) and confirm on held-out set 5 with a reading written before any set-5 output.
