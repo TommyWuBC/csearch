@@ -22,7 +22,7 @@ Status: IN_PROGRESS
      (`cards lset4c 1000000 T`), score `topk lset4c T 5`. Bar 2: >= 118/131, cost K2+E1L < $0.119 (~$0.051 ok),
      median max(K2 wall, E1L wall) < 10 s (per-question walls: ask jsonl `wall_s`, agent cache `wall`).
   3. If both pass: build into `ask` (parallel lean agent + vote; core stays AI-free) and confirm on set 5.
-- Running: `mine.py --set=set5` (both windows; GitHub only) -> `.work/lookup/candidates.set5*.jsonl`, logs
+- DONE (set-5 mining finished, 607 candidate threads in candidates.set5*.jsonl): `mine.py --set=set5` (both windows; GitHub only) -> `.work/lookup/candidates.set5*.jsonl`, logs
   `mine_set5.log` / `mine_set5_old.log` (ends with MINE_OLD_DONE). Then pass q/a via `fresh_review.py` (may need a
   `--set=set5` flag like set4).
 - Uncommitted: LOG/pooled.jsonl judgments after f8005fd (commit locally; no push without the owner's OK).
