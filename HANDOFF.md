@@ -4,20 +4,28 @@
 
 Status: IN_PROGRESS
 
-2026-12-25 • Claude • set 4 SCORED (product misses 90% on unseen; speed and cost met); P10 + set-5 mining running
+2026-12-25 (morning) • Claude • stopped at 98% usage; E1L (lean Sonnet agent) done on set 4, judging in progress
 
-- SET-4 RESULT (LOG "2026-12-25 R90b set-4 result"): product K2 success@5 110/131 = 84.0% (bar 118 -> misses),
-  acc@1 83, median 7.84 s, ~$0.026/search; E1 (Sonnet grep) 111 / 88 / 9 s / $0.119; F2 109 / 86; E1h 104 / 72.
-  Lenient@5 K2 96.2%. Union of the four 125/131. Ceiling audit: 4 label problems, 0 search misses, 2 choice misses
-  -> labels cap ~97%; 90% NOT shown impossible. Gap is the Haiku pick (pool has the right code on 123, five on 110).
-  All four sets (ldevc, lfreshc, lheldc, lset4c) are now spent.
-- Running (background): `chains/r90_p10_chain.sh` (P10: Haiku pick of 10 -> Sonnet chooses 5; predeclared in LOG,
-  bar success@5 >= 250/279 and acc@1 >= 197 on lfreshc+lheldc+lset4c; log `.work/lookup/r90_p10_chain.log`).
-  `mine.py --set=set5` (500 new repos, `set5_repos.txt`, rule in LOG; GitHub only) -> `candidates.set5*.jsonl`.
-- Next: judge P10's new units blind (`pool.py` needs a P10 entry like F2: pick=r90-p10-fin), score, apply the bar.
-  If it passes: port to `ask` (pick 10, order chooses 5), build set 5 (pass q/a with `fresh_review.py --set=set5`,
-  may need the flag added), predeclare, run product + E1. Uncommitted: pool.py agent ranks, pick.py `k=`, mine.py
-  set 5, LOG.
+- SET-4 RESULT (LOG "2026-12-25 R90b set-4 result"): product K2 success@5 110/131 = 84.0% (misses 90%), median
+  7.84 s, ~$0.026; E1 111 / $0.119; F2 109; E1h 104. Union 125/131; labels cap ~97%. All 4 sets now spent.
+- Dev experiments since (LOG, all on lfreshc+lheldc+lset4c = 279; F2 = 243 success@5): P10 (pick 10 -> Sonnet
+  picks 5) 239 FAIL; V2 (shuffled 2nd pick + vote) 242 FAIL. Offline: vote K2+E1 = 118/131 on set 4 (90.1%) but
+  E1 always-on costs > E1. Escalation rules 250-253/279 (set 4 only 113).
+- E1L (lean Sonnet agent: short system prompt, no settings/MCP; `agent.py lean=1`), predeclared in LOG before
+  output: DONE on lset4c: $0.025/search (E1 $0.119), median 7.3 s, p90 11.9 s, gold-only acc@5 0.79 (E1 0.82).
+  Top-1 cards judged (1 ok, 5 uncertain). NEXT (exact):
+  1. `cd experiments; uv run python 2026-12-lookup/pool.py cards lset4c 1000000 E1L` -> judge ranks
+     (`pool.py judge "<ok codes>" "<uncertain codes>"`), then `pool.py topk lset4c E1L 5` (bar 1: >= 108 and cost
+     <= $0.060 -> cost passes).
+  2. T = vote(E1L five, K2 five), E1L first (`2026-11-research/vote.py merge`); write rows {id, top:[5]} to
+     `.work/runs/vote-t.lset4c.json`, add `"T": "vote-t"` to pool.py CONFIGS, judge any unjudged T units
+     (`cards lset4c 1000000 T`), score `topk lset4c T 5`. Bar 2: >= 118/131, cost K2+E1L < $0.119 (~$0.051 ok),
+     median max(K2 wall, E1L wall) < 10 s (per-question walls: ask jsonl `wall_s`, agent cache `wall`).
+  3. If both pass: build into `ask` (parallel lean agent + vote; core stays AI-free) and confirm on set 5.
+- Running: `mine.py --set=set5` (both windows; GitHub only) -> `.work/lookup/candidates.set5*.jsonl`, logs
+  `mine_set5.log` / `mine_set5_old.log` (ends with MINE_OLD_DONE). Then pass q/a via `fresh_review.py` (may need a
+  `--set=set5` flag like set4).
+- Uncommitted: LOG/pooled.jsonl judgments after f8005fd (commit locally; no push without the owner's OK).
 
 - Owner (2026-12-24): "keep pushing until we met a hard limit/or you can prove we've reached one. you may also
   adjust the goals/criterias/product direction as you see fit ... autopilot".

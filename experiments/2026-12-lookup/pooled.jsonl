@@ -1603,3 +1603,9 @@
 {"id": "heyform__heyform-d89~c", "unit": "packages/webapp/src/consts/formSettings.ts:FORM_LOCALES_OPTIONS", "ok": false}
 {"id": "quarto-dev__quarto-cli-d12037~c", "unit": "src/project/types/website/website.ts:formatExtras", "ok": false}
 {"id": "sindresorhus__eslint-plugin-unicorn-i2442~c", "unit": "rules/no-new-array.js:problem.fix", "ok": true}
+{"id": "GoogleChrome__lighthouse-d15622~c", "unit": "core/scoring.js:ReportScoring.scoreAllCategories", "ok": false, "uncertain": true}
+{"id": "bluesky-social__atproto-d3694~c", "unit": "packages/lexicon/src/validators/complex.ts:object", "ok": false, "uncertain": true}
+{"id": "graphile__crystal-i2162~c", "unit": "graphile-build/graphile-build-pg/src/plugins/PgAttributesPlugin.ts:_attributeName", "ok": true}
+{"id": "quarto-dev__quarto-cli-d10556~c", "unit": "src/core/dart-sass.ts:dartCompile", "ok": false, "uncertain": true}
+{"id": "serengil__deepface-i766~c", "unit": "deepface/commons/distance.py:findCosineDistance", "ok": false, "uncertain": true}
+{"id": "sindresorhus__eslint-plugin-unicorn-i2613~c", "unit": "rules/prefer-code-point.js:create", "ok": false, "uncertain": true}
