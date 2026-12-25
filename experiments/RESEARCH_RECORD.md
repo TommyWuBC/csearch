@@ -1144,3 +1144,31 @@ were Flowise, Axolotl, Whisper and Ultralytics, with no losses. First place gain
 one (Jotai 1 → 3). Title gains shared two of the four questions. Five distinct repos gained across
 both forms. Axolotl hit an enclosing class. These few post-hoc observations justify a separate
 test. They do not establish a general improvement. Keep the shipped prior.
+
+### 2026-12-25 — Codex · repository-disjoint check of the entry-file exception
+
+Start at f2ecc54. The old lookup manifests contain 88 ldev pairs (27 repos) plus 89 ltest titles
+(42 more). All 69 repositories are disjoint by case-folded owner/name from the 73 that suggested
+the exception. All question manifests and local Git directories are present. This is earlier work
+used elsewhere, not a new blind benchmark. Keep the archived questions exactly as stored. No new
+full messages, predictions from an external service, or set 4 access. Estimate workload from sizes
+without looking at any rankings.
+
+Before scoring, counted paths and labels. No ldev answer is in a 0.6 file. Only four ltest
+questions have one (Kedro, Socket.IO, Vite, Next.js). Raising only those non-module candidates
+cannot improve the first relevant rank when every relevant weight stays fixed. Others can lose.
+The incremental workload estimate from old chunk counts was ~2M chunks. Freeze a cost-limited
+check on **every snapshot of at most 200 manifest files** (37 questions, 14 repos, 25 also
+have messages), plus the two remaining opportunities above that cutoff as separate stress cases.
+This covers all four possible gains and samples potential losses. Report the two forms separately.
+Use production depth 40, native candidates, existing span matching, the exact discovery exception
+and no other interventions. Compare paired gains and losses at one and five, count affected repos
+and check enclosing classes. No exclusion based on ranks. Do not extrapolate sampled losses.
+
+All selected inputs fit the single-query backend (maximum 413 tokens and 1,340 characters).
+Preflight on the four candidate snapshots using RepoWalker and chunk_file found each labeled
+method/function at the exact archived lines. For Kedro there is also an enclosing class.
+For Socket.IO both class windows overlap only part of the method. For Next.js one overlaps
+part, one encloses the whole method. Vite has only the matching function. Count strict enclosure
+separately and disclose partial class matches. The largest snapshot, Next.js, is 83,428 chunks
+from 14,808 walked files. Probe in .work/entry/scope.py, output scope.log.

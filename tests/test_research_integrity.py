@@ -102,6 +102,62 @@ def test_evidence_fails_on_prefix_drift_or_partial_data(fusion_audit, captured, 
         fusion_audit.evidence_pairs()
 
 
+def test_entry_transfer_tracks_enclosing_hits_and_displaced_answers(fusion_audit, captured):
+    rows = [dict(c, lexical=c["vector"]) for c in captured["6"] if "vector" in c]
+    rows[0].update(file="pkg/__init__.py", kind="class", start_line=1, end_line=100)
+    q = dict(id="test", repo="sample", gold=[dict(file="pkg/__init__.py", start=10, end=15)])
+    score = fusion_audit.entry_score(q, rows)
+    assert score["exposed"] and score["changed"]
+    assert score["shipped"] == (6, "enclosing class")
+    assert score["lifted"] == (1, "enclosing class")
+    rows[0]["end_line"] = 12
+    assert fusion_audit.entry_score(q, rows)["lifted"] == (1, "partial class")
+    rows[0]["end_line"] = 100
+    q["gold"].append(dict(file="pkg/__init__.py", start=1, end=100))
+    assert fusion_audit.entry_score(q, rows)["lifted"] == (1, "class")
+    q["gold"] = [dict(file="main.py", start=6, end=6)]
+    displaced = fusion_audit.entry_score(q, rows)
+    assert displaced["shipped"][0] == 5 and displaced["lifted"][0] == 6
+    with pytest.raises(ValueError, match="incomplete vector"):
+        fusion_audit.entry_score(q, rows[:-1])
+
+
+def test_entry_report_rejects_stale_pairs_and_counts_both_directions(
+    fusion_audit, captured, tmp_path, monkeypatch, capsys,
+):
+    rows = [dict(c, lexical=c["vector"]) for c in captured["6"] if "vector" in c]
+    rows[0].update(file="index.ts")
+    plan = []
+    for name, path, line in (("gain", "index.ts", 1), ("loss", "main.py", 6)):
+        forms = [dict(id=name, repo=name, split="ltest", gold=[dict(file=path, start=line, end=line)])]
+        plan.append(("small", name == "gain", None, forms))
+        (tmp_path / f"{name}.json").write_text(json.dumps(dict(forms=forms, legs=[rows])))
+    monkeypatch.setattr(fusion_audit, "entry_plan", lambda _: plan)
+    monkeypatch.setattr(fusion_audit, "ENTRY", tmp_path)
+    fusion_audit.entry_report(None)
+    assert "| small | ltest | 2 | 2 | 2 | 2 | 5 | 1 → 1 | 1 | 1 | 1 | 1 |" in capsys.readouterr().out
+    forms[0]["repo"] = "stale"
+    with pytest.raises(ValueError, match="stale capture"):
+        fusion_audit.entry_report(None)
+
+
+def test_entry_plan_rejects_overlap_and_mismatched_context(fusion_audit, tmp_path, monkeypatch):
+    discovery = [dict(message=dict(repo=f"Old/{i}")) for i in range(73)]
+    monkeypatch.setattr(fusion_audit, "evidence_pairs", lambda: discovery)
+    bench = tmp_path / "bench"
+    bench.mkdir()
+    titles = [dict(id=str(i), repo="OLD/0", split="ldev" if i < 88 else "ltest",
+                   gold=[dict(file="main.py")], commit="a", query="sample") for i in range(177)]
+    msg = dict(titles[0], id="0~c", split="ldevc", commit="b")
+    (bench / "lookup_ctx.jsonl").write_text(json.dumps(msg))
+    (bench / "lookup.jsonl").write_text("\n".join(map(json.dumps, titles)))
+    with pytest.raises(ValueError, match="ineligible"):
+        fusion_audit.entry_plan(tmp_path)
+    discovery[0]["message"]["repo"] = "Other/0"
+    with pytest.raises(ValueError, match="mismatched pair"):
+        fusion_audit.entry_plan(tmp_path)
+
+
 @pytest.fixture
 def lookup_rerank(research):
     path = Path(__file__).parents[1] / "experiments/2026-12-lookup/rerank.py"

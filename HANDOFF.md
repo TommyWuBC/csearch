@@ -10,9 +10,9 @@ Status: IN_PROGRESS
 - Isolation — Work only in `/Users/bwu/Repositories/csearch-codex`, forked from da3c894. Claude owns
   `/Users/bwu/Repositories/csearch`, the AI-assisted `ask` experiment, its timings, and set 4.
   The pre-fork checkpoint below is historical here. Do not run its commands or touch its artifacts.
-- Done so far — Completed offline evidence audit. Entry-file exception gained 4/148 top-five hits but lost one first position. Diagnostic only, no default change. 143 tests passed twice, Ruff and Graphify update clean. All 200 source captures unchanged. See experiments/2026-12-lookup/FUSION_EVIDENCE.md.
-- Next — Next independent pass, check `python3 scripts/relay.py status`, Graphify and TICKETS.md. Run `uv run --frozen python experiments/2026-12-lookup/fusion_audit.py evidence --jsonl` for the discovery repos. Test the frozen entry-file control on disjoint spent lookup data if available. Preserve `.work/rank/native/` and Claude's live experiment.
-- Running jobs — None. Evidence and local outputs under `.work/evidence/`.
+- Done so far — All four eligible labels have exact method/function chunks. Scope, scoring and frozen selection in experiments/RESEARCH_RECORD.md. Eight focused tests, both previous audit reports byte-identical, offline suites 146 passed twice (unset and dummy keys). Ruff and Graphify update passed. Worker progressing.
+- Next — Check `grep -c '^saved ' .work/entry/collect.log`. After 39 saves run `uv run --frozen python experiments/2026-12-lookup/fusion_audit.py entry-report ../csearch/experiments/2026-11-research/.work > .work/entry/report.md`. Cross-check counts and record results, DEVLOG and TICKETS. No product change.
+- Running jobs — PID 74488, `nice -n 15 env -u OPENAI_API_KEY -u ANTHROPIC_API_KEY -u VOYAGE_API_KEY CSEARCH_RUN_SLOW=1 HF_HUB_OFFLINE=1 UV_OFFLINE=1 uv run --frozen python experiments/2026-12-lookup/fusion_audit.py entry-collect ../csearch/experiments/2026-11-research/.work >> .work/entry/collect.log 2>&1`. Check `tail .work/entry/collect.log; ps -p 74488`. Resume with same command, skips complete repos, rebuilds partial repo.
 - Waiting on user — Nothing.
 
 ### Historical parent checkpoint (belongs to Claude's separate checkout)

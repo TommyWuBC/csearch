@@ -4,6 +4,8 @@ From the project root with the prior research cache and model available:
   HF_HUB_OFFLINE=1 uv run python experiments/2026-12-lookup/fusion_audit.py collect <research .work>
   uv run python experiments/2026-12-lookup/fusion_audit.py report
   uv run python experiments/2026-12-lookup/fusion_audit.py evidence [--jsonl]
+  HF_HUB_OFFLINE=1 uv run python experiments/2026-12-lookup/fusion_audit.py entry-collect <research .work>
+  uv run python experiments/2026-12-lookup/fusion_audit.py entry-report <research .work>
 
 Use a fresh output directory when the code, model, or input data changes.
 """
@@ -225,19 +227,23 @@ def report():
                   f"| {wins} | {losses} | {_compute_metrics(ranks).mrr:.3f} | {deep} |")
 
 
+def _check_legs(q, rows, depth):
+    if len({c["id"] for c in rows}) != len(rows) or any(
+        "vector" not in c and "lexical" not in c for c in rows
+    ):
+        raise ValueError(f"invalid candidates for {q['id']}")
+    for key in ("vector", "lexical"):
+        ranks = sorted(c[key] for c in rows if key in c)
+        expected = depth if key == "vector" else min(depth, len(ranks))
+        if ranks != list(range(1, expected + 1)):
+            raise ValueError(f"incomplete {key} ranks for {q['id']}")
+
+
 def _verified_lists(q):
     """Ensure the deep replay only adds ranks. IDs must still refer to the same chunk."""
     shallow, deep = q[str(TOP_K_PER_LEG)], q[str(SEARCH_DEPTH)]
     for rows, depth in ((shallow, TOP_K_PER_LEG), (deep, SEARCH_DEPTH)):
-        if len({c["id"] for c in rows}) != len(rows) or any(
-            "vector" not in c and "lexical" not in c for c in rows
-        ):
-            raise ValueError(f"invalid candidates for {q['id']}")
-        for key in ("vector", "lexical"):
-            ranks = sorted(c[key] for c in rows if key in c)
-            expected = depth if key == "vector" else min(depth, len(ranks))
-            if ranks != list(range(1, expected + 1)):
-                raise ValueError(f"incomplete {key} ranks for {q['id']}")
+        _check_legs(q, rows, depth)
     prefix = {}
     for row in deep:
         c = row.copy()
@@ -251,16 +257,22 @@ def _verified_lists(q):
     return shallow, {c["id"]: c for c in deep}
 
 
+def _entry_orders(rows):
+    weights = {c["id"]: path_prior(c["file"]) for c in rows}
+    ids = [h.chunk_id for h in _fuse(rows, weights)]
+    lifted = weights.copy()
+    for c in rows:
+        if weights[c["id"]] == 0.6 and c["kind"] != "module":
+            lifted[c["id"]] = 1.0
+    neutral = [h.chunk_id for h in _fuse(rows, lifted)]
+    return ids, neutral, weights, weights != lifted
+
+
 def evidence(q):
     """Diagnose one query. Rank every list without labels, then score by span overlap."""
     rows, deep = _verified_lists(q)
-    weights = {c["id"]: path_prior(c["file"]) for c in rows}
-    ids = [h.chunk_id for h in _fuse(rows, weights)]
+    ids, neutral, weights, _ = _entry_orders(rows)
     restored = [h.chunk_id for h in _fuse([deep[i] for i in ids], weights)]
-    for c in rows:
-        if weights[c["id"]] == 0.6 and c["kind"] != "module":
-            weights[c["id"]] = 1.0
-    neutral = [h.chunk_id for h in _fuse(rows, weights)]
 
     def distinct(*keys):
         kept = {}
@@ -384,6 +396,163 @@ def evidence_report(pairs):
                   f"| {len(set(wins))} | {len(set(losses))} |")
 
 
+ENTRY = ROOT / ".work/entry/candidates"
+
+
+def entry_plan(source):
+    """Fix membership before ranking. Keep both forms attached to their original snapshot."""
+    discovery = {p["message"]["repo"].casefold() for p in evidence_pairs()}
+
+    def read(name):
+        return [json.loads(s) for s in (source / "bench" / f"{name}.jsonl").read_text().splitlines()]
+
+    titles = read("lookup")
+    messages = [q for q in read("lookup_ctx") if q["split"] == "ldevc"]
+    ctx = {q["id"]: q for q in messages}
+    if (len(discovery) != 73 or Counter(q["split"] for q in titles) != {"ldev": 88, "ltest": 89}
+            or len({q["id"] for q in titles}) != len(titles) or len(ctx) != len(messages)):
+        raise ValueError("unexpected archive counts or duplicate questions")
+    plan = []
+    for t in titles:
+        if t["repo"].casefold() in discovery or not t["gold"] or Path(t["id"]).name != t["id"]:
+            raise ValueError(f"ineligible question {t['id']}")
+        forms = [t]
+        if t["split"] == "ldev":
+            full = ctx.pop(t["id"] + "~c", None)
+            if (not full or any(full[k] != t[k] for k in ("repo", "commit", "gold"))
+                    or not full["query"].startswith(t["query"])):
+                raise ValueError(f"mismatched pair {t['id']}")
+            forms.append(full)
+        snap = source / "snap" / t["repo"].replace("/", "__") / (t["commit"] + ".json")
+        size = len(json.loads(snap.read_text()))
+        possible = any(path_prior(g["file"]) == 0.6 for g in t["gold"])
+        group = "small" if size <= 200 else "stress" if possible else "excluded"
+        plan.append((group, possible, snap, forms))
+    if (ctx or len({t["repo"].casefold() for t in titles}) != 69
+            or Counter(a for a, _, _, _ in plan) != {"small": 37, "stress": 2, "excluded": 138}
+            or Counter(forms[0]["split"] for _, p, _, forms in plan if p) != {"ltest": 4}):
+        raise ValueError("incomplete archive or changed cohort")
+    return plan
+
+
+def entry_collect(source):
+    from product_eval import sync
+    import lib
+
+    lib.REPOS = source / "repos"
+    ENTRY.mkdir(parents=True, exist_ok=True)
+    indexer, encoder = LocalEmbedder(), LocalEmbedder()
+    todo = [item for item in entry_plan(source) if item[0] != "excluded"]
+    todo.sort(key=lambda item: (item[0], item[3][0]["repo"].casefold(), item[3][0]["created"]))
+    for repo, group in groupby(todo, lambda item: item[3][0]["repo"]):
+        # A partial repo needs its full history. Chunk IDs can break exact ties.
+        jobs = [(ENTRY / (forms[0]["id"] + ".json"), snap, forms) for _, _, snap, forms in group]
+        if all(path.is_file() for path, _, _ in jobs):
+            continue
+        with tempfile.TemporaryDirectory(dir=ENTRY) as tmp:
+            tree, have = Path(tmp), {}
+            config = RepoConfig(repo_root=tree)
+            for path, snap, forms in jobs:
+                print("start", path.stem, flush=True)
+                have = sync(repo, tree, json.loads(snap.read_text()), have)
+                stats = index_repository(config, indexer)
+                with IndexStore(config.db_path) as db:
+                    legs = [capture(db, encoder, q["query"], TOP_K_PER_LEG) for q in forms]
+                tmpfile = path.with_suffix(".tmp")
+                tmpfile.write_text(json.dumps(dict(forms=forms, legs=legs)))
+                tmpfile.replace(path)
+                print("saved", path.stem, stats.chunks_embedded, flush=True)
+
+
+def entry_score(q, rows):
+    _check_legs(q, rows, TOP_K_PER_LEG)
+    baseline, lifted, _, exposed = _entry_orders(rows)
+    by_id = {c["id"]: RankedSpan(c["file"], c["start_line"], c["end_line"], c["symbol"])
+             for c in rows}
+    kinds = {c["id"]: c["kind"] for c in rows}
+    gold = tuple(ExpectedSpan(g["file"], g["start"], g["end"]) for g in q["gold"])
+
+    def first(order):
+        rank = _first_relevant_rank([by_id[i] for i in order], gold)
+        if rank is None:
+            return None, "absent"
+        cid = order[rank - 1]
+        span = by_id[cid]
+        kind = kinds[cid]
+        matching = [g for g in gold if _first_relevant_rank([span], (g,))]
+        if kind == "class" and not any((span.start_line, span.end_line) ==
+                                       (g.start_line, g.end_line) for g in matching):
+            encloses = all(span.start_line <= g.start_line and span.end_line >= g.end_line
+                           for g in matching)
+            kind = "enclosing class" if encloses else "partial class"
+        return rank, kind
+
+    return dict(repo=q["repo"], exposed=exposed, changed=baseline[:5] != lifted[:5],
+                shipped=first(baseline), lifted=first(lifted))
+
+
+def entry_report(source):
+    plan = entry_plan(source)
+    groups = defaultdict(list)
+    opportunities = []
+    for group, possible, _, forms in plan:
+        if group == "excluded":
+            continue
+        data = json.loads((ENTRY / (forms[0]["id"] + ".json")).read_text())
+        if data["forms"] != forms:
+            raise ValueError(f"stale capture for {forms[0]['id']}")
+        for q, legs in zip(forms, data["legs"], strict=True):
+            row = entry_score(q, legs)
+            groups[group, q["split"]].append(row)
+            if possible:
+                opportunities.append((group, row))
+
+    print("# Does lifting the entry-file penalty transfer?\n")
+    print("Generated with `fusion_audit.py entry-report <research .work>`. Historical questions")
+    print("were used in earlier research. No repository name overlaps the discovery set.")
+    print("Small includes every snapshot with at most 200 files in its source manifest.")
+    print("Stress adds only larger snapshots with an answer in a file weighted 0.6.")
+    print("Rows are separate. ldevc repeats ldev with context. ltest has titles only.\n")
+    print("| Group | Form | Questions | Repos | Eligible labels | Scored |")
+    print("|---|---|---:|---:|---:|---:|")
+    for tag in ("ldev", "ldevc", "ltest"):
+        qs = [(p, q) for _, p, _, forms in plan for q in forms if q["split"] == tag]
+        scored = sum(len(rows) for (_, split), rows in groups.items() if split == tag)
+        print(f"| Archive | {tag} | {len(qs)} | {len({q['repo'] for _, q in qs})} "
+              f"| {sum(p for p, _ in qs)} | {scored} |")
+    print("\nIdentical top 40 per leg. Only non-module weights of 0.6 become 1.")
+    print("Exposed means any such candidate. Changed means the ordered top five changed.")
+    print("Counts use the first overlapping span. Enclosing means that first hit is a class")
+    print("strictly containing all matching labels. Partial counts other non-exact class hits.")
+    print("Pairs show shipped → lifted.\n")
+    print("| Group | Form | N | Repos | Exposed | Changed | Cutoff | Hits | Gained | Lost "
+          "| Repos gained | Repos lost | Enclosing | Partial |")
+    print("|---|---|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---|---|")
+    for (group, tag), rows in sorted(groups.items()):
+        for cutoff in (1, 5):
+            def hits(key):
+                return {i for i, r in enumerate(rows) if r[key][0] and r[key][0] <= cutoff}
+
+            before, after = hits("shipped"), hits("lifted")
+            wins, losses = after - before, before - after
+            old = Counter(rows[i]["shipped"][1] for i in before)
+            new = Counter(rows[i]["lifted"][1] for i in after)
+            print(f"| {group} | {tag} | {len(rows)} | {len({r['repo'] for r in rows})} "
+                  f"| {sum(r['exposed'] for r in rows)} | {sum(r['changed'] for r in rows)} "
+                  f"| {cutoff} | {len(before)} → {len(after)} | {len(wins)} | {len(losses)} "
+                  f"| {len({rows[i]['repo'] for i in wins})} | {len({rows[i]['repo'] for i in losses})} "
+                  f"| {old['enclosing class']} → {new['enclosing class']} "
+                  f"| {old['partial class']} → {new['partial class']} |")
+    print("\n## All titles with a potentially eligible answer\n")
+    print("| Group | Repo | Shipped rank | First match | Lifted rank | First match |")
+    print("|---|---|---:|---|---:|---|")
+    for group, r in opportunities:
+        a, b = r["shipped"], r["lifted"]
+        print(f"| {group} | {r['repo']} | {a[0] or '–'} | {a[1]} | {b[0] or '–'} | {b[1]} |")
+    print("\nIncreasing only non-answer scores cannot improve the first answer's rank.")
+    print("This bounds possible gains in the archive. Additional losses remain unmeasured.")
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["report"]:
         report()
@@ -394,5 +563,9 @@ if __name__ == "__main__":
             print(json.dumps(pair))
     elif len(sys.argv) == 3 and sys.argv[1] == "collect":
         collect(Path(sys.argv[2]).resolve(strict=True))
+    elif len(sys.argv) == 3 and sys.argv[1] == "entry-collect":
+        entry_collect(Path(sys.argv[2]).resolve(strict=True))
+    elif len(sys.argv) == 3 and sys.argv[1] == "entry-report":
+        entry_report(Path(sys.argv[2]).resolve(strict=True))
     else:
         raise SystemExit(__doc__)
