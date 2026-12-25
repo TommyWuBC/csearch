@@ -4,28 +4,24 @@
 
 Status: IN_PROGRESS
 
-2026-12-25 (morning) • Claude • stopped at 98% usage; E1L (lean Sonnet agent) done on set 4, judging in progress
+2026-12-25 (evening) • Claude • K3 product built (local commits); set-5 code resolve running
 
-- SET-4 RESULT (LOG "2026-12-25 R90b set-4 result"): product K2 success@5 110/131 = 84.0% (misses 90%), median
-  7.84 s, ~$0.026; E1 111 / $0.119; F2 109; E1h 104. Union 125/131; labels cap ~97%. All 4 sets now spent.
-- Dev experiments since (LOG, all on lfreshc+lheldc+lset4c = 279; F2 = 243 success@5): P10 (pick 10 -> Sonnet
-  picks 5) 239 FAIL; V2 (shuffled 2nd pick + vote) 242 FAIL. Offline: vote K2+E1 = 118/131 on set 4 (90.1%) but
-  E1 always-on costs > E1. Escalation rules 250-253/279 (set 4 only 113).
-- E1L (lean Sonnet agent: short system prompt, no settings/MCP; `agent.py lean=1`), predeclared in LOG before
-  output: DONE on lset4c: $0.025/search (E1 $0.119), median 7.3 s, p90 11.9 s, gold-only acc@5 0.79 (E1 0.82).
-  Top-1 cards judged (1 ok, 5 uncertain). NEXT (exact):
-  1. `cd experiments; uv run python 2026-12-lookup/pool.py cards lset4c 1000000 E1L` -> judge ranks
-     (`pool.py judge "<ok codes>" "<uncertain codes>"`), then `pool.py topk lset4c E1L 5` (bar 1: >= 108 and cost
-     <= $0.060 -> cost passes).
-  2. T = vote(E1L five, K2 five), E1L first (`2026-11-research/vote.py merge`); write rows {id, top:[5]} to
-     `.work/runs/vote-t.lset4c.json`, add `"T": "vote-t"` to pool.py CONFIGS, judge any unjudged T units
-     (`cards lset4c 1000000 T`), score `topk lset4c T 5`. Bar 2: >= 118/131, cost K2+E1L < $0.119 (~$0.051 ok),
-     median max(K2 wall, E1L wall) < 10 s (per-question walls: ask jsonl `wall_s`, agent cache `wall`).
-  3. If both pass: build into `ask` (parallel lean agent + vote; core stays AI-free) and confirm on set 5.
-- DONE (set-5 mining finished, 607 candidate threads in candidates.set5*.jsonl): `mine.py --set=set5` (both windows; GitHub only) -> `.work/lookup/candidates.set5*.jsonl`, logs
-  `mine_set5.log` / `mine_set5_old.log` (ends with MINE_OLD_DONE). Then pass q/a via `fresh_review.py` (may need a
-  `--set=set5` flag like set4).
-- Uncommitted: LOG/pooled.jsonl judgments after f8005fd (commit locally; no push without the owner's OK).
+- SET-4 RESULT (LOG "2026-12-25 R90b set-4 result"): K2 success@5 110/131 = 84.0%; E1 111 / $0.119. All 4 sets spent.
+- E1L (lean Sonnet agent) set 4: success@5 110/131, $0.025, median 7.3 s. T = vote(E1L five, K2 five), agent first:
+  set 4 116/131 (bar 118 missed by 2). T279 (predeclared): lfreshc 80/86, lheldc 58/62, lset4c 116 = 254/279
+  = 91.0% -> PASSES; cost $0.047-0.051 vs E1 $0.053-0.119; median max-wall 8.7-8.9 s (LOG).
+- K3 = product `csearch ask`: K2 + lean agent in parallel (30 s cap), merged by vote (src/csearch/ask.py,
+  commits 21d0525, 3117af6). Tests 118 passed; core stays AI-free. ask_eval RUN=k3 uses full git snapshots.
+- SET 5 (held-out, frozen predeclaration in LOG "Set-5 predeclaration (2026-12-25 ...)", commit afdf0c9):
+  607 threads mined, pass q kept 103. Running: `resolve.py --kept --set5` (bg; log .work/lookup/resolve_set5.log).
+  NEXT (exact):
+  1. When resolve ends: pass a (gold review) like set 4 (`fresh_review.py --set=set5` / resolve cards), then
+     `resolve.py bench set5` and `context.py set5` -> lset5c.
+  2. `RUN=k3 nice uv run python 2026-12-lookup/ask_eval.py run lset5c` (sequential, cold) then `export` + `time`.
+  3. E1: `agent.py model=claude-sonnet-5-5 per_set=<n> split=lset5c workers=3` (after K3, for clean timing).
+  4. Blind pooled judging (top-1 cards, then ranks per config; judge each batch before the next), topk 1/3/5,
+     K3 cost from logged $; apply the predeclared reading; ceiling audit; write up. Commit locally only.
+- Local commits after da3c894 are NOT pushed (576dd73..afdf0c9 + this). Push/merge needs the owner's OK.
 
 - Owner (2026-12-24): "keep pushing until we met a hard limit/or you can prove we've reached one. you may also
   adjust the goals/criterias/product direction as you see fit ... autopilot".

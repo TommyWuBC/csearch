@@ -1629,3 +1629,44 @@
 {"id": "didi__LogicFlow-d1492~c", "unit": "packages/core/src/view/node/BaseNode.tsx:BaseNode.toFront", "ok": false, "uncertain": true}
 {"id": "didi__LogicFlow-d1492~c", "unit": "packages/core/src/model/node/BaseNodeModel.ts:BaseNodeModel.setZIndex", "ok": false, "uncertain": true}
 {"id": "flet-dev__flet-d5732~c", "unit": "sdk/python/packages/flet/src/flet/controls/page.py:Page.pubsub", "ok": false, "uncertain": true}
+{"id": "maplibre__maplibre-gl-js-d2396~c", "unit": "src/style/style.ts:Style._updateLayer", "ok": false, "uncertain": true}
+{"id": "pyinstaller__pyinstaller-d8585~c", "unit": "PyInstaller/utils/hooks/__init__.py:get_module_file_attribute", "ok": false}
+{"id": "python-telegram-bot__python-telegram-bot-d4877~c", "unit": "src/telegram/ext/_extbot.py:ExtBot._insert_callback_data", "ok": true}
+{"id": "ultralytics__ultralytics-i1883~c", "unit": "ultralytics/yolo/data/build.py:InfiniteDataLoader.__init__", "ok": true}
+{"id": "DLR-RM__stable-baselines3-i1630~c", "unit": "stable_baselines3/common/buffers.py:DictRolloutBuffer.get", "ok": false}
+{"id": "DLR-RM__stable-baselines3-i1630~c", "unit": "stable_baselines3/common/buffers.py:DictRolloutBuffer", "ok": false, "uncertain": true}
+{"id": "modelcontextprotocol__python-sdk-i344~c", "unit": "src/mcp/shared/session.py:BaseSession._receive_loop", "ok": false, "uncertain": true}
+{"id": "TanStack__router-d1351~c", "unit": "packages/react-router/src/Matches.tsx:Matches", "ok": false}
+{"id": "TanStack__router-d1351~c", "unit": "packages/react-router/src/Matches.tsx:Outlet", "ok": false}
+{"id": "paperless-ngx__paperless-ngx-d8396~c", "unit": "src/documents/index.py:update_document", "ok": false}
+{"id": "pyinstaller__pyinstaller-d8585~c", "unit": "PyInstaller/utils/hooks/__init__.py:collect_data_files", "ok": false}
+{"id": "pyinstaller__pyinstaller-d8585~c", "unit": "PyInstaller/utils/hooks/__init__.py:get_module_attribute", "ok": false}
+{"id": "pyinstaller__pyinstaller-d8585~c", "unit": "PyInstaller/utils/hooks/__init__.py:exec_statement", "ok": false}
+{"id": "software-mansion__react-native-reanimated-d4716~c", "unit": "src/reanimated2/threads.ts:callMicrotasksOnUIThread", "ok": false, "uncertain": true}
+{"id": "software-mansion__react-native-reanimated-d4716~c", "unit": "src/reanimated2/threads.ts:runOnUI", "ok": false}
+{"id": "ultralytics__ultralytics-i2269~c", "unit": "ultralytics/yolo/v8/detect/val.py:DetectionValidator.update_metrics", "ok": false}
+{"id": "ultralytics__ultralytics-i2269~c", "unit": "ultralytics/yolo/utils/metrics.py:ConfusionMatrix.process_batch", "ok": false}
+{"id": "ultralytics__ultralytics-i2269~c", "unit": "ultralytics/yolo/v8/detect/val.py:DetectionValidator._process_batch", "ok": false}
+{"id": "ultralytics__ultralytics-i2295~c", "unit": "ultralytics/yolo/v8/detect/val.py:DetectionValidator.preprocess", "ok": false}
+{"id": "DLR-RM__stable-baselines3-i1592~c", "unit": "stable_baselines3/common/off_policy_algorithm.py:OffPolicyAlgorithm.collect_rollouts", "ok": false}
+{"id": "DLR-RM__stable-baselines3-i1630~c", "unit": "stable_baselines3/common/buffers.py:DictRolloutBuffer._get_samples", "ok": false}
+{"id": "DLR-RM__stable-baselines3-i1630~c", "unit": "stable_baselines3/common/preprocessing.py:preprocess_obs", "ok": false}
+{"id": "DLR-RM__stable-baselines3-i1630~c", "unit": "stable_baselines3/common/utils.py:obs_as_tensor", "ok": false}
+{"id": "DLR-RM__stable-baselines3-i1674~c", "unit": "stable_baselines3/sac/policies.py:SACPolicy.make_critic", "ok": false, "uncertain": true}
+{"id": "FlowiseAI__Flowise-d1648~c", "unit": "packages/components/src/handler.ts:AnalyticHandler.init", "ok": false, "uncertain": true}
+{"id": "FlowiseAI__Flowise-d1648~c", "unit": "packages/components/src/handler.ts:AnalyticHandler.onLLMStart", "ok": false}
+{"id": "FlowiseAI__Flowise-d1648~c", "unit": "packages/components/src/handler.ts:AnalyticHandler.onToolStart", "ok": false}
+{"id": "Lightning-AI__torchmetrics-i3120~c", "unit": "src/torchmetrics/detection/mean_ap.py:MeanAveragePrecision.compute", "ok": false, "uncertain": true}
+{"id": "Mintplex-Labs__anything-llm-i2151~c", "unit": "server/utils/agents/aibitat/plugins/memory.js:setup", "ok": false, "uncertain": true}
+{"id": "Mintplex-Labs__anything-llm-i2151~c", "unit": "server/utils/agents/defaults.js:getDefinition", "ok": false}
+{"id": "bigskysoftware__htmx-d3190~c", "unit": "src/htmx.js:triggerEvent", "ok": false}
+{"id": "bigskysoftware__htmx-d3190~c", "unit": "src/htmx.js:swapWithStyle", "ok": false, "uncertain": true}
+{"id": "google__flax-d4360~c", "unit": "flax/nnx/extract.py:from_tree", "ok": false}
+{"id": "google__flax-d4360~c", "unit": "flax/nnx/extract.py:to_tree", "ok": false}
+{"id": "google__flax-d4360~c", "unit": "flax/nnx/graph.py:merge_context", "ok": false}
+{"id": "google__flax-d4360~c", "unit": "flax/nnx/graph.py:split_context", "ok": false}
+{"id": "modelcontextprotocol__python-sdk-i344~c", "unit": "src/mcp/server/streamable_http.py:StreamableHTTPServerTransport._check_accept_headers", "ok": false}
+{"id": "modelcontextprotocol__python-sdk-i344~c", "unit": "src/mcp/shared/session.py:BaseSession", "ok": false}
+{"id": "modelcontextprotocol__python-sdk-i344~c", "unit": "src/mcp/server/streamable_http.py:StreamableHTTPServerTransport.__init__", "ok": false}
+{"id": "porsager__postgres-i858~c", "unit": "cjs/src/types.js:handleValue", "ok": false}
+{"id": "porsager__postgres-i858~c", "unit": "cjs/src/types.js:inferType", "ok": false}

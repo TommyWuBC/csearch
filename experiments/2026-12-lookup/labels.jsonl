@@ -5197,3 +5197,610 @@
 {"url": "https://github.com/video-dev/hls.js/discussions/7448", "stage": "a", "gold": [0]}
 {"url": "https://github.com/xorbitsai/inference/issues/3136", "stage": "a", "gold": [0]}
 {"url": "https://github.com/xorbitsai/inference/issues/3060", "stage": "a", "gold": []}
+{"url": "https://github.com/9001/copyparty/discussions/1092", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/AR-js-org/AR.js/issues/504", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/AstrBotDevs/AstrBot/discussions/10570", "stage": "q", "keep": true, "query": "Why does the DingTalk adapter need two newlines to start a new line when sending a message?", "query_source": "rewritten"}
+{"url": "https://github.com/Cinnamon/kotaemon/issues/212", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/Cinnamon/kotaemon/issues/380", "stage": "q", "keep": true, "query": "Where are the feedback data saved?", "query_source": "rewritten"}
+{"url": "https://github.com/DepthAnything/Depth-Anything-V2/issues/44", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/Dokploy/dokploy/discussions/142", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/Dokploy/dokploy/issues/1335", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/Dokploy/dokploy/issues/1586", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/Dokploy/dokploy/issues/435", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/Dokploy/dokploy/discussions/2737", "stage": "q", "keep": true, "query": "Can a GitHub provider be created and managed through the API endpoints?", "query_source": "rewritten"}
+{"url": "https://github.com/Dokploy/dokploy/issues/1379", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/Dokploy/dokploy/discussions/1797", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/Dokploy/dokploy/discussions/194", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/Dokploy/dokploy/discussions/563", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/Dokploy/dokploy/discussions/1844", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/Dokploy/dokploy/issues/1428", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/Dokploy/dokploy/discussions/186", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/Evil0ctal/Douyin_TikTok_Download_API/issues/242", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/FlareSolverr/FlareSolverr/issues/1599", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/FlareSolverr/FlareSolverr/discussions/1364", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/FlareSolverr/FlareSolverr/discussions/758", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/Future-House/paper-qa/issues/924", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/Future-House/paper-qa/discussions/1236", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/Future-House/paper-qa/issues/677", "stage": "q", "keep": true, "query": "Where is the search tool executed once with the full question before the agent is initialized?", "query_source": "rewritten"}
+{"url": "https://github.com/Future-House/paper-qa/discussions/764", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/Future-House/paper-qa/discussions/803", "stage": "q", "keep": true, "query": "Where are the reference names (like Clayton2001 pages 300-302) created?", "query_source": "rewritten"}
+{"url": "https://github.com/Future-House/paper-qa/issues/744", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/Future-House/paper-qa/issues/1172", "stage": "q", "keep": true, "query": "Why is file_location empty when the manifest is not set?", "query_source": "rewritten"}
+{"url": "https://github.com/Future-House/paper-qa/issues/408", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/Future-House/paper-qa/issues/954", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/Future-House/paper-qa/issues/413", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/Future-House/paper-qa/issues/852", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/Future-House/paper-qa/issues/548", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/HeyPuter/puter/issues/1981", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/Hypfer/Valetudo/discussions/1850", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/Hypfer/Valetudo/issues/2320", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/KaTeX/KaTeX/discussions/4020", "stage": "q", "keep": true, "query": "How does KaTeX compute subscript shifts", "query_source": "verbatim"}
+{"url": "https://github.com/KaTeX/KaTeX/discussions/4059", "stage": "q", "keep": true, "query": "Is there a way to force KaTeX to yield raw text position info on DOM nodes?", "query_source": "verbatim"}
+{"url": "https://github.com/Koenkk/zigbee2mqtt/issues/16511", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/LMCache/LMCache/issues/167", "stage": "q", "keep": true, "query": "How does LMCache identify the KV cache of chunk tokens?", "query_source": "rewritten"}
+{"url": "https://github.com/LMCache/LMCache/issues/1660", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/LMCache/LMCache/issues/549", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/LMCache/LMCache/issues/624", "stage": "q", "keep": true, "query": "Why the other workers only need seq_groups as [None]", "query_source": "verbatim"}
+{"url": "https://github.com/LMCache/LMCache/issues/859", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/LMCache/LMCache/issues/2262", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/LMCache/LMCache/issues/1826", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/orgs/Milkdown/discussions/2037", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/orgs/Milkdown/discussions/1379", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/orgs/Milkdown/discussions/1000", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/orgs/Milkdown/discussions/1349", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/orgs/Milkdown/discussions/1199", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/orgs/Milkdown/discussions/1415", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/orgs/Milkdown/discussions/1907", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/orgs/Milkdown/discussions/1841", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/orgs/Milkdown/discussions/1990", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/orgs/Milkdown/discussions/1216", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/orgs/Milkdown/discussions/1968", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/NVIDIA/garak/issues/1277", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/NVIDIA/garak/issues/2021", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/NomicFoundation/hardhat/issues/8043", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/NomicFoundation/hardhat/issues/3633", "stage": "q", "keep": true, "query": "Where do smart contract calls originating from console.sol go in the current implementation?", "query_source": "rewritten"}
+{"url": "https://github.com/OpenBMB/VoxCPM/issues/109", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/PlasmoHQ/plasmo/discussions/763", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI/issues/395", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI/issues/649", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI/issues/965", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/SYSTRAN/faster-whisper/discussions/1643", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/SYSTRAN/faster-whisper/discussions/1640", "stage": "q", "keep": true, "query": "Can the language be detected and the audio transcribed in separate steps?", "query_source": "rewritten"}
+{"url": "https://github.com/Stability-AI/generative-models/issues/74", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/WhiskeySockets/Baileys/issues/890", "stage": "q", "keep": true, "query": "How can a call be declined?", "query_source": "rewritten"}
+{"url": "https://github.com/WhiskeySockets/Baileys/issues/1441", "stage": "q", "keep": true, "query": "How can poll votes be decoded without makeInMemoryStore?", "query_source": "rewritten"}
+{"url": "https://github.com/abi/screenshot-to-code/issues/418", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/agentscope-ai/agentscope/issues/707", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/alam00000/bentopdf/issues/175", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/ant-design/ant-design-pro/issues/11174", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/autogluon/autogluon/discussions/5198", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/autogluon/autogluon/issues/3561", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/autogluon/autogluon/issues/4165", "stage": "q", "keep": true, "query": "Where is the code that constructs Conv-LoRA?", "query_source": "rewritten"}
+{"url": "https://github.com/autogluon/autogluon/issues/4492", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/autogluon/autogluon/issues/2798", "stage": "q", "keep": true, "query": "What states are saved and loaded when resuming MultiModal predictor training?", "query_source": "rewritten"}
+{"url": "https://github.com/autogluon/autogluon/discussions/5144", "stage": "q", "keep": true, "query": "How are lags and date features created for non-standard frequencies like W-MON?", "query_source": "rewritten"}
+{"url": "https://github.com/autogluon/autogluon/discussions/4211", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/autogluon/autogluon/discussions/4695", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/autogluon/autogluon/discussions/3675", "stage": "q", "keep": true, "query": "What percentage are train and validation data divided by when no tuning data is set?", "query_source": "rewritten"}
+{"url": "https://github.com/autogluon/autogluon/discussions/4879", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/autogluon/autogluon/discussions/2996", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/autogluon/autogluon/discussions/3529", "stage": "q", "keep": true, "query": "How does autogluon calculate 'the weight' of weighted_ensemble?", "query_source": "verbatim"}
+{"url": "https://github.com/autogluon/autogluon/discussions/3382", "stage": "q", "keep": true, "query": "How does autogluon timeseries handle new item_ids", "query_source": "verbatim"}
+{"url": "https://github.com/autogluon/autogluon/discussions/2972", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/autogluon/autogluon/discussions/4947", "stage": "q", "keep": true, "query": "How are the weighted ensemble weights calculated and initialized?", "query_source": "rewritten"}
+{"url": "https://github.com/babel/babel-loader/discussions/1051", "stage": "q", "keep": true, "query": "Will babel-loader pass transformed code to the next loader in the chain?", "query_source": "verbatim"}
+{"url": "https://github.com/bpmn-io/bpmn-js/issues/2242", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/orgs/browserslist/discussions/908", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/bytedance/deer-flow/issues/297", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/caprover/caprover/discussions/1733", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/caprover/caprover/issues/1788", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/caprover/caprover/issues/1777", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/caprover/caprover/issues/1696", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/caprover/caprover/issues/2316", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/caprover/caprover/issues/1883", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/caprover/caprover/issues/1919", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/caprover/caprover/issues/1690", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/caprover/caprover/issues/1775", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/caprover/caprover/discussions/2197", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/clappr/clappr/issues/2147", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/code-charity/youtube/issues/1867", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/code-charity/youtube/issues/2046", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/code-charity/youtube/issues/2315", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/code-charity/youtube/issues/2042", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/code-charity/youtube/issues/1666", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/code-charity/youtube/issues/2273", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/code-charity/youtube/issues/2379", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/code-charity/youtube/issues/1960", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/code-charity/youtube/issues/2090", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/code-charity/youtube/issues/2137", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/code-charity/youtube/issues/2406", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/code-charity/youtube/issues/2054", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/code-charity/youtube/issues/2443", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/code-charity/youtube/issues/3020", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/code-charity/youtube/issues/1993", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/code-charity/youtube/issues/2305", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/code-charity/youtube/issues/2229", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/code-charity/youtube/issues/1971", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/code-charity/youtube/issues/1856", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/code-charity/youtube/issues/2449", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/code-charity/youtube/issues/2969", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/code-charity/youtube/issues/2175", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/code-charity/youtube/issues/2116", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/conwnet/github1s/issues/470", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/cookiecutter/cookiecutter-django/issues/4513", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/cookiecutter/cookiecutter-django/discussions/5077", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/cookiecutter/cookiecutter-django/discussions/6308", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/cookiecutter/cookiecutter-django/issues/5862", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/cookiecutter/cookiecutter-django/discussions/4253", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/cookiecutter/cookiecutter-django/discussions/4200", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/davidjerleke/embla-carousel/discussions/739", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/davidjerleke/embla-carousel/discussions/1247", "stage": "q", "keep": true, "query": "Does the embla Svelte component need its listeners cleaned up?", "query_source": "rewritten"}
+{"url": "https://github.com/davidjerleke/embla-carousel/discussions/1102", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/dbgate/dbgate/discussions/1016", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/dream-num/univer/issues/6054", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/dream-num/univer/issues/5035", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/eggjs/egg/issues/5321", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/elasticsearch-dump/elasticsearch-dump/issues/989", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/elasticsearch-dump/elasticsearch-dump/issues/1071", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/electron-userland/electron-builder/issues/8075", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/electron-userland/electron-builder/issues/8397", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/electron-userland/electron-builder/issues/8370", "stage": "q", "keep": true, "query": "Why does electron-updater support auto-updates on only a subset of Linux distros?", "query_source": "rewritten"}
+{"url": "https://github.com/electron-userland/electron-builder/issues/8211", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/electron-userland/electron-builder/issues/7551", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/electron-userland/electron-builder/issues/8996", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/electron-userland/electron-builder/issues/9632", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/electron-userland/electron-builder/issues/7619", "stage": "q", "keep": true, "query": "Which files get signed on Windows?", "query_source": "rewritten"}
+{"url": "https://github.com/electron-userland/electron-builder/issues/8554", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/electron-userland/electron-builder/issues/9498", "stage": "q", "keep": true, "query": "Does electron-updater support delta updates on Windows and macOS?", "query_source": "rewritten"}
+{"url": "https://github.com/electron-userland/electron-builder/issues/8050", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/electron-userland/electron-builder/issues/9312", "stage": "q", "keep": true, "query": "Which NSIS version does electron-builder use, and how can it be pinned or overridden?", "query_source": "rewritten"}
+{"url": "https://github.com/electron-userland/electron-builder/issues/8587", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/electron-userland/electron-builder/issues/8049", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/electron-userland/electron-builder/issues/7634", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/electron-userland/electron-builder/issues/8494", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/electron-userland/electron-builder/issues/8089", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/electron-userland/electron-builder/issues/8500", "stage": "q", "keep": true, "query": "Do update channels support versions like 1.0.0-alpha.1, or only -alpha?", "query_source": "rewritten"}
+{"url": "https://github.com/ethers-io/ethers.js/discussions/4164", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/ethers-io/ethers.js/issues/3917", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/ethers-io/ethers.js/discussions/3832", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/expressjs/multer/issues/1246", "stage": "q", "keep": true, "query": "Why is file.size undefined in the filename callback?", "query_source": "rewritten"}
+{"url": "https://github.com/fail2ban/fail2ban/discussions/3824", "stage": "q", "keep": true, "query": "Does bantime.multipliers with -1 ban an IP forever after the third ban?", "query_source": "rewritten"}
+{"url": "https://github.com/fail2ban/fail2ban/discussions/3595", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/fail2ban/fail2ban/discussions/3798", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/fail2ban/fail2ban/discussions/3700", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/fail2ban/fail2ban/discussions/4188", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/fail2ban/fail2ban/discussions/3783", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/fail2ban/fail2ban/discussions/3886", "stage": "q", "keep": true, "query": "Are booleans case sensitive in fail2ban config files?", "query_source": "verbatim"}
+{"url": "https://github.com/fail2ban/fail2ban/discussions/3872", "stage": "q", "keep": true, "query": "Is a python action's __init__ called exactly once during the jail's lifetime?", "query_source": "rewritten"}
+{"url": "https://github.com/fail2ban/fail2ban/discussions/4134", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/fail2ban/fail2ban/discussions/3621", "stage": "q", "keep": true, "query": "Can config keys be defined multiple times?\u00a0 Are previous values ignored or appended to?", "query_source": "verbatim"}
+{"url": "https://github.com/fail2ban/fail2ban/discussions/3821", "stage": "q", "keep": true, "query": "Where are \"Restore Ban\"s getting the list of bans to restore?", "query_source": "verbatim"}
+{"url": "https://github.com/fail2ban/fail2ban/discussions/3936", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/fail2ban/fail2ban/discussions/3865", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/fail2ban/fail2ban/discussions/3796", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/fail2ban/fail2ban/discussions/3582", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/fail2ban/fail2ban/discussions/4060", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/gchq/CyberChef/issues/2792", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/giampaolo/psutil/discussions/3209", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/giampaolo/psutil/discussions/3199", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/giampaolo/psutil/issues/2334", "stage": "q", "keep": true, "query": "How can psutil show a process's exe when the /proc link is not readable?", "query_source": "rewritten"}
+{"url": "https://github.com/google/adk-python/issues/1918", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/google/adk-python/issues/3716", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/google/adk-python/issues/782", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/graphdeco-inria/gaussian-splatting/issues/492", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/graphdeco-inria/gaussian-splatting/issues/55", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/graphdeco-inria/gaussian-splatting/issues/300", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/graphdeco-inria/gaussian-splatting/issues/352", "stage": "q", "keep": true, "query": "How is each Gaussian's orientation obtained from its _rotation quaternion?", "query_source": "rewritten"}
+{"url": "https://github.com/hiyouga/LlamaFactory/issues/10679", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/hpcaitech/ColossalAI/discussions/2479", "stage": "q", "keep": true, "query": "Where does GeminiDDP split parameters across different GPUs?", "query_source": "rewritten"}
+{"url": "https://github.com/i18next/i18next/discussions/2199", "stage": "q", "keep": true, "query": "Why is the slash escaped when interpolating values?", "query_source": "rewritten"}
+{"url": "https://github.com/i18next/i18next/discussions/2136", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/infernojs/inferno/discussions/1643", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/infernojs/inferno/discussions/1695", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/jacobgil/pytorch-grad-cam/issues/522", "stage": "q", "keep": true, "query": "Do you also provide the Guided Grad-CAM feature?", "query_source": "verbatim"}
+{"url": "https://github.com/jacobgil/pytorch-grad-cam/issues/392", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/jeffvli/feishin/discussions/1052", "stage": "q", "keep": true, "query": "What are the Navidrome-native endpoints that feishin accesses?", "query_source": "verbatim"}
+{"url": "https://github.com/jeffvli/feishin/issues/2046", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/jhipster/generator-jhipster/discussions/25901", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/jhipster/generator-jhipster/issues/23917", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/jhipster/generator-jhipster/issues/25224", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/jquery/jquery/discussions/5516", "stage": "q", "keep": true, "query": "How does jQuery detect the vendor prefixes to add?", "query_source": "verbatim"}
+{"url": "https://github.com/jquery/jquery-ui/issues/2395", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/jsx-eslint/eslint-plugin-react/issues/3684", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/jsx-eslint/eslint-plugin-react/issues/3837", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/jsx-eslint/eslint-plugin-react/issues/3632", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/jumpserver/jumpserver/issues/11736", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/jumpserver/jumpserver/issues/12380", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/jumpserver/jumpserver/issues/16198", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/jumpserver/jumpserver/issues/14422", "stage": "q", "keep": true, "query": "What does the /users/users/remove endpoint do, and does it remove all users?", "query_source": "rewritten"}
+{"url": "https://github.com/jumpserver/jumpserver/issues/9772", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/jumpserver/jumpserver/issues/15829", "stage": "q", "keep": true, "query": "In the component health warning, does disk usage over 80% mean used space or remaining space?", "query_source": "rewritten"}
+{"url": "https://github.com/jumpserver/jumpserver/issues/11678", "stage": "q", "keep": true, "query": "Why does IsSessionAssignee.has_permission always return False for SessionViewSet?", "query_source": "rewritten"}
+{"url": "https://github.com/jumpserver/jumpserver/issues/10615", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/kelektiv/node-cron/discussions/969", "stage": "q", "keep": true, "query": "How does the waitForCompletion option handle a tick that is still running?", "query_source": "rewritten"}
+{"url": "https://github.com/khoj-ai/khoj/discussions/854", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/khoj-ai/khoj/discussions/1095", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/kvcache-ai/ktransformers/issues/164", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/kvcache-ai/ktransformers/issues/1262", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/layui/layui/discussions/1886", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/layui/layui/discussions/1779", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/832", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/1050", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/916", "stage": "q", "keep": true, "query": "Why does auto scaling range all-zero data from 0 to 100?", "query_source": "rewritten"}
+{"url": "https://github.com/leeoniya/uPlot/issues/960", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/1087", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/829", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/815", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/1007", "stage": "q", "keep": true, "query": "What does the index parameter of the `addSeries` and `addBand` methods represent?", "query_source": "verbatim"}
+{"url": "https://github.com/leeoniya/uPlot/issues/787", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/1076", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/942", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/972", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/976", "stage": "q", "keep": true, "query": "How is a series' points.show actually used in the code?", "query_source": "rewritten"}
+{"url": "https://github.com/leeoniya/uPlot/issues/866", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/881", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/917", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/906", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/1065", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/1100", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/988", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/909", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/1005", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/843", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/898", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/1012", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/1073", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/1084", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/1049", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/912", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/830", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/leeoniya/uPlot/issues/899", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/librosa/librosa/issues/1835", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/librosa/librosa/issues/1701", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/librosa/librosa/issues/1828", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lint-staged/lint-staged/issues/1519", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/1972", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/3030", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/1459", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/2083", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/3062", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/2737", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/3059", "stage": "q", "keep": true, "query": "How can the entire chat history with the agent be retrieved?", "query_source": "rewritten"}
+{"url": "https://github.com/livekit/agents/issues/2977", "stage": "q", "keep": true, "query": "Is update_chat_ctx supported for AWS Realtime?", "query_source": "verbatim"}
+{"url": "https://github.com/livekit/agents/issues/2779", "stage": "q", "keep": true, "query": "Can event @session.on(\"user_input_transcribed\") output specific participant identity information", "query_source": "verbatim"}
+{"url": "https://github.com/livekit/agents/issues/3261", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/1381", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/2799", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/2168", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/3073", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/1907", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/1661", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/1558", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/1335", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/1745", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/2140", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/1597", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/6030", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/2417", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/1471", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/1901", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/3696", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/1324", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/2818", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/2385", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/3019", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/1232", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/1979", "stage": "q", "keep": true, "query": "How can the agent's transcription from the LLM or TTS be obtained?", "query_source": "rewritten"}
+{"url": "https://github.com/livekit/agents/issues/147", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/livekit/agents/issues/1580", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/ljharb/qs/issues/500", "stage": "q", "keep": true, "query": "Why is decodeDotInKeys enabled by default?", "query_source": "rewritten"}
+{"url": "https://github.com/ljharb/qs/issues/524", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/3265", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/2786", "stage": "q", "keep": true, "query": "What does the Image Sharpness setting do?", "query_source": "rewritten"}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/2684", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/1957", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/2230", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/3835", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/2903", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/488", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/3416", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/1496", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/2326", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/2525", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/2881", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/2830", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/3407", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/3455", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/3081", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/2301", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/2861", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/1597", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/3316", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/1390", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/3257", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/1245", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/2883", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/2799", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/2345", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/2679", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/1511", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/1562", "stage": "q", "keep": true, "query": "How do the different speed settings work, and what is disregarded in each?", "query_source": "rewritten"}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/2770", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/3438", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/2699", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/3722", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/2910", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/2661", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/1343", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/3211", "stage": "q", "keep": true, "query": "Where can the upscale parameters such as denoise and steps be changed?", "query_source": "rewritten"}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/2791", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/3377", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/2302", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/2532", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/2209", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/1641", "stage": "q", "keep": true, "query": "What is FaceSwap under the hood?", "query_source": "verbatim"}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/3334", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/3314", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/3091", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/2597", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/1271", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/3160", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/486", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/2811", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/3965", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/1742", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/3324", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/3035", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/1345", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/3297", "stage": "q", "keep": true, "query": "Where is the code that decides whether the Aspect Ratios window is open on startup?", "query_source": "rewritten"}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/2780", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/3998", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/1395", "stage": "q", "keep": true, "query": "Where is the generated image URL created in the code?", "query_source": "rewritten"}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/2834", "stage": "q", "keep": true, "query": "Why is generation faster when the guidance scale is exactly 1?", "query_source": "rewritten"}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/2535", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/1799", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/3175", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/2410", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/1759", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/2870", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/1808", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lovell/sharp/issues/3598", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lovell/sharp/issues/3746", "stage": "q", "keep": true, "query": "Is there any difference between heif output with the av1 codec and avif?", "query_source": "rewritten"}
+{"url": "https://github.com/lovell/sharp/issues/4407", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/lovell/sharp/issues/4603", "stage": "q", "keep": true, "query": "Is it expected that `mozjpeg: true` uses significantly more cpu?", "query_source": "verbatim"}
+{"url": "https://github.com/lovell/sharp/issues/3664", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/mapbox/pixelmatch/issues/154", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/memochou1993/gpt-ai-assistant/issues/286", "stage": "q", "keep": true, "query": "Where is the reply text for a timeout set, and can it be changed?", "query_source": "rewritten"}
+{"url": "https://github.com/microsoft/fast/discussions/6655", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/microsoft/fast/issues/6653", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/microsoft/inshellisense/issues/262", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/miurla/morphic/issues/30", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/mjmlio/mjml/discussions/2862", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/modelcontextprotocol/modelcontextprotocol/discussions/878", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/modelscope/ms-swift/issues/8176", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/modelscope/ms-swift/issues/7967", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/modelscope/ms-swift/issues/1271", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/modelscope/ms-swift/issues/4940", "stage": "q", "keep": true, "query": "Where does the code need to change so that all input images are 280x280?", "query_source": "rewritten"}
+{"url": "https://github.com/modelscope/ms-swift/issues/2189", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/modelscope/ms-swift/issues/8039", "stage": "q", "keep": true, "query": "Where are the labels passed to the info_nce loss built when fine-tuning qwen3-emb?", "query_source": "rewritten"}
+{"url": "https://github.com/modelscope/ms-swift/issues/1851", "stage": "q", "keep": true, "query": "Where is the forward pass entry point when fine-tuning InternVL2?", "query_source": "rewritten"}
+{"url": "https://github.com/modelscope/ms-swift/issues/7924", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/modelscope/ms-swift/issues/9906", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/modelscope/ms-swift/issues/9733", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/modelscope/ms-swift/issues/8431", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/modelscope/ms-swift/issues/9593", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/modelscope/ms-swift/issues/5146", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/modelscope/ms-swift/issues/3798", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/modelscope/ms-swift/issues/5255", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/modelscope/ms-swift/issues/3789", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/modelscope/ms-swift/issues/9801", "stage": "q", "keep": true, "query": "Is the memory(GiB) value in the training log summed across all cards?", "query_source": "rewritten"}
+{"url": "https://github.com/modelscope/ms-swift/issues/3310", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/moesnow/March7thAssistant/issues/35", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/motion-canvas/motion-canvas/issues/828", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/motion-canvas/motion-canvas/issues/527", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/motion-canvas/motion-canvas/issues/322", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/mpetroff/pannellum/issues/1224", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/neoclide/coc.nvim/issues/5222", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/neoclide/coc.nvim/issues/5209", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/neoclide/coc.nvim/discussions/5398", "stage": "q", "keep": true, "query": "Where does the message [core-workspaceFolder] - Invalid folder: undefined, full path required come from?", "query_source": "rewritten"}
+{"url": "https://github.com/neoclide/coc.nvim/discussions/5353", "stage": "q", "keep": true, "query": "Does coc support workspace/diagnostics part of the LSP spec", "query_source": "verbatim"}
+{"url": "https://github.com/nicolargo/glances/issues/3590", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/nicolargo/glances/issues/2426", "stage": "q", "keep": true, "query": "How are the VERT and RES values shown in the Glances web page calculated?", "query_source": "rewritten"}
+{"url": "https://github.com/nicolargo/glances/discussions/2615", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/nodejs/node-gyp/issues/2884", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/npm/node-semver/issues/721", "stage": "q", "keep": true, "query": "How does pre-release range matching work?", "query_source": "rewritten"}
+{"url": "https://github.com/ohmjs/ohm/discussions/469", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/openpgpjs/openpgpjs/discussions/1841", "stage": "q", "keep": true, "query": "Is OpenPGP.js v6 capable of returning stream data based on file size when buffer is passed?", "query_source": "verbatim"}
+{"url": "https://github.com/openpgpjs/openpgpjs/discussions/1651", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/pipecat-ai/pipecat/issues/614", "stage": "q", "keep": true, "query": "question: is it possible to send arbitrary specific app messages from pipecat to client using RTVI 2.0?", "query_source": "verbatim"}
+{"url": "https://github.com/pipecat-ai/pipecat/issues/4070", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/playcanvas/supersplat/issues/238", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/playcanvas/supersplat/issues/153", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/prowler-cloud/prowler/discussions/9052", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/prowler-cloud/prowler/discussions/2362", "stage": "q", "keep": true, "query": "Why does the check for ECR repository lifecycle policies fail when lifecycle policies are set?", "query_source": "rewritten"}
+{"url": "https://github.com/prowler-cloud/prowler/discussions/8442", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/py-pdf/pypdf/issues/2830", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/py-pdf/pypdf/issues/3273", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/py-pdf/pypdf/issues/2624", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/py-pdf/pypdf/issues/3549", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/py-pdf/pypdf/issues/1672", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/py-pdf/pypdf/issues/3607", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/py-pdf/pypdf/issues/3244", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/py-pdf/pypdf/discussions/3000", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/py-pdf/pypdf/issues/2187", "stage": "q", "keep": true, "query": "What does the b_ function do and why is it necessary?", "query_source": "rewritten"}
+{"url": "https://github.com/ranger/ranger/issues/2846", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/refined-github/refined-github/issues/6545", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/refined-github/refined-github/issues/7872", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/refined-github/refined-github/issues/9889", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/refined-github/refined-github/issues/9699", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/refined-github/refined-github/issues/9591", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/refined-github/refined-github/issues/9677", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/refined-github/refined-github/issues/8196", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/resend/react-email/discussions/1328", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/resend/react-email/discussions/1956", "stage": "q", "keep": true, "query": "How does sending emails from the development preview server work?", "query_source": "verbatim"}
+{"url": "https://github.com/resend/react-email/discussions/1143", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/resend/react-email/discussions/570", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/resend/react-email/issues/1258", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/resend/react-email/discussions/1418", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/rrweb-io/rrweb/issues/1153", "stage": "q", "keep": true, "query": "Is there a helper that rebuilds a snapshot's HTML from recorded events?", "query_source": "rewritten"}
+{"url": "https://github.com/saulpw/visidata/discussions/2897", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/saulpw/visidata/discussions/2930", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/saulpw/visidata/issues/2573", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/saulpw/visidata/issues/2521", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/saulpw/visidata/issues/2833", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/saulpw/visidata/issues/3134", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/saulpw/visidata/discussions/2490", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/saulpw/visidata/discussions/2465", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/saulpw/visidata/discussions/2017", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/saulpw/visidata/issues/2978", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/saulpw/visidata/discussions/2896", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/saulpw/visidata/discussions/2687", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/saulpw/visidata/issues/1929", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/schlagmichdoch/PairDrop/issues/125", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/schlagmichdoch/PairDrop/discussions/277", "stage": "q", "keep": true, "query": "What is considered the local network for peer discovery?", "query_source": "rewritten"}
+{"url": "https://github.com/searxng/searxng/issues/5456", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/searxng/searxng/issues/3419", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/searxng/searxng/discussions/5657", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/searxng/searxng/discussions/4065", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/searxng/searxng/discussions/3109", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/searxng/searxng/issues/2146", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/searxng/searxng/discussions/2365", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/searxng/searxng/issues/6003", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/searxng/searxng/discussions/3137", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/searxng/searxng/issues/6380", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/searxng/searxng/discussions/3489", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/searxng/searxng/discussions/3527", "stage": "q", "keep": true, "query": "How do the translation bangs work?", "query_source": "verbatim"}
+{"url": "https://github.com/searxng/searxng/issues/4258", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/searxng/searxng/discussions/4261", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/searxng/searxng/discussions/4978", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/searxng/searxng/issues/2993", "stage": "q", "keep": true, "query": "Why does the JSON API return Too Many Requests when server.public_instance is enabled?", "query_source": "rewritten"}
+{"url": "https://github.com/searxng/searxng/discussions/6952", "stage": "q", "keep": true, "query": "What does SearXNG use Valkey for?", "query_source": "rewritten"}
+{"url": "https://github.com/searxng/searxng/discussions/4786", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/searxng/searxng/issues/3722", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/searxng/searxng/discussions/3529", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/searxng/searxng/issues/3583", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/searxng/searxng/issues/3604", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/searxng/searxng/discussions/4329", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/searxng/searxng/issues/3003", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/searxng/searxng/discussions/2669", "stage": "q", "keep": true, "query": "Where is the automatic language detection code?", "query_source": "verbatim"}
+{"url": "https://github.com/searxng/searxng/discussions/5312", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/searxng/searxng/discussions/2662", "stage": "q", "keep": true, "query": "How are the engine weight values used when ranking results?", "query_source": "rewritten"}
+{"url": "https://github.com/searxng/searxng/discussions/4654", "stage": "q", "keep": true, "query": "How is the user agent sent to upstream search engines chosen?", "query_source": "rewritten"}
+{"url": "https://github.com/searxng/searxng/discussions/2567", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/searxng/searxng/discussions/3805", "stage": "q", "keep": true, "query": "Why is my instance version marked with \"+dirty\" at the end?", "query_source": "verbatim"}
+{"url": "https://github.com/segmentio/evergreen/discussions/1608", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/state-spaces/mamba/issues/415", "stage": "q", "keep": true, "query": "What is the difference between abiFALSE and abiTRUE?", "query_source": "verbatim"}
+{"url": "https://github.com/state-spaces/mamba/issues/342", "stage": "q", "keep": true, "query": "Are the gradients passed properly with use_fast_path=True?", "query_source": "rewritten"}
+{"url": "https://github.com/state-spaces/mamba/issues/410", "stage": "q", "keep": true, "query": "Where is the reference code for adding the Parameter to delta, and why is it added?", "query_source": "rewritten"}
+{"url": "https://github.com/stevenjoezhang/live2d-widget/issues/150", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/stevenjoezhang/live2d-widget/issues/126", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/streamlink/streamlink/discussions/6318", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/streamlink/streamlink/issues/5468", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/streamlink/streamlink/issues/6538", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/streamlink/streamlink/discussions/6944", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/streamlink/streamlink/discussions/5375", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/streamlink/streamlink/discussions/5787", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/streamlink/streamlink/discussions/5913", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/streamlink/streamlink/discussions/5079", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/streamlink/streamlink/discussions/5339", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/streamlink/streamlink/discussions/6463", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/streamlink/streamlink/discussions/5392", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/streamlink/streamlink/discussions/6215", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/streamlink/streamlink/discussions/6448", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/streamlink/streamlink/discussions/6027", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/streamlink/streamlink/discussions/6465", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/streamlink/streamlink/discussions/6567", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/streamlink/streamlink/discussions/6222", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/streamlink/streamlink/discussions/6882", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/streamlink/streamlink/discussions/5361", "stage": "q", "keep": true, "query": "Do the DASH segmented reader and writer keep the stream in memory?", "query_source": "rewritten"}
+{"url": "https://github.com/streamlink/streamlink/issues/6856", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/streamlink/streamlink/issues/5920", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/streamlink/streamlink/discussions/5173", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/streamlink/streamlink/discussions/5223", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/triggerdotdev/trigger.dev/issues/442", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/triton-inference-server/server/issues/7954", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/triton-inference-server/server/issues/6125", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/triton-inference-server/server/issues/5327", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/triton-inference-server/server/issues/5889", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/uswds/uswds/issues/5746", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/webpro-nl/knip/issues/1127", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/webpro-nl/knip/issues/994", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/webpro-nl/knip/issues/696", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/webpro-nl/knip/issues/978", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/webpro-nl/knip/issues/815", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/webpro-nl/knip/issues/1503", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/webpro-nl/knip/issues/918", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/webpro-nl/knip/issues/1097", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/wxt-dev/wxt/discussions/1415", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/wxt-dev/wxt/discussions/1548", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/wxt-dev/wxt/discussions/1003", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/wxt-dev/wxt/discussions/913", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/wxt-dev/wxt/issues/1979", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/wxt-dev/wxt/issues/1281", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/wxt-dev/wxt/issues/1152", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/wxt-dev/wxt/discussions/1596", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/wxt-dev/wxt/discussions/1228", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/wxt-dev/wxt/discussions/576", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/wxt-dev/wxt/discussions/757", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/wxt-dev/wxt/discussions/1004", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/wxt-dev/wxt/discussions/1356", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/wxt-dev/wxt/discussions/432", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/wxt-dev/wxt/discussions/2579", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/wxt-dev/wxt/discussions/548", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/wxt-dev/wxt/issues/1204", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/wxt-dev/wxt/discussions/642", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/wxt-dev/wxt/discussions/922", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/xonsh/xonsh/discussions/5113", "stage": "q", "keep": true, "query": "Where does command argument path expansion happen?", "query_source": "verbatim"}
+{"url": "https://github.com/xonsh/xonsh/discussions/5277", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/xonsh/xonsh/discussions/5582", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/xonsh/xonsh/issues/6111", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/xonsh/xonsh/discussions/5371", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/xonsh/xonsh/discussions/5675", "stage": "q", "keep": true, "query": "How does xonsh decide to fall back to the dumb shell type at start?", "query_source": "rewritten"}
+{"url": "https://github.com/xonsh/xonsh/issues/5173", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/xonsh/xonsh/discussions/5242", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/xonsh/xonsh/discussions/5613", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/ymcui/Chinese-LLaMA-Alpaca/issues/749", "stage": "q", "keep": true, "query": "Why does build_dataset.py combine instruction, input and output into the source?", "query_source": "rewritten"}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/8756", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/10696", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/10810", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/6101", "stage": "q", "keep": true, "query": "What does a Website need to be automatically \"compatible\" with yt-dlp?", "query_source": "verbatim"}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/14788", "stage": "q", "keep": true, "query": "Why is the question mark in output filenames replaced with a different character?", "query_source": "rewritten"}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/7748", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/15042", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/11951", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/6936", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/6007", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/17617", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/14575", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/6248", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/10469", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/12158", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/8823", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/15216", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/11891", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/15435", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/14832", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/11620", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/6293", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/5956", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/7441", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/11922", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/12428", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/9815", "stage": "q", "keep": true, "query": "How does yt-dlp handle tracking parameters like ?utm= and ?si= in links?", "query_source": "rewritten"}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/12438", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/6015", "stage": "q", "keep": true, "query": "Do plugin extractors take precedence over native extractors?", "query_source": "rewritten"}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/7314", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/14638", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/14163", "stage": "q", "keep": true, "query": "What exactly does --buffer-size do?", "query_source": "rewritten"}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/7022", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/7874", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/6238", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/13807", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/14468", "stage": "q", "keep": true, "query": "How is the merge output format chosen when several are given, like mov/mkv?", "query_source": "rewritten"}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/17830", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/15188", "stage": "q", "keep": true, "query": "Why are the titles of TikTok videos short and truncated?", "query_source": "rewritten"}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/14570", "stage": "q", "keep": false, "query": null, "query_source": null}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/6650", "stage": "q", "keep": true, "query": "Does video ID in archive reflect changes in the video?", "query_source": "verbatim"}
+{"url": "https://github.com/yzhao062/pyod/discussions/512", "stage": "q", "keep": true, "query": "Can the fitted underlying scikit-learn model be accessed after fitting a PyOD model?", "query_source": "rewritten"}
+{"url": "https://github.com/zloirock/core-js/issues/1230", "stage": "q", "keep": true, "query": "Why does core-js replace Array.prototype.push with its own version?", "query_source": "rewritten"}
+{"url": "https://github.com/zloirock/core-js/issues/1355", "stage": "q", "keep": true, "query": "Why does core-js-compat say web.structured-clone always needs a polyfill?", "query_source": "rewritten"}
