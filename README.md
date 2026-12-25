@@ -212,3 +212,7 @@ project; [`WIKI.md`](WIKI.md) walks through every component.
   at 11.5 GB. After that, re-indexing only touches changed files.
 - `.gitignore` support is basic: root file only, no `!` patterns.
 - The `related` field and `--no-graph` flag are placeholders for a code-graph layer that isn't built yet.
+
+## License
+
+[MIT](LICENSE)
