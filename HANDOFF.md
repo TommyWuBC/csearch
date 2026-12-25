@@ -2,7 +2,7 @@
 
 ## Live — Claude Code ⇄ Codex baton
 
-Status: IN_PROGRESS
+Status: WAITING_ON_USER
 
 2026-12-25 (evening) • Claude • K3 product built (local commits); set-5 code resolve running
 
@@ -14,7 +14,8 @@ Status: IN_PROGRESS
   commits 21d0525, 3117af6). Tests 118 passed; core stays AI-free. ask_eval RUN=k3 uses full git snapshots.
 - SET 5 RESULT (LOG "Set-5 result"): K3 success@5 63/73 = 86.3% (CI 77-92), @1 45; median 8.98 s; $0.048.
   E1 61/73, @1 41, $0.109. Accuracy target missed; speed + cost met. Ceiling audit: 5 doubtful labels, 3
-  granularity (class/caller of gold), 2 real misses. All 5 sets spent. Next: see LOG for the next accuracy idea.
+  granularity (class/caller of gold), 2 real misses. All 5 sets spent. Union of K3+E1 fives: 65/73 (89.0%).
+  No untested accuracy idea is left that fits the cost bar; auto-resume cron deleted.
 - Local commits after da3c894 are NOT pushed (576dd73..afdf0c9 + this). Push/merge needs the owner's OK.
 
 - Owner (2026-12-24): "keep pushing until we met a hard limit/or you can prove we've reached one. you may also
@@ -43,7 +44,8 @@ Status: IN_PROGRESS
   score topk 1/3/5; apply the predeclared reading; write up. Scratch `poolcov.py` (scratchpad) gives pool coverage.
 - 2026-12-25: owner OK'd commit + push + merge: branch pushed and fast-forwarded into main (da3c894). Unpushed
   history was rewritten only to scrub cluster account names (LOG). Further pushes/merges need a new OK.
-- Waiting on user — Nothing.
+- Waiting on user — (1) push/merge the K3 `csearch ask` (local commits after da3c894)? (2) build a set 6, and
+  with which change, or accept ~85% strict on unseen questions?
 
 ### Previous checkpoint and original plan (Claude Code, 2026-12-23)
 
