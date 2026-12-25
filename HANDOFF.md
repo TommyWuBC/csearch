@@ -9,7 +9,9 @@ Status: WAITING_ON_USER
 - Owner OK'd: push K3 to main (done, 15407e5) and merge Codex's branch (this merge). Both entries below are now
   history on one branch. Combined suite: 151 passed, 4 skipped. Cold `csearch query` 2.3 s -> 0.26 s (measured
   on the smoke index; same top five, first two swapped by the new tie rule).
-- Next: re-time `csearch ask` end to end with the fast query path; README revamp in progress.
+- README rewritten around query/ask with the set-5 numbers (1189e73); GitHub description and topics updated.
+  One live `ask` on the smoke copy after the merge: search 0.2 s, pick 4.0 s, order 1.0 s, agent 5.6 s, 6.1 s total.
+- Next (owner): a set 6 only with a specific change to test; otherwise accept ~85% strict on unseen questions.
 
 2026-12-25 (evening) • Claude • K3 product built (local commits); set-5 code resolve running
 

@@ -706,3 +706,8 @@ candidate ranks, and repeat indexing embedded nothing. See experiments/RESEARCH_
 for settings, transfer limits and full measurements. Next.js still used 11.5 GiB peak.
 Both offline suites passed 153 tests, including seven new cases. Ruff and Graphify passed.
 The 12-query starter and 52-query Granite reports were identical before and after. G1 still fails.
+
+## 2026-12-25 (night) — Claude
+- Pushed K3 `csearch ask` to main (15407e5), merged Codex's `codex/instant-lookup` (a15a0e1; logs kept from both
+  sides; 151 passed, 4 skipped), rewrote README.md around `query` and `ask` with the held-out results, and updated
+  the GitHub description and topics.
