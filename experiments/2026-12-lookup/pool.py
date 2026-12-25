@@ -65,7 +65,8 @@ CONFIGS = {
 # Ranks 2-5 of every configuration ("F2#3" = F2's 3rd answer) for success@k (2026-12-24); cards/score skip them unless
 # asked for with cards' need=<config>.
 RANKS = {f"{c}#{k + 1}": (c, k) for c in CONFIGS for k in range(1, 5)}
-AGENTS = {"A3": "agent.haiku", "E1h": "agent.claude-haiku-5-5", "E1": "agent.claude-sonnet-5-5"}  # first citation
+AGENTS = {"A3": "agent.haiku", "E1h": "agent.claude-haiku-5-5", "E1": "agent.claude-sonnet-5-5",
+          "E1L": "agent.claude-sonnet-5-5.lean"}  # first citation
 
 
 def tops(split: str) -> dict[str, dict[str, str]]:

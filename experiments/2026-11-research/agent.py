@@ -3,6 +3,7 @@ the snapshot. Scored like everything else: a cited line inside a ground-truth fu
 
   uv run python experiments/2026-11-research/agent.py [model=sonnet] [per_set=15] [split=dev] [workers=3] [seed=<pick>]
 seed=<pick cache name>: the prompt lists that pipeline's five (path:line name) as candidates to check first.
+lean=1: short agent system prompt, no user settings/plugins/MCP/skills (E1L, LOG 2026-12-25); cache agent.<model>.lean.json
 Cache: .work/cache/agent.<model>[.seed-<pick>].json (resumable). Exports go to .work/a/<n> and are deleted after each run.
 """
 
@@ -113,7 +114,11 @@ def locate(u, rows, locs: list) -> list[int]:
     return out
 
 
-def ask(q: dict, n: int, model: str, prompt: str | None = None) -> dict:
+AGENT_SYSTEM = ("You are a code search agent in a read-only copy of a repository. Use the Grep, Glob and Read tools to "
+                "find code. Follow the requested output format exactly.")
+
+
+def ask(q: dict, n: int, model: str, prompt: str | None = None, lean: bool = False) -> dict:
     d = WORK / "a" / f"{os.getpid()}-{n}"  # short path (long ones made agents mistype); pid: parallel runs
     shutil.rmtree(d, ignore_errors=True)
     d.mkdir(parents=True)
@@ -123,7 +128,10 @@ def ask(q: dict, n: int, model: str, prompt: str | None = None) -> dict:
         name, _, effort = model.partition("@")  # "sonnet@low": the CLI's --effort level
         out = subprocess.run(["claude", "-p", "--model", name, *(["--effort", effort] if effort else []),
                               "--tools", "Read,Grep,Glob", "--output-format", "json",
-                              "--no-session-persistence", "--setting-sources", "user", "--",
+                              "--no-session-persistence",
+                              # E1L (LOG 2026-12-25): lean context; else the user's settings as Claude Code runs by itself
+                              *(["--system-prompt", AGENT_SYSTEM, "--setting-sources", "", "--strict-mcp-config",
+                                 "--disable-slash-commands"] if lean else ["--setting-sources", "user"]), "--",
                               prompt or (LOOKUP if q["set"] == "lookup" else PROMPT).format(query=q["query"])],
                              cwd=d, capture_output=True, text=True, timeout=1500)
         wall = time.time() - t0
@@ -150,7 +158,8 @@ def main() -> None:
     model = args.get("model", "sonnet")
     qs = sample(args.get("split", "dev"), int(args.get("per_set", 15)))
     seed = args.get("seed")  # seed=<pick cache name>: start the agent from that pipeline's five
-    path = CACHE / (f"agent.{model}.seed-{seed}.json" if seed else f"agent.{model}.json")
+    lean = args.get("lean") == "1"
+    path = CACHE / (f"agent.{model}.seed-{seed}.json" if seed else f"agent.{model}{'.lean' if lean else ''}.json")
     cache = json.loads(path.read_text()) if path.exists() else {}
     todo = [(i, q) for i, q in enumerate(qs) if q["id"] not in cache]
     prompts, units = {}, {}
@@ -160,7 +169,7 @@ def main() -> None:
             prompts[q["id"]] = SEEDED.format(query=q["query"], seeds=seed_text(q, best[q["id"]]["best"], units))
 
     with ThreadPoolExecutor(int(args.get("workers", 3))) as pool:
-        pending = {pool.submit(ask, q, i, model, prompts.get(q["id"])): q for i, q in todo}
+        pending = {pool.submit(ask, q, i, model, prompts.get(q["id"]), lean): q for i, q in todo}
         for future in as_completed(pending):
             if future.cancelled():
                 continue

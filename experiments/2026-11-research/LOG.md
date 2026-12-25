@@ -2058,3 +2058,24 @@ order=shuffle`, seed = question id), same finalist. V2 = vote-merge(F2 five, F2s
 Sets lfreshc + lheldc + lset4c. Judged blind, pooled procedure. **Bar** (to carry into the product as two parallel
 pick+order runs): V2 success@5 >= 250 and success@1 >= 197. Prediction: success@5 245-251. Product cost would be ~2x
 ($0.05, still < E1's $0.119), latency about unchanged (the two runs in parallel). A pass still needs set 5.
+**V2 result: fails its bar.** Judged blind (pooled; new units: fresh 1 top-1, held 2 ranks, set-4 10 ranks; 0
+unjudged misses for V2). V2 success@5 76 + 57 + 109 = **242/279** (F2 243; bar 250), success@1 65 + 48 + 84 = 197.
+F2s alone: success@1 61 + 47 + 78 = 186. A shuffled second look at the same 100 candidates does not supply the
+diversity K2+F2 showed; that gain (post hoc, best of 8 combinations) needs two different candidate lists (product vs
+research index), which the product does not have. Choice-step variants tried on the same pool now number 13 (G1, G2,
+H1, F3, P1, G3, O1, F4, F5, F6, P10, F2s, V2); none beats F2 beyond noise.
+**Where 90% appears on set 4 (offline, post hoc, lower bounds; set 4 is the set most like future unseen repos).**
+success@5 of 131: K2 110, F2 109, E1 111, vote K2+F2 113, escalate-to-E1-when-the-finalist-moves-top-1 113
+(cost ~$0.068), vote K2+E1+E1h 117, **vote K2+E1 118 (90.1%), vote F2+E1 119** — both always run the Sonnet grep
+agent, so they cost ~$0.145 > E1's $0.119. Across the 279: escalation rules 250-253 at 23-48% escalated; always
+vote F2+E1 259. Seeding the agent with the pipeline's five did not lower its cost in November (A3: $0.143 either way).
+E1's cost on set 4 is mostly fixed context: per question 25.7k cache-write + 77k cache-read input tokens, 833
+output, 5 turns. The CLI's lean flags (short system prompt, no user settings/plugins/MCP/skills) cut the fixed
+context of tool-free calls from ~21k to ~1k tokens; the agent has never been run lean.
+**E1L predeclaration (2026-12-25, before any E1L output; set 4 is spent = dev evidence).** E1L = E1 (Sonnet 5.5,
+default effort, Read/Grep/Glob, same prompt, `agent.py ... workers=3`) with lean flags and a two-sentence agent
+system prompt (`agent.py lean=1`). Then T = vote(E1L five, K2 five) (E1L first, rule as V2), the agent and `ask`
+run in parallel. Judged blind, pooled. Bars: (1) E1L mean cost <= $0.060 (half of E1) with success@5 >= 108 (E1 111
+- 3); (2) T success@5 >= 118/131 with K2 + E1L mean cost < $0.119 and median max(K2 wall, E1L wall) < 10 s.
+Prediction: E1L $0.035-0.060, success@5 105-112, median 7-10 s; T 115-120. If both pass: build it into `ask`
+(opt-in or default to be decided by the numbers) and confirm on set 5.

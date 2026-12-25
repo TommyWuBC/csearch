@@ -1591,3 +1591,15 @@
 {"id": "sindresorhus__eslint-plugin-unicorn-i2208~c", "unit": "rules/prefer-module.js:isModuleExports", "ok": false}
 {"id": "sindresorhus__eslint-plugin-unicorn-i2208~c", "unit": "rules/prefer-module.js:fixModuleExports", "ok": false}
 {"id": "video-dev__hls.js-i7221~c", "unit": "src/controller/level-controller.ts:LevelController.nextLoadLevel", "ok": false}
+{"id": "mikro-orm__mikro-orm-d4342~c", "unit": "packages/core/src/unit-of-work/UnitOfWork.ts:UnitOfWork", "ok": false, "uncertain": true}
+{"id": "DLR-RM__stable-baselines3-i2124~c", "unit": "stable_baselines3/common/buffers.py:ReplayBuffer.__init__", "ok": false}
+{"id": "DLR-RM__stable-baselines3-i2124~c", "unit": "stable_baselines3/sac/sac.py:SAC.train", "ok": false, "uncertain": true}
+{"id": "CVHub520__X-AnyLabeling-i362~c", "unit": "anylabeling/views/labeling/label_converter.py:LabelConverter.mask_to_custom", "ok": false}
+{"id": "GoogleChrome__lighthouse-d15622~c", "unit": "core/audits/metrics/total-blocking-time.js:TotalBlockingTime", "ok": false}
+{"id": "blakeblackshear__frigate-i6551~c", "unit": "frigate/object_processing.py:TrackedObjectProcessor.should_mqtt_snapshot", "ok": false, "uncertain": true}
+{"id": "blakeblackshear__frigate-i6551~c", "unit": "frigate/object_processing.py:TrackedObjectProcessor.__init__.snapshot", "ok": false}
+{"id": "graphile__crystal-i2162~c", "unit": "graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts:PgCodecsPlugin", "ok": false}
+{"id": "heyform__heyform-d123~c", "unit": "packages/server/src/config/cookie/index.ts:commonOptions", "ok": false}
+{"id": "heyform__heyform-d89~c", "unit": "packages/webapp/src/consts/formSettings.ts:FORM_LOCALES_OPTIONS", "ok": false}
+{"id": "quarto-dev__quarto-cli-d12037~c", "unit": "src/project/types/website/website.ts:formatExtras", "ok": false}
+{"id": "sindresorhus__eslint-plugin-unicorn-i2442~c", "unit": "rules/no-new-array.js:problem.fix", "ok": true}
