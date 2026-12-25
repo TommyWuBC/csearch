@@ -186,7 +186,7 @@ def main() -> None:
     save(path, cache)
     failures, completed = [], 0
     with ThreadPoolExecutor(int(args.get("workers", 6))) as pool:
-        futures = {pool.submit(ask, prompt, len(units), model, lean): (qid, units, fp, b)
+        futures = {pool.submit(ask, prompt, len(units), model, lean, 5, k > 5 and not (union or extra)): (qid, units, fp, b)
                    for qid, prompt, units, fp, b in jobs}
         for future in as_completed(futures):
             if future.cancelled():

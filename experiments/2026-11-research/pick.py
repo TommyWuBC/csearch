@@ -4,7 +4,7 @@ failed calls are never cached; a changed candidate list (fingerprint) is re-aske
   uv run python experiments/2026-11-research/pick.py <name> <dev|test|all> '<first-stage spec>' [n=30] [model=haiku]
         [sets=swe,poly,fresh] [workers=6] [lines=40] [think=1: a few sentences of reasoning before the JSON]
         [lean=1: minimal CLI context, see lib.claude] [focus=1: signature + query-matching lines instead of the
-        first lines, same line budget] [k=5: how many to pick]
+        first lines, same line budget] [k=5: how many to pick] [order=shuffle: seeded shuffled candidate order]
 Then score with: run.py <split> '<same spec> pick=<name>'
 """
 
@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import random
 import re
 import sys
 from collections import defaultdict
@@ -109,20 +110,37 @@ def parse_best(text: str, n: int, k: int = 5) -> list[int]:
     return best
 
 
-def ask(prompt: str, n: int, model: str, lean: bool = False, k: int = 5) -> dict:
+def filled(text: str, n: int, k: int = 5) -> list[int]:
+    """P10 finalist (LOG 2026-12-25): a reply with 1..k-1 valid ids (repeats dropped) is topped up in candidate (= pick) order."""
+    found = re.findall(r'\{\s*"best"\s*:\s*\[[^\]]*\]\s*\}', text)
+    best = json.loads(found[-1])["best"] if found else []
+    best = list(dict.fromkeys(best)) if isinstance(best, list) and all(type(i) is int for i in best) else best
+    if not isinstance(best, list) or not best or any(type(i) is not int or not 0 <= i < n for i in best):
+        raise ValueError(f"bad ids {best}")
+    return (best + [i for i in range(n) if i not in best])[:min(k, n)]
+
+
+def ask(prompt: str, n: int, model: str, lean: bool = False, k: int = 5, fill: bool = False) -> dict:
     """One retry for a malformed reply (e.g. an out-of-range id); quota and CLI errors still stop the run.
-    Cost and time include the failed attempt."""
+    Cost and time include the failed attempt. fill: a short but valid reply is topped up (`filled`), not retried."""
     cost = wall = 0.0
     for attempt in (1, 2):
         env, seconds = claude(prompt, model, lean)
         cost, wall = cost + (env.get("total_cost_usd") or 0.0), wall + seconds
+        short = False
         try:
             ids = parse_best(env.get("result", ""), n, k)
         except ValueError:
-            if attempt == 2:
-                raise
-            continue
-        return {"ids": ids, "wall_s": round(wall, 2), "cost_usd": cost, "usage": env.get("usage"), "attempts": attempt}
+            try:
+                if not fill:
+                    raise
+                ids, short = filled(env.get("result", ""), n, k), True
+            except ValueError:
+                if attempt == 2:
+                    raise
+                continue
+        return {"ids": ids, "wall_s": round(wall, 2), "cost_usd": cost, "usage": env.get("usage"), "attempts": attempt,
+                **({"filled": True} if short else {})}
 
 
 def candidate(u, r: int) -> dict:
@@ -155,7 +173,10 @@ def main() -> None:
         u = repo.u
         for q in qs:
             top = rank(repo, q, cfg, k=n)
-            cands = [(j, candidate(u, r)) for j, r in enumerate(top)]
+            shown = list(top)
+            if args.get("order") == "shuffle":  # V2 (LOG 2026-12-25): same candidates, seeded per question, new order
+                random.Random(q["id"]).shuffle(shown)
+            cands = [(j, candidate(u, r)) for j, r in enumerate(shown)]
             weight = None
             if args.get("focus") == "1":
                 x = qx_cache(cfg["qx"]).get(q["id"], {}) if cfg.get("qx") else {}
@@ -168,7 +189,7 @@ def main() -> None:
                 cache[q["id"]]["candidates"] = candidates
                 continue
             cache.pop(q["id"], None)  # A failed refresh must not leave stale answers looking complete.
-            jobs.append((q["id"], prompt, [(u.file[r], u.name[r]) for r in top], fp, candidates))
+            jobs.append((q["id"], prompt, [(u.file[r], u.name[r]) for r in shown], fp, candidates))
     save(path, cache)
     failures, completed = [], 0
     with ThreadPoolExecutor(int(args.get("workers", 6))) as pool:

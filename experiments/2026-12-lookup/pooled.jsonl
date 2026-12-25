@@ -1554,3 +1554,40 @@
 {"id": "video-dev__hls.js-i7221~c", "unit": "src/controller/level-controller.ts:LevelController.manualLevel", "ok": false}
 {"id": "video-dev__hls.js-i7420~c", "unit": "src/controller/error-controller.ts:ErrorController.getPlaylistRetryOrSwitchAction", "ok": false, "uncertain": true}
 {"id": "video-dev__hls.js-i7420~c", "unit": "src/controller/error-controller.ts:ErrorController.onError", "ok": false}
+{"id": "TanStack__router-d1351~c", "unit": "packages/react-router/src/router.ts:Router.parse", "ok": false}
+{"id": "maplibre__maplibre-gl-js-d2396~c", "unit": "src/style/style.ts:Style", "ok": false}
+{"id": "paperless-ngx__paperless-ngx-d8396~c", "unit": "src/documents/views.py:UnifiedSearchViewSet._is_search_request", "ok": false}
+{"id": "paperless-ngx__paperless-ngx-d8396~c", "unit": "src-ui/src/app/components/app-frame/global-search/global-search.component.ts:GlobalSearchComponent.runFullSearch", "ok": false}
+{"id": "postcss__postcss-d2041~c", "unit": "lib/lazy-result.js:LazyResult.runOnRoot", "ok": false, "uncertain": true}
+{"id": "python-telegram-bot__python-telegram-bot-d4877~c", "unit": "src/telegram/ext/_callbackdatacache.py:CallbackDataCache.__get_keyboard_uuid_and_button_data", "ok": false, "uncertain": true}
+{"id": "redis__redis-py-i3675~c", "unit": "redis/commands/core.py:AsyncManagementCommands", "ok": false}
+{"id": "redis__redis-py-i3675~c", "unit": "redis/commands/core.py:AsyncBasicKeyCommands", "ok": false}
+{"id": "ultralytics__ultralytics-i1784~c", "unit": "ultralytics/yolo/data/dataset.py:YOLODataset.get_labels", "ok": false}
+{"id": "bigskysoftware__htmx-d3190~c", "unit": "www/static/src/htmx.js:swap", "ok": false}
+{"id": "FlowiseAI__Flowise-d434~c", "unit": "packages/components/nodes/chains/LLMChain/LLMChain.ts:LLMChain_Chains.run", "ok": false}
+{"id": "FlowiseAI__Flowise-d434~c", "unit": "packages/components/nodes/chains/LLMChain/LLMChain.ts:LLMChain_Chains.init", "ok": false}
+{"id": "squidfunk__mkdocs-material-d5017~c", "unit": "src/assets/javascripts/integrations/search/worker/main/index.ts:setupSearchLanguages", "ok": false}
+{"id": "lm-sys__FastChat-i2532~c", "unit": "fastchat/protocol/openai_api_protocol.py:ChatCompletionRequest", "ok": false, "uncertain": true}
+{"id": "CVHub520__X-AnyLabeling-i362~c", "unit": "tools/polygon_mask_conversion.py:main", "ok": false}
+{"id": "CVHub520__X-AnyLabeling-i362~c", "unit": "tools/label_converter.py:PolyLabelConvert.polygons_to_mask", "ok": false}
+{"id": "GoogleChrome__lighthouse-d15622~c", "unit": "core/audits/metrics/first-contentful-paint.js:FirstContentfulPaint.defaultOptions", "ok": false}
+{"id": "GoogleChrome__lighthouse-d15688~c", "unit": "core/gather/gatherers/full-page-screenshot.js:getScreenshotAreaSize", "ok": false}
+{"id": "SillyTavern__SillyTavern-d4501~c", "unit": "public/scripts/openai.js:parseExampleIntoIndividual", "ok": false}
+{"id": "SillyTavern__SillyTavern-d4501~c", "unit": "src/prompt-converters.js:startsWithGroupName", "ok": false}
+{"id": "alibaba__hooks-d2292~c", "unit": "packages/hooks/src/utils/depsAreSame.ts:depsAreSame", "ok": true}
+{"id": "blakeblackshear__frigate-d19187~c", "unit": "frigate/events/maintainer.py:EventProcessor", "ok": false, "uncertain": true}
+{"id": "blakeblackshear__frigate-i8049~c", "unit": "frigate/track/centroid_tracker.py:CentroidTracker", "ok": false}
+{"id": "blakeblackshear__frigate-i8049~c", "unit": "frigate/track/norfair_tracker.py:NorfairTracker.is_expired", "ok": false}
+{"id": "graphile__crystal-i2162~c", "unit": "graphile-build/graphile-build/src/global.ts:BuildBase", "ok": false}
+{"id": "heyform__heyform-d123~c", "unit": "packages/shared-types-enums/src/form.ts:FormSettings", "ok": false}
+{"id": "heyform__heyform-d123~c", "unit": "packages/server/src/main.ts:setHeaders", "ok": false}
+{"id": "heyform__heyform-d123~c", "unit": "packages/embed/src/config.ts:getConfigs", "ok": false}
+{"id": "heyform__heyform-d89~c", "unit": "packages/server/src/utils/decorators/lang.ts:HttpLang", "ok": false}
+{"id": "mlfoundations__open_clip-d337~c", "unit": "src/open_clip/transformer.py:TextTransformer.forward", "ok": false}
+{"id": "mlfoundations__open_clip-d337~c", "unit": "src/open_clip/model.py:CLIP", "ok": false}
+{"id": "pwndbg__pwndbg-i4118~c", "unit": "pwndbg/aglib/onegadget.py:Lambda", "ok": false}
+{"id": "pwndbg__pwndbg-i4118~c", "unit": "pwndbg/dbg_mod/__init__.py:Debugger", "ok": false}
+{"id": "quarto-dev__quarto-cli-d11729~c", "unit": "package/src/common/update-html-dependencies.ts:updateBootstrapFromBslib", "ok": false}
+{"id": "sindresorhus__eslint-plugin-unicorn-i2208~c", "unit": "rules/prefer-module.js:isModuleExports", "ok": false}
+{"id": "sindresorhus__eslint-plugin-unicorn-i2208~c", "unit": "rules/prefer-module.js:fixModuleExports", "ok": false}
+{"id": "video-dev__hls.js-i7221~c", "unit": "src/controller/level-controller.ts:LevelController.nextLoadLevel", "ok": false}

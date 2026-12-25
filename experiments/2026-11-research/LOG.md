@@ -2035,3 +2035,26 @@ issues on, < 400 MB, same list/tutorial name filter), minus every repo mined or 
 (full and short name; 1,438 eligible). Mining, pass q and pass a as for set 4 (`mine.py --set=set5`, both date
 windows, then `fresh_review.py`), cap 15 questions per repo. No system runs on set 5 until a frozen system and its
 reading are written here.
+**P10 procedure note (2026-12-25, before any P10 scoring).** The lset4c finalist stopped on one question
+(flash-attention i903: Sonnet returned 3 ids twice). Rule added for finalists choosing 5 of more than 5 (P10 only;
+a product would need the same): a reply with 1-4 valid distinct ids is topped up to 5 in the pick's order and marked
+`filled` in the cache. The lfreshc/lheldc finalists had already completed with exactly 5 ids, so the rule cannot
+have changed them.
+  Also (same day, before scoring): repeated ids are dropped before topping up (quarto d12162 returned [0, 1, 4, 2, 2]).
+**P10 result: fails its bar, worse than F2.** Judged blind (pooled; lfreshc 0 new top-1 + 9 ranks, lheldc 1 + 3,
+lset4c 1 + 23; 0 unjudged misses). success@5 74 + 57 + 108 = **239/279** (F2 243; bar 250), success@1 61 + 47 + 83 =
+191 (F2 199). Finalist $0.036 vs $0.022, 2.7 s; 2 replies topped up. Free diagnostic (judged units only, so lower
+bounds): asked for 10, Haiku's first five hold the right code on 235 (asked for 5: 243), its ten on 250; Sonnet
+choosing 5 of the 10 keeps 239. F2 position check (279): pool misses 20; the pick keeps right code at first-stage
+ranks 1-5 / 6-20 / 21-50 / 51-100 on 150/152, 59/65, 17/20, 17/22 and drops 16 (median rank 19). A perfect pick
+would give 259 (92.8%).
+**Vote observation (offline, no model calls, post hoc on the same 279; lower bounds).** Merging two systems' final
+fives by votes (units in more lists first, then best position; top 5): F2+P10 243 (same pool and order: no gain),
+K2+P10 248, **K2+F2 250 (89.6%)**, K2+E1 257. K2 and F2 rank different candidate lists; two runs over the same
+ordered list agree too much to help.
+**V2 predeclaration (2026-12-25, before any V2 output; spent sets = dev evidence).** Can the product get that
+diversity alone? F2s = F2 with the pick shown the same 100 candidates in a seeded shuffled order (`pick.py
+order=shuffle`, seed = question id), same finalist. V2 = vote-merge(F2 five, F2s five) with the rule above, fixed now.
+Sets lfreshc + lheldc + lset4c. Judged blind, pooled procedure. **Bar** (to carry into the product as two parallel
+pick+order runs): V2 success@5 >= 250 and success@1 >= 197. Prediction: success@5 245-251. Product cost would be ~2x
+($0.05, still < E1's $0.119), latency about unchanged (the two runs in parallel). A pass still needs set 5.
