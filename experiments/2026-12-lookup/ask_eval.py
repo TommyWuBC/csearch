@@ -7,6 +7,7 @@
       that file whose line span overlaps it most (product chunks do not split out nested functions)
   uv run python experiments/2026-12-lookup/ask_eval.py time <split>             end-to-end timing and fallbacks
   RUN=k2 ... : a later product version, kept apart (<split>.k2.jsonl, config K2); rows also hold `ask`'s 100 candidates
+  RUN=k3 ... : `ask` with its search agent (LOG 2026-12-25); the tree is the whole snapshot (docs and configs too)
 
 Snapshot files are data: written and parsed, never run. Model calls: two per question (Haiku pick, Sonnet order),
 through the user's `claude` login. Resumable (done ids in the jsonl).
@@ -25,7 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "2026-11-research"))
 from index import Units  # noqa: E402
-from lib import SNAP, WORK, queries, slug  # noqa: E402
+from lib import SNAP, WORK, git, queries, slug  # noqa: E402
 from product_eval import free_memory_pct, sync  # noqa: E402
 
 from csearch.core.config import RepoConfig  # noqa: E402
@@ -36,6 +37,21 @@ from csearch.core.engine import query_repository  # noqa: E402
 
 OUT = WORK / "lookup/ask"
 RUN = os.environ.get("RUN", "k1")  # k1: the first product run; k2 (LOG R90c): header vectors, 100 distinct, repo idf
+
+
+FULL = RUN not in ("k1", "k2")  # k3+: the agent reads every file, as in a user's repo
+
+
+def full_manifest(repo: str, commit: str) -> list:
+    """Every regular blob of the commit as (path, sha, None); sync drops the >1 MB ones the clone skipped."""
+    out = []
+    for row in git(repo, "ls-tree", "-r", "-z", commit).split(b"\0"):
+        if row:
+            meta, path = row.split(b"\t", 1)
+            mode, kind, sha = meta.split()
+            if kind == b"blob" and mode != b"120000":
+                out.append((path.decode("utf-8", "replace"), sha.decode(), None))
+    return out
 
 
 def out_file(split: str) -> Path:
@@ -61,7 +77,9 @@ def run(split: str, repos: list[str]) -> None:
         tree.mkdir(exist_ok=True)
         have = json.loads(state.read_text()) if state.exists() else {}
         for q in todo:
-            have = sync(repo, tree, json.loads((SNAP / slug(repo) / f"{q['commit']}.json").read_text()), have)
+            manifest = (full_manifest(repo, q["commit"]) if FULL
+                        else json.loads((SNAP / slug(repo) / f"{q['commit']}.json").read_text()))
+            have = sync(repo, tree, manifest, have)
             state.write_text(json.dumps(have))
             t0 = time.time()
             index_repository(RepoConfig(repo_root=tree), emb)
@@ -79,12 +97,13 @@ def run(split: str, repos: list[str]) -> None:
                 if r.kind != "module":
                     pool.setdefault((r.file_path, r.symbol), r)
             pool = list(pool.values())
-            if not (results and results[0]["matched_via"][0] == "ai_pick"):
+            if not any("ai_pick" in r["matched_via"] for r in results) or "search agent failed" in proc.stderr:
                 # a fallback means Claude was unavailable (usage limit): not a measurement of `ask`; rerun resumes
-                raise SystemExit(f"STOP: {q['id']} fell back to plain search: {proc.stderr[-300:]}")
+                raise SystemExit(f"STOP: {q['id']} fell back: {proc.stderr[-300:]}")
             row = {"id": q["id"], "repo": repo, "index_s": round(t1 - t0, 1), "wall_s": round(wall, 2),
-                   "ai": bool(results) and results[0]["matched_via"][0] == "ai_pick",
-                   "log": [x for x in proc.stderr.splitlines() if "csearch ask" in x][-2:],
+                   "ai": any("ai_pick" in r["matched_via"] for r in results),
+                   "agent_timeout": "search agent took over" in proc.stderr,
+                   "log": [x for x in proc.stderr.splitlines() if "csearch ask" in x][-3:],
                    "results": [[r["file_path"], r["start_line"], r["end_line"], r["symbol"]] for r in results],
                    "pool": [[r.file_path, r.start_line, r.end_line, r.symbol] for r in pool[:CANDIDATES]]}
             with out.open("a") as f:

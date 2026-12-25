@@ -2100,3 +2100,16 @@ unjudged), 111. Caveats: the 279 are spent (E1L's prompt/settings were not tuned
 set-4 combos); the cost margin vs E1 depends on E1's fixed context, which was smaller on fresh/held runs.
 Next (as predeclared): build T into `csearch ask` (lean agent in parallel with search + pick + order, then vote;
 core untouched) and confirm on held-out set 5 with a reading written before any set-5 output.
+**Set-5 predeclaration (2026-12-25, written before any system output on set 5; pass a not yet done).** Product K3 =
+`csearch ask` with the lean agent merged by vote (commits 21d0525, 3117af6). Split `lset5c` (asker's whole message,
+as lset4c). Systems: **K3** (`RUN=k3 ask_eval.py run lset5c`: one cold `csearch ask` process per question, sequential,
+index time excluded; the tree is the whole snapshot, not only indexable files, because the agent reads docs/configs
+as in a user's repo and as E1L did in its exports) and **E1** (Sonnet grep, Claude Code with user settings, as on
+sets 1-4). One blind pooled judging pass (top-1 cards, then ranks per config), same conventions.
+Reading: (1) accuracy met iff K3 strict success@5 >= 90.0% on lset5c; (2) speed met iff median K3 wall < 10 s;
+(3) cost met iff mean K3 cost (logged Haiku pick + Sonnet order + agent) < mean E1 cost on lset5c. All three ->
+the owner's targets are met on a fresh unseen set by the shipped product. Also reported: K3 vs E1 paired success@5,
+success@1, lenient@5, Wilson CI (n ~60 -> about +-8 points: one set cannot pin 90% tightly), the ceiling audit of
+K3's misses (label problem / search miss / choice miss), agent timeouts and fallbacks. A K3 row whose agent failed
+for a usage limit is not a measurement (rerun); an agent timeout (> 30 s) is product behaviour and counts.
+Predictions: K3 success@5 86-93%, median 8.5-9.5 s, cost $0.045-0.055; E1 $0.06-0.12.

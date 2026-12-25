@@ -58,6 +58,7 @@ CONFIGS = {
     "F6": "model=granite-r2-small fuse=rrf w=1 prior=1 depth=200 pick=r90-f6-fin",  # R90c: F6p + finalist
     "K1": "ask-k1",  # R90b: `csearch ask` through the product path (ask_eval.py)
     "K2": "ask-k2",  # R90c: K1 + path/name header in the vectors, 100 distinct candidates, repo-wide idf
+    "K3": "ask-k3",  # K2 + the lean Claude Code agent merged by vote (LOG 2026-12-25, set-5 predeclaration)
     "P10": "model=granite-r2-small fuse=rrf w=1 prior=1 pick=r90-p10-fin",  # 2026-12-25: pick of 10, finalist chooses 5
     "F2s": "model=granite-r2-small fuse=rrf w=1 prior=1 pick=r90-f2s-fin",  # V2: F2 with a shuffled candidate order
     "V2": "model=granite-r2-small fuse=rrf w=1 prior=1 pick=r90-v2",  # V2: vote-merge of F2 and F2s
