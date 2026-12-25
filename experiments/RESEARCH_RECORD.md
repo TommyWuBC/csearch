@@ -1063,3 +1063,42 @@ in 132/148 full messages. Among the 71 shipped misses, 47 had a labeled span som
 two lists of 40, 57 in the deep 100-symbol pool. These are ceilings under span overlap, not
 observed reranker accuracy. Future ranking work should evaluate selection within the same candidates,
 including the pasted-code cases. No use of set 4.
+
+### 2026-12-25 — Codex · repeated JavaScript text
+
+New pass after renewed usage. Baseline 9587a83. Compare 36 adjacent functions with the pinned Granite
+model and the 146,843-byte cached NiceGUI bundle with FakeEmbedder(384) to isolate parsing and storage
+cost. Use identical copies and the same model within each pair. Measure text and database bytes,
+first-index time, unchanged-file skip, and BM25 matches. Verify ordinary TypeScript, JS, TSX, Unicode
+and the index upgrade. The 52 Python questions can detect collateral changes only.
+
+Before rescoring, select every prior cached pair with a JS, JSX, TS or TSX labeled answer and at most
+2,500 total chunks in the old snapshot. Reindex disposable copies of old databases, compare using
+the same real-model queries and overlap rule, then repeat index with no edits. Include titles and full
+messages separately. This is a small regression screen, selected for runtime and language coverage.
+
+Three fresh processes per version in order old, new, new, old, old, new on a shared laptop.
+Use `HF_HUB_OFFLINE=1 uv run python experiments/2026-12-lookup/chunk_cost.py`, with a checkout of
+9587a83's src on PYTHONPATH for the old code. Repeat with the NiceGUI d4501 snapshot's
+`nicegui/static/vue.global.prod.js` as the argument. Times are medians from index_repository.
+Another indexing task ran concurrently. Do not extrapolate these single-file times to whole repos.
+
+- Pinned Granite, 36 adjacent functions. Text bytes 42,156 → 1,171. First index 4.932 → 3.299 s.
+  BM25 matches for sextant 36 → 1. The only matching function, undock, went from outside five to first.
+- Bundle, deterministic vectors. Chunk bodies 96,693,399 → 335,128 bytes. Database 241,180,672 →
+  4,141,056 bytes (58× smaller). First index 23.878 → 0.387 s. 838 → 908 chunks as long lines split.
+  Hydration, teleport and computed each matched 833 chunks before, then 4, 12 and 13. This measures
+  duplication and storage. The remaining hits have not been judged for relevance.
+- Reindex without edits embedded zero chunks on every run. On an existing bundle index, one stale file
+  became zero and teleport matched 12 after regular reindexing. SQLite kept the allocated space.
+  A forced rebuild reclaimed it. Outputs under `.work/js/` including `migrate.log`.
+
+Twelve small snapshot pairs qualified. All 24 first-relevant ranks within five were unchanged,
+including misses. Titles 3/12 first, 4/12 top-five. Full questions 3/12 first, 5/12 top-five.
+The deep 100-symbol pool retained 11/12 for each form. This small historical sample cannot rule out
+other regressions. The earlier fusion audit used the previous JS chunker. Reproduce it at 9587a83.
+The probe snapshots and paired ranks live in `.work/js/{audit,final-comparison.log}`. After an initial
+implementation, the overlap fix and comment handling changed outputs in three of the 12 repositories.
+Rescored those and any unfinished snapshots, reusing results only where all input chunks were identical.
+Offline suites 137 passed with API keys unset and 137 with dummy values. Generated starter and real
+reports matched the tracked files byte for byte. No change to the failing G1 verdict.

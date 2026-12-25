@@ -6,14 +6,13 @@ Status: IN_PROGRESS
 
 2026-12-25 • Codex independent offline search • branch `codex/instant-lookup`
 
-- Goal — Improve offline search accuracy while preserving the verified startup and memory improvements.
-  This branch's first milestone is complete. Continue from the next unblocked ticket in this worktree.
+- Goal — Improve local search on the common case where the right code is retrieved but ranked too low.
 - Isolation — Work only in `/Users/bwu/Repositories/csearch-codex`, forked from da3c894. Claude owns
   `/Users/bwu/Repositories/csearch`, the AI-assisted `ask` experiment, its timings, and set 4.
   The pre-fork checkpoint below is historical here. Do not run its commands or touch its artifacts.
-- Done so far — 16d49c3 plus full results. Native run finished across all 148 historical pairs and the labeled set. No ranking switch. 130 tests twice, Ruff and both reports verified. See experiments/RESEARCH_RECORD.md.
-- Next — Pick up the next TICKETS.md entry on repeated text in JS definitions. Check `python3 scripts/relay.py status` then Graphify. Reproducer `uv run --frozen python .work/rank/duplicate.py ../csearch/experiments/2026-11-research/.work/lookup/ask/zauberzeug__nicegui/nicegui/static/vue.global.prod.js` on read-only historical data.
-- Running jobs — None. Generated paired summary `.work/rank/results.md`, captures `.work/rank/native/`.
+- Done so far — JS/TS byte spans and long-line splitting verified. Seven new regressions covered. 137 tests pass in both key states. Ruff and Graphify update clean. Both reports identical. Twelve historical JS/TS title and message pairs preserve first relevant ranks in five. See DEVLOG and experiments/RESEARCH_RECORD.md. Previous full offline audit committed through 9587a83. No product graph work, no promotion of a ranking rule.
+- Next — Next independent pass, read the evidence ticket in TICKETS.md. Check `python3 scripts/relay.py status` and Graphify first. Run `uv run --frozen python experiments/2026-12-lookup/fusion_audit.py report` using the frozen pre-JS `.work/rank/native` rows. Do not overwrite those with a fresh collection.
+- Running jobs — None. Benchmark logs under `.work/js/` and `.work/rank/`.
 - Waiting on user — Nothing.
 
 ### Historical parent checkpoint (belongs to Claude's separate checkout)

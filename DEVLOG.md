@@ -631,3 +631,19 @@ exposed repeated JavaScript text. See TICKETS.md for the reproducer and follow-u
 
 The extended run finished on 148 messages. Top-five counts were 77 shipped, 78 bounded, 75 balanced,
 with 42 first hits each. No ranking switch. Verification and pool analysis in experiments/RESEARCH_RECORD.md.
+
+## 2026-12-25 — Codex · keep adjacent JS and TS definitions separate
+
+Line-based extraction made each definition contain its neighbors. All 36 functions on a probe line
+matched a keyword present in only one, and even the top five missed the intended function. The chunker
+now uses UTF-8 byte boundaries, retains indentation and trailing line comments, separates variables
+sharing a declaration and indexes import statements without intervening code. Long lines split into
+overlapping token windows with the original line numbers. Overlap now leaves space for new content.
+A file hash revision invalidates JS, JSX, TS and TSX once, keeping unchanged Python files cached.
+Regular reindexing reuses database pages. A forced rebuild compacts the file at full reindex cost.
+
+The target now ranks first. The controlled bundle database fell from 241 MB to 4.1 MB with deterministic
+vectors. Twelve historical JS/TS pairs kept their first relevant ranks within five. See the dated
+research record for timing, controls and limitations. Seven new regression tests, 137 passed twice,
+Ruff clean, Graphify refreshed, both official reports identical. An additional randomized local probe
+passed 500 mixed Unicode/shared-line cases and 500 token-limit and line-coverage cases.

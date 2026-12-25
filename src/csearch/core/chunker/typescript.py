@@ -39,6 +39,8 @@ _IDENTIFIER_NODES = frozenset(
     }
 )
 _TOKEN_RE = re.compile(r"[A-Za-z_$][A-Za-z0-9_$]*|\S")
+_INDENT = re.compile(rb"[ \t]*")
+_LINE_END = re.compile(rb";?[ \t]*(?://[^\n]*)?(?=\n|\Z)")
 
 
 def chunk_typescript_source(
@@ -59,11 +61,13 @@ def chunk_typescript_source(
     if language not in {"typescript", "tsx", "javascript"}:
         raise ValueError(f"unsupported Tree-sitter language: {language}")
 
+    source = source.replace("\r\n", "\n").replace("\r", "\n")
     source_bytes = source.encode("utf-8")
     # Parse errors are tolerated: tree-sitter recovers locally, and dropping the whole file loses more.
     root = get_parser(language).parse(source_bytes).root_node
 
-    lines = source.splitlines()
+    # Tree-sitter rows advance on LF only, even if a string contains a Unicode line separator.
+    lines = source.split("\n") if source else []
     file_path_text = str(file_path)
     chunks = [_module_chunk(file_path_text, root, source_bytes, lines)]
 
@@ -71,7 +75,7 @@ def chunk_typescript_source(
     definitions += _leftover_blocks(root, definitions, lines)
     definitions.sort(key=lambda item: (item[0].start_point.row, item[0].end_point.row, item[1]))
     for span, kind, name in definitions:
-        chunk = _definition_chunk(file_path_text, span, kind, name, source_bytes, lines)
+        chunk = _definition_chunk(file_path_text, span, kind, name, source_bytes)
         chunks.extend(_split_chunk(chunk, max_tokens, overlap_tokens))
     return chunks
 
@@ -206,7 +210,14 @@ def _module_chunk(
     if imports:
         start_line = imports[0].start_point.row + 1
         end_line = imports[-1].end_point.row + 1
-        text = _line_range_text(lines, start_line, end_line)
+        # An import can share its line with a definition. Do not index that code twice.
+        parts = []
+        for i, node in enumerate(imports):
+            if i:
+                gap = node.start_point.row - imports[i - 1].end_point.row
+                parts.append("\n" * gap if gap else " ")
+            parts.append(_span_text(node, source))
+        text = "".join(parts)
     else:
         start_line = 1
         end_line = 1 if lines else 0
@@ -227,17 +238,27 @@ def _module_chunk(
     )
 
 
+def _span_text(span: Node, source: bytes) -> str:
+    """Keep indentation and trailing line comments, excluding adjacent statements."""
+    start, end = span.start_byte, span.end_byte
+    line_start = start - span.start_point.column
+    if _INDENT.fullmatch(source, line_start, start):
+        start = line_start
+    if tail := _LINE_END.match(source, end):
+        end = tail.end()
+    return source[start:end].decode("utf-8")
+
+
 def _definition_chunk(
     file_path: str,
     span: Node,
     kind: str,
     name: str,
     source: bytes,
-    lines: list[str],
 ) -> Chunk:
     start_line = span.start_point.row + 1
     end_line = span.end_point.row + 1
-    text = _line_range_text(lines, start_line, end_line)
+    text = _span_text(span, source)
     identifiers: list[str] = []
     _collect_identifiers(span, source, identifiers, set())
     chunk = _make_chunk(file_path, start_line, end_line, kind, name, text, tuple(identifiers))
@@ -259,6 +280,15 @@ def _leading_comment(span: Node, source: bytes) -> str:
 def _declaration_span(node: Node) -> Node:
     span = node
     if node.type == "variable_declarator" and node.parent is not None:
+        # Multiple initializers share a declaration. Expanding each to the parent
+        # would duplicate every sibling body and its identifiers in every chunk.
+        before, after = node.prev_named_sibling, node.next_named_sibling
+        while before is not None and before.type == "comment":
+            before = before.prev_named_sibling
+        while after is not None and after.type == "comment":
+            after = after.next_named_sibling
+        if before is not None or after is not None:
+            return node
         span = node.parent
     if span.parent is not None and span.parent.type == "export_statement":
         span = span.parent
@@ -330,42 +360,63 @@ def _split_chunk(chunk: Chunk, max_tokens: int, overlap_tokens: int) -> list[Chu
     if len(_TOKEN_RE.findall(chunk.text)) <= max_tokens:
         return [chunk]
 
-    lines = chunk.text.splitlines()
+    lines = chunk.text.split("\n")
+    counts = [len(_TOKEN_RE.findall(line)) for line in lines]
     pieces: list[Chunk] = []
     start = 0
     while start < len(lines):
         end = start
         tokens = 0
         while end < len(lines):
-            line_tokens = len(_TOKEN_RE.findall(lines[end]))
+            line_tokens = counts[end]
             if end > start and tokens + line_tokens > max_tokens:
                 break
             tokens += line_tokens
             end += 1
-        text = "\n".join(lines[start:end])
         piece_start = chunk.start_line + start
-        pieces.append(
-            replace(
-                chunk,
-                start_line=piece_start,
-                end_line=piece_start + len(lines[start:end]) - 1,
-                text=text,
-                content_hash=hashlib.sha256(text.encode("utf-8")).hexdigest(),
-            )
+        # An oversized line is isolated by the loop above. Subdivide it without
+        # inventing new source lines (common in generated JS).
+        texts = (
+            _split_long_line(lines[start], max_tokens, overlap_tokens)
+            if tokens > max_tokens
+            else ["\n".join(lines[start:end])]
         )
+        for text in texts:
+            pieces.append(
+                replace(
+                    chunk,
+                    start_line=piece_start,
+                    end_line=chunk.start_line + end - 1,
+                    text=text,
+                    content_hash=hashlib.sha256(text.encode("utf-8")).hexdigest(),
+                )
+            )
         if end == len(lines):
             break
         overlap_start = end
         overlap_count = 0
         while overlap_start > start and overlap_count < overlap_tokens:
+            # Every new piece needs room for at least one previously unseen line.
+            # Otherwise a long next line yields repeated tails of the previous piece.
+            if overlap_count + counts[overlap_start - 1] + counts[end] > max_tokens:
+                break
             overlap_start -= 1
-            overlap_count += len(_TOKEN_RE.findall(lines[overlap_start]))
+            overlap_count += counts[overlap_start]
         start = max(start + 1, overlap_start)
     return pieces
 
 
-def _line_range_text(lines: list[str], start_line: int, end_line: int) -> str:
-    return "\n".join(lines[start_line - 1 : end_line])
+def _split_long_line(line: str, limit: int, overlap: int) -> list[str]:
+    starts = [match.start() for match in _TOKEN_RE.finditer(line)]
+    starts[0] = 0  # preserve indentation
+    parts = []
+    start = 0
+    while start + limit < len(starts):
+        end = start + limit
+        parts.append(line[starts[start] : starts[end]])
+        start = end - overlap if overlap < limit else end
+    parts.append(line[starts[start] :])
+    return parts
 
 
 register_language(

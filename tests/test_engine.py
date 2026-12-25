@@ -165,6 +165,32 @@ def test_document_frequencies_count_chunks_per_term(tmp_path: Path) -> None:
     assert df["refund"] == 1 and df["charge"] >= 2 and "nowhere" not in df
 
 
+def test_shared_line_upgrade_reindexes_only_javascript_family_once(tmp_path: Path) -> None:
+    import hashlib
+
+    (tmp_path / "keep.py").write_text("def keep(): pass\n")
+    source = "function unused() {} function target() { return sextant(); }"
+    paths = [tmp_path / ("sample." + suffix) for suffix in ("ts", "tsx", "js", "jsx")]
+    for path in paths:
+        path.write_text(source)
+    config = RepoConfig(tmp_path)
+    embedder = RecordingEmbedder()
+    index_repository(config, embedder)
+    with IndexStore(config.db_path) as store:
+        assert store.document_frequencies(["sextant"]) == {"sextant": len(paths)}
+        for path in paths:
+            store.upsert_file(path.name, hashlib.sha256(path.read_bytes()).hexdigest())
+
+    assert get_index_status(config).stale_files == len(paths)
+    embedder.seen.clear()
+    upgraded = index_repository(config, embedder)
+    assert upgraded.files_indexed == len(paths)
+    assert upgraded.files_skipped == 1
+    assert all("keep.py" not in text for text in embedder.seen)
+    assert get_index_status(config).stale_files == 0
+    assert index_repository(config, embedder).chunks_embedded == 0
+
+
 def test_get_index_status_reports_counts_and_staleness(tmp_path: Path) -> None:
     repo = tmp_path / "repo"
     repo.mkdir()

@@ -106,6 +106,70 @@ def test_typescript_tsx_and_javascript_are_registered_by_suffix() -> None:
     assert chunk_source("javascript", "example.js", "const run = () => 1;")[1].name == "run"
 
 
+def test_shared_lines_use_byte_offsets_and_keep_doc_comments() -> None:
+    source = (
+        "import { x } from 'x'; const café = () => '☕'; /** Checkout */ "
+        "export function pay() {\n  return x();\n} function cancel() {}"
+    )
+    module, cafe, pay, cancel = chunk_typescript_source("menu.ts", source)
+    assert module.text == "import { x } from 'x';"
+    assert cafe.text == "const café = () => '☕';"
+    assert pay.text == "export function pay() {\n  return x();\n}"
+    assert pay.docstring == "Checkout"
+    assert cancel.text == "function cancel() {}"
+    assert [(c.start_line, c.end_line) for c in (cafe, pay, cancel)] == [(1, 1), (1, 3), (3, 3)]
+
+
+def test_same_line_methods_and_multi_declarators_have_independent_bodies() -> None:
+    source = (
+        "class C {\n  first() {} second() {}\n  third() {} // retained\n}\n"
+        "const red = () => 1, blue = () => 2;"
+    )
+    chunks = {c.name: c for c in chunk_typescript_source("colors.js", source)}
+    assert chunks["C.first"].text == "  first() {}"
+    assert chunks["C.second"].text == "second() {}"
+    assert chunks["C.third"].text == "  third() {} // retained"
+    assert chunks["red"].text == "red = () => 1"
+    assert chunks["blue"].text == "blue = () => 2;"
+    assert "blue" not in chunks["red"].identifiers
+
+
+def test_bundled_functions_scale_with_source_size() -> None:
+    source = "".join(f"function f{i}(){{return {i};}}" for i in range(300))
+    chunks = chunk_typescript_source("packed.js", source)
+    assert len(chunks) == 301
+    assert sum(len(c.text) for c in chunks) == len(source)
+    assert chunks[-1].text == "function f299(){return 299;}"
+
+
+def test_oversized_line_splits_within_its_own_source_line() -> None:
+    source = "function big(){\n" + "step();" * 20 + "\n}\n"
+    parts = chunk_typescript_source("large.tsx", source, max_tokens=16, overlap_tokens=4)[1:]
+    middle = [c for c in parts if c.start_line == 2]
+    assert len(middle) > 1
+    assert all(c.end_line == 2 and len(c.text) <= len("step();" * 4) for c in middle)
+    assert (parts[0].start_line, parts[-1].end_line) == (1, 3)
+
+
+def test_overlap_never_emits_only_old_lines_before_a_long_line() -> None:
+    source = "function big(){\na();\nb();\nc();\n" + "step();" * 20 + "\n}"
+    parts = chunk_typescript_source("large.js", source, max_tokens=25, overlap_tokens=12)[1:]
+    assert [(p.start_line, p.end_line) for p in parts if p.start_line < 5] == [(1, 4)]
+    assert parts[-1].end_line == 6
+
+
+def test_imports_do_not_duplicate_intervening_declarations() -> None:
+    source = (
+        "import 'one';\r\n"
+        "export const /* public */ read = () => '☕';\r\n"
+        "import 'two'; import 'three';"
+    )
+    module, read = chunk_typescript_source("api.ts", source)
+    assert (module.start_line, module.end_line) == (1, 3)
+    assert module.text == "import 'one';\n\nimport 'two'; import 'three';"
+    assert read.text == "export const /* public */ read = () => '☕';"
+
+
 def test_chunking_large_real_world_tsx_does_not_crash_the_process() -> None:
     # Regression: tree-sitter 0.26.0 segfaulted walking this (anonymized, real-world) TSX file.
     import subprocess

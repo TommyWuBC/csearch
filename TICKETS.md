@@ -23,7 +23,7 @@ Risks: I5, I8, benchmark reuse, exact identifier regressions and misleading expl
 
 ### 2026-12-25 — independent branch · bound repeated JavaScript text
 
-Status: `TODO` · high priority. A 146,843-byte Vue bundle in the cached NiceGUI tree expands to
+Status: `DONE` · verified on the Codex branch. A 146,843-byte Vue bundle in the cached NiceGUI tree expands to
 96,693,399 bytes across 838 chunk bodies with only five distinct texts. Line 5 repeats 734 times.
 The TypeScript chunker extracts whole lines for each definition. Splitting by lines cannot shrink
 one long line. This also gives an unrelated function the wrong words in FTS and the snippet.
@@ -34,6 +34,16 @@ correct line ranges. Check module and long-line behavior, and version the indexi
 databases cannot silently mix versions. Measure bytes, first-index time, disk usage and query noise.
 Done after regression tests, unchanged-file reindex, and generated before/after evals. Risks: I6–I9.
 Files: TypeScript chunker, engine index identity, focused tests, evaluation and notes.
+
+### 2026-12-25 — independent branch · locate evidence for offline ranking
+
+Status: `TODO` · medium. Goal: explain the 47 full-message top-five misses with a correct span
+already in the two lists of 40. Use the frozen pre-JS captures from the 148-pair audit, compare
+against successful queries and separate code-rich messages from plain questions. Count the ranks
+in each leg and the share obscured by competing chunks of the same file or symbol. Done when a
+reproducible diagnostic accounts for all 148 and identifies a testable cause or records no signal.
+Files: experiments/2026-12-lookup/fusion_audit.py, focused tests and logs. Risks: I8, broad spans
+and benchmark reuse. No default changes, new labels, live experiments or external calls.
 
 ### 2026-12-25 — independent branch · fresh-process offline lookup
 

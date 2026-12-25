@@ -91,6 +91,11 @@ The first `index` downloads the embedding model from Hugging Face. After that, `
 `query` work offline. The optional `ask` command uses Claude. The default for `--repo` is
 the git root of the current directory.
 
+After upgrading, run `csearch index` once to refresh existing JS, JSX, TS and TSX files. Search
+now indexes the individual definitions on a shared line. Unchanged Python files stay cached.
+SQLite retains freed space for future writes. If a large bundled file inflated an old database,
+`csearch index --force` builds a compact replacement and re-embeds the entire repository.
+
 Each new CLI process can search without starting PyTorch. For a short question, csearch
 verifies the cached Granite tokenizer and weights by SHA-256, then runs the encoder on the
 CPU with NumPy and SciPy. This uses the existing index and needs no new model download.
