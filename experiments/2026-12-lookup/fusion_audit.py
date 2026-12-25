@@ -441,14 +441,17 @@ def entry_collect(source):
 
     lib.REPOS = source / "repos"
     ENTRY.mkdir(parents=True, exist_ok=True)
-    indexer, encoder = LocalEmbedder(), LocalEmbedder()
+    encoder = LocalEmbedder()
     todo = [item for item in entry_plan(source) if item[0] != "excluded"]
     todo.sort(key=lambda item: (item[0], item[3][0]["repo"].casefold(), item[3][0]["created"]))
-    for repo, group in groupby(todo, lambda item: item[3][0]["repo"]):
+    for (cohort, repo), group in groupby(todo, lambda item: (item[0], item[3][0]["repo"])):
         # A partial repo needs its full history. Chunk IDs can break exact ties.
         jobs = [(ENTRY / (forms[0]["id"] + ".json"), snap, forms) for _, _, snap, forms in group]
         if all(path.is_file() for path, _, _ in jobs):
             continue
+        # A 1,575-character Next.js chunk expands to 4,222 tokens. Padding 16 rows
+        # to that length exhausted the GPU budget. Only reduce indexing batch width.
+        indexer = LocalEmbedder(batch_size=4) if cohort == "stress" else LocalEmbedder()
         with tempfile.TemporaryDirectory(dir=ENTRY) as tmp:
             tree, have = Path(tmp), {}
             config = RepoConfig(repo_root=tree)

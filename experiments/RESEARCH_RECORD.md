@@ -1172,3 +1172,23 @@ For Socket.IO both class windows overlap only part of the method. For Next.js on
 part, one encloses the whole method. Vite has only the matching function. Count strict enclosure
 separately and disclose partial class matches. The largest snapshot, Next.js, is 83,428 chunks
 from 14,808 walked files. Probe in .work/entry/scope.py, output scope.log.
+
+Uncapped collection saved 37 snapshots (63,065 chunks embedded), then I interrupted my
+worker on Next.js during SentenceTransformer.encode at 13:32 EET. On a 24 GiB shared Mac,
+vmmap reported a 33.1G peak process footprint. A later sample included 24.0G IOAccelerator
+graphics regions and 6.2G Malloc Small. Footprint includes swapped memory, not just resident
+bytes. System swap is shared. Do not attribute the entire machine's swap use to this job.
+No scored outputs were viewed. The temporary tree was cleaned. Started the two outstanding
+snapshots with PYTORCH_MPS_LOW_WATERMARK_RATIO=0.20 and PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.38
+for this subprocess only, no model or ranking changes. Keep this failure in the final report.
+
+The 6.75 GiB cap failed building a single 1.06 GiB float mask, before scoring. Recovered the
+exact 83,428 embedding inputs and measured tokenizer lengths in .work/entry/prep.py. In
+packages/next/src/compiled/raw-body/index.js, one 1,575-character input has 4,222 tokens.
+The character-based heuristic put it in a batch of 16. Padding makes that one mask cost
+16 × 4222² × 4 bytes. 36 default size-16 batches exceeded 2,048 tokens per padded row.
+One large singleton had 8,689 tokens before the model's usual limit. Singles and a width-four
+batch of the longest short inputs passed a separate real-model probe (boundary.py).
+Before scoring, used LocalEmbedder(batch_size=4) for both stress snapshots with MPS ratios
+0.20 and 0.48. No text edits, extra truncation, filtering, retrieval or rule changes. Batch
+width can affect floating point ties. Both arms still share identical candidates per question.
