@@ -589,3 +589,10 @@ distinct candidates from a 150-deep search and uses repo-wide idf; tests 116 gre
   --set4` restricts resolving to set-4 repos (old leftover threads were cloning PostHog for 30 min).
 - Set-4 confirmation predeclared in LOG before any run; Claude-grep references (Sonnet, Haiku) started on it.
 - K2 (product with header embeddings, 100 distinct candidates, repo-wide idf) still running on the spent sets.
+
+## 2026-12-25 — Claude
+- Set 4 judged blind and scored (LOG): `csearch ask` success@5 84.0% (Sonnet grep 84.7%, research F2 83.2%, Haiku
+  grep 79.4%), median 7.8 s, ~$0.026 vs $0.119. 90% missed, not shown impossible (label share 3%).
+- `pool.py`: agent configs (E1/E1h/A3) now expose their 2nd–5th cited units as `name#k`.
+- `pick.py k=`: pick more than 5 (default prompt unchanged). P10 running on the spent sets.
+- `mine.py --set=set5`: set-5 repo sample (500, seed 20261225, `set5_repos.txt`); mining running.

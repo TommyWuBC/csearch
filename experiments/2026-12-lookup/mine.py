@@ -282,6 +282,11 @@ if __name__ == "__main__":
     if set4:  # held-out set 4 (R90b): new repos only
         tag = f".set4{tag}"
         assert not set(SET4) & set(REPOS + MORE + FRESH + HELD) and len(set(SET4)) == len(SET4), "set 4 repos must be new"
+    set5 = opts.get("set") == "set5"
+    SET5 = [r for r in (Path(__file__).parent / "set5_repos.txt").read_text().splitlines() if r and not r.startswith("#")]
+    if set5:  # held-out set 5 (LOG 2026-12-25): new repos only
+        tag = f".set5{tag}"
+        assert not set(SET5) & set(REPOS + MORE + FRESH + HELD + SET4) and len(set(SET5)) == len(SET5), "set 5 must be new"
     if fresh:  # separate files: v1 candidate files (and their card positions) stay untouched
         tag = f".fresh{tag}"
         assert not set(FRESH) & set(REPOS + MORE), "fresh repos must be new"
@@ -291,7 +296,7 @@ if __name__ == "__main__":
     path, done_path = OUT / f"candidates{tag}.jsonl", OUT / f"mined_repos{tag}.txt"
     done = {json.loads(x)["repo"] for x in path.read_text().splitlines()} if path.exists() else set()
     done |= set(done_path.read_text().split()) if done_path.exists() else set()
-    for repo in [a for a in sys.argv[1:] if not a.startswith("--")] or (FRESH if fresh else HELD if held else SET4 if set4 else REPOS + MORE):
+    for repo in [a for a in sys.argv[1:] if not a.startswith("--")] or (FRESH if fresh else HELD if held else SET4 if set4 else SET5 if set5 else REPOS + MORE):
         if repo in done:
             continue
         try:

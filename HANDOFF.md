@@ -4,7 +4,20 @@
 
 Status: IN_PROGRESS
 
-2026-12-24 (late night) • Claude • K2 adopted; product (K2) running on set 4; F2/E1/E1h on set 4 done
+2026-12-25 • Claude • set 4 SCORED (product misses 90% on unseen; speed and cost met); P10 + set-5 mining running
+
+- SET-4 RESULT (LOG "2026-12-25 R90b set-4 result"): product K2 success@5 110/131 = 84.0% (bar 118 -> misses),
+  acc@1 83, median 7.84 s, ~$0.026/search; E1 (Sonnet grep) 111 / 88 / 9 s / $0.119; F2 109 / 86; E1h 104 / 72.
+  Lenient@5 K2 96.2%. Union of the four 125/131. Ceiling audit: 4 label problems, 0 search misses, 2 choice misses
+  -> labels cap ~97%; 90% NOT shown impossible. Gap is the Haiku pick (pool has the right code on 123, five on 110).
+  All four sets (ldevc, lfreshc, lheldc, lset4c) are now spent.
+- Running (background): `chains/r90_p10_chain.sh` (P10: Haiku pick of 10 -> Sonnet chooses 5; predeclared in LOG,
+  bar success@5 >= 250/279 and acc@1 >= 197 on lfreshc+lheldc+lset4c; log `.work/lookup/r90_p10_chain.log`).
+  `mine.py --set=set5` (500 new repos, `set5_repos.txt`, rule in LOG; GitHub only) -> `candidates.set5*.jsonl`.
+- Next: judge P10's new units blind (`pool.py` needs a P10 entry like F2: pick=r90-p10-fin), score, apply the bar.
+  If it passes: port to `ask` (pick 10, order chooses 5), build set 5 (pass q/a with `fresh_review.py --set=set5`,
+  may need the flag added), predeclare, run product + E1. Uncommitted: pool.py agent ranks, pick.py `k=`, mine.py
+  set 5, LOG.
 
 - Owner (2026-12-24): "keep pushing until we met a hard limit/or you can prove we've reached one. you may also
   adjust the goals/criterias/product direction as you see fit ... autopilot".
@@ -30,6 +43,8 @@ Status: IN_PROGRESS
 - Next: when it ends -> `RUN=k2 ask_eval.py export lset4c` + `time lset4c`; ONE blind pooled pass over K2, F2, E1,
   E1h on lset4c (top-1 cards, then `cards lset4c 1000000 <cfg>` per config, judging each batch before the next);
   score topk 1/3/5; apply the predeclared reading; write up. Scratch `poolcov.py` (scratchpad) gives pool coverage.
+- 2026-12-25: owner OK'd commit + push + merge: branch pushed and fast-forwarded into main (da3c894). Unpushed
+  history was rewritten only to scrub cluster account names (LOG). Further pushes/merges need a new OK.
 - Waiting on user — Nothing.
 
 ### Previous checkpoint and original plan (Claude Code, 2026-12-23)

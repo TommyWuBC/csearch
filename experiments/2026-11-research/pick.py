@@ -4,7 +4,7 @@ failed calls are never cached; a changed candidate list (fingerprint) is re-aske
   uv run python experiments/2026-11-research/pick.py <name> <dev|test|all> '<first-stage spec>' [n=30] [model=haiku]
         [sets=swe,poly,fresh] [workers=6] [lines=40] [think=1: a few sentences of reasoning before the JSON]
         [lean=1: minimal CLI context, see lib.claude] [focus=1: signature + query-matching lines instead of the
-        first lines, same line budget]
+        first lines, same line budget] [k=5: how many to pick]
 Then score with: run.py <split> '<same spec> pick=<name>'
 """
 
@@ -84,29 +84,32 @@ def focus_weights(repo: Repo, text: str, keys: np.ndarray) -> dict[str, float]:
 
 
 def prompt_for(repo: str, query: str, cands: list[tuple[int, dict]], lines: int, think: bool = False,
-               weight: dict[str, float] | None = None) -> str:
+               weight: dict[str, float] | None = None, k: int = 5) -> str:
     limit = min(6000, MAX_CODE_CHARS // max(len(cands), 1))
     body = "\n\n".join(f"### id={i} {c['file']}:{c['start']} {c['name']}\n" + excerpt(c["text"], lines, weight, c["name"])[:limit]
                        for i, c in cands)
     q = query if len(query) <= MAX_QUERY else query[:MAX_QUERY] + "\n[...]"
     p = PROMPT.format(repo=repo, query=q, n=len(cands), body=body)
+    if k != 5:  # P10 (LOG 2026-12-25): a wider pick; k=5 keeps the prompt byte-identical (cache fingerprints)
+        p = p.replace("Pick the 5 that", f"Pick the {k} that", 1).replace(
+            '{"best": [<id>, <id>, <id>, <id>, <id>]}', '{"best": [' + ", ".join(["<id>"] * k) + "]}", 1)
     return p.replace("Output only JSON:", THINK, 1) if think else p
 
 
-def parse_best(text: str, n: int) -> list[int]:
+def parse_best(text: str, n: int, k: int = 5) -> list[int]:
     found = re.findall(r'\{\s*"best"\s*:\s*\[[^\]]*\]\s*\}', text)  # last one; reasoning may hold braces
     if not found:
         raise ValueError("No ranking JSON returned")
     best = json.loads(found[-1])["best"]
     if isinstance(best, list):  # small local models sometimes quote the ids ("12"); same ids, same meaning
         best = [int(i) if isinstance(i, str) and i.isdigit() else i for i in best]
-    if (not isinstance(best, list) or len(best) != min(5, n)
+    if (not isinstance(best, list) or len(best) != min(k, n)
             or any(type(i) is not int or not 0 <= i < n for i in best) or len(set(best)) != len(best)):
         raise ValueError(f"bad ids {best}")
     return best
 
 
-def ask(prompt: str, n: int, model: str, lean: bool = False) -> dict:
+def ask(prompt: str, n: int, model: str, lean: bool = False, k: int = 5) -> dict:
     """One retry for a malformed reply (e.g. an out-of-range id); quota and CLI errors still stop the run.
     Cost and time include the failed attempt."""
     cost = wall = 0.0
@@ -114,7 +117,7 @@ def ask(prompt: str, n: int, model: str, lean: bool = False) -> dict:
         env, seconds = claude(prompt, model, lean)
         cost, wall = cost + (env.get("total_cost_usd") or 0.0), wall + seconds
         try:
-            ids = parse_best(env.get("result", ""), n)
+            ids = parse_best(env.get("result", ""), n, k)
         except ValueError:
             if attempt == 2:
                 raise
@@ -138,7 +141,7 @@ def main() -> None:
     name, split, spec = sys.argv[1:4]
     args = dict(a.split("=", 1) for a in sys.argv[4:] if "=" in a)
     n, model, lines = int(args.get("n", 30)), args.get("model", "haiku"), int(args.get("lines", 40))
-    lean = args.get("lean") == "1"
+    lean, k = args.get("lean") == "1", int(args.get("k", 5))
     sets = tuple(args["sets"].split(",")) if "sets" in args else None
     path = CACHE / f"pick.{name}.json"
     cache = json.loads(path.read_text()) if path.exists() else {}
@@ -158,7 +161,7 @@ def main() -> None:
                 x = qx_cache(cfg["qx"]).get(q["id"], {}) if cfg.get("qx") else {}
                 weight = focus_weights(repo, "\n".join([q["query"], " ".join(x.get("terms", [])), x.get("code", "")]),
                                        u.key[u.rows(q["commit"])])
-            prompt = prompt_for(repo_name.split("/")[1], q["query"], cands, lines, args.get("think") == "1", weight)
+            prompt = prompt_for(repo_name.split("/")[1], q["query"], cands, lines, args.get("think") == "1", weight, k)
             fp = hashlib.sha1(f"{model}{' lean' if lean else ''}\n{prompt}".encode()).hexdigest()
             candidates = candidate_fingerprint(u, q, top)
             if cache.get(q["id"], {}).get("fingerprint") == fp:
@@ -169,7 +172,7 @@ def main() -> None:
     save(path, cache)
     failures, completed = [], 0
     with ThreadPoolExecutor(int(args.get("workers", 6))) as pool:
-        futures = {pool.submit(ask, prompt, len(units), model, lean): (qid, units, fp, candidates)
+        futures = {pool.submit(ask, prompt, len(units), model, lean, k): (qid, units, fp, candidates)
                    for qid, prompt, units, fp, candidates in jobs}
         for future in as_completed(futures):
             if future.cancelled():

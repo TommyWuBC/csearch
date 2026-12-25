@@ -58,6 +58,7 @@ CONFIGS = {
     "F6": "model=granite-r2-small fuse=rrf w=1 prior=1 depth=200 pick=r90-f6-fin",  # R90c: F6p + finalist
     "K1": "ask-k1",  # R90b: `csearch ask` through the product path (ask_eval.py)
     "K2": "ask-k2",  # R90c: K1 + path/name header in the vectors, 100 distinct candidates, repo-wide idf
+    "P10": "model=granite-r2-small fuse=rrf w=1 prior=1 pick=r90-p10-fin",  # 2026-12-25: pick of 10, finalist chooses 5
 }
 # Ranks 2-5 of every configuration ("F2#3" = F2's 3rd answer) for success@k (2026-12-24); cards/score skip them unless
 # asked for with cards' need=<config>.
@@ -85,9 +86,11 @@ def tops(split: str) -> dict[str, dict[str, str]]:
             if q["id"] in cache:
                 u = Units.load(q["repo"])
                 hit = locate(u, u.rows(q["commit"]).tolist(), cache[q["id"]]["locs"])
-                got[q["id"]] = f"{u.file[hit[0]]}:{u.name[hit[0]]}" if hit else ""
+                got[q["id"]] = [f"{u.file[r]}:{u.name[r]}" for r in hit[:5]] + [""] * (5 - len(hit[:5]))
         if got:
-            out[name] = got
+            out[name] = {i: v[0] for i, v in got.items()}
+            for k in range(1, 5):  # an agent's 2nd-5th distinct cited units, as `name#k` like a config's ranks
+                out[f"{name}#{k + 1}"] = {i: v[k] for i, v in got.items()}
     return out
 
 

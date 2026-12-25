@@ -1984,3 +1984,54 @@ Pool misses on the spent sets (K2: 12/148 with no gold/ok unit in the 100 candid
 from a gold file in the pool; most are behaviour questions whose answer is a mechanism named nowhere in the question
 ("Why does training pause after each epoch?" -> InfiniteDataLoader; "Is document search case sensitive?" ->
 TitleContentFilter.filter).
+
+## 2026-12-25 — Claude — R90b set-4 result (held-out confirmation; scored once, set 4 is spent from here)
+
+Blind pooled judging done for all four systems (top-1 cards 245 units/115 questions, then ranks 2-5 per config:
+K2 74, F2 39, E1 37, E1h 35 units; 2026-12-06 strictness, uncertain = wrong). `pool.py topk lset4c`, n = 131:
+
+| system | success@1 | success@3 | success@5 (95%) | lenient@5 | file@5 | median time | cost/search |
+|---|---|---|---|---|---|---|---|
+| K2 = `csearch ask` (product) | 83 (63.4%) | 106 | **110 (84.0%, 77-89%)** | 126 (96.2%) | 119 | 7.84 s (p90 9.31) | ~$0.026 |
+| F2 research pipeline | 86 (65.6%) | 105 | 109 (83.2%) | 121 | 117 | - | $0.026 |
+| E1 Sonnet grep agent | 88 (67.2%) | 104 | 111 (84.7%) | 126 | 123 | 9 s | $0.119 |
+| E1h Haiku grep agent | 72 (55.0%) | 100 | 104 (79.4%) | 120 | 111 | 12 s | $0.007 |
+
+Product cost = mean of F2's cached Haiku-pick ($0.0054) + Sonnet-finalist ($0.0208) calls on the same 131 questions
+(same models, effort and prompt budget as `ask`; `ask` does not log cost). Pool coverage: the product's 100
+candidates hold the right code on 123/131 (93.9%).
+**Reading (predeclared):** success@5 110 <= 111 -> **the product misses the 90% target on unseen repos.** Speed met
+(median 7.84 s < 10). Cost met ($0.026 vs E1 $0.119, 4.6x cheaper). Predictions: product 112-120 (miss, below),
+F2 115-122 (miss, below), E1 success@5 110-120 (hit), E1 acc@1 95-105 (miss, 88).
+**Extra reporting (predeclared, descriptive).** Subgroups success@5, K2: repo <3k units 82% (67), 3-10k 88% (40),
+>10k 83% (24); gold py 86% (66), other 82% (65); title where/what 96% (45), how 83% (36), is/does/can 83% (18),
+why 69% (32). E1 on "why": 84%.
+**Ceiling audit (predeclared).** Union of the four systems' top five: 125/131 (95.4%); 6 questions no system answers:
+- (a) label problem, 4: X-AnyLabeling i362 (asks how the mask is controlled and exported; maintainer links one column
+  in `mouseMoveEvent`, export answered by docs), open_clip d337 (L214-236 = `CustomResidualAttentionBlock`; the RN50
+  text tower uses `ResidualAttentionBlock`, equally valid), MQTT.js i1774 (answer is "WeChat mini program uses
+  wx.ts"; WeChat is only in the screenshot, not the text), pwndbg i4118 (asks whether the project uses LLDB
+  expression evaluation; gold is one call site in CLI arg parsing, the LLDB `evaluate_expression` wrappers that all
+  four cite are equally valid).
+- (b) search miss, 0.
+- (c) choice miss, 2: frigate i6593 (gold in the product pool at 33 and 85; all four cite `events.py:should_insert_db`,
+  judged uncertain), quarto d12037 (gold `runPandoc` is the product pool's rank 1; the pick dropped it).
+Label share 4/131 = 3.1%: labels cap any system near 97% strict on this set, so **90% is not shown impossible**.
+The gap is in choosing: the product's pool holds the right code on 123 questions, its five on 110 (13 lost in the
+Haiku pick, which alone decides success@5 since the Sonnet step only reorders), and some system gets 125.
+**P10 predeclaration (2026-12-25, after set-4 scoring, before any P10 output; all sets spent = dev evidence).** The
+Haiku pick alone decides success@5, and it drops right code it sees (set 4: pool 123, five 110; F5: ~8 of 148).
+P10 = F2 with the pick returning its best 10 (`pick.py k=10`, same prompt otherwise, n=100 lines=10 think focus,
+Haiku low) and the Sonnet finalist (low, lean, no reasoning, lines=150) choosing and ordering 5 of those 10
+(`finalists.py k=10`). Sets: lfreshc + lheldc + lset4c (279 questions, each unseen when first scored; ldevc left out:
+tuned on). F2 there: success@5 77 + 57 + 109 = 243 (87.1%), success@1 65 + 48 + 86 = 199. Judged blind, pooled
+procedure. **Bar** to carry into the product: success@5 >= 250 and success@1 >= 197. Prediction: success@5 246-252,
+success@1 196-202; finalist cost about 2x F2's ($0.04), finalist time +0.5-1.5 s. A pass is still dev evidence:
+the product change would need a new unseen set (set 5) to confirm.
+**Held-out set 5 mining rule (2026-12-25, fixed before mining; for confirming whatever passes a dev bar after set 4).**
+Repos: `2026-12-lookup/set5_repos.txt`, a seeded random sample (seed 20261225) of 500 from the same GitHub search
+results and filters as set 4 (python/typescript/javascript, > 2500 stars, pushed after 2025-10-01, not archived,
+issues on, < 400 MB, same list/tutorial name filter), minus every repo mined or cloned before and all 420 set-4 repos
+(full and short name; 1,438 eligible). Mining, pass q and pass a as for set 4 (`mine.py --set=set5`, both date
+windows, then `fresh_review.py`), cap 15 questions per repo. No system runs on set 5 until a frozen system and its
+reading are written here.

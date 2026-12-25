@@ -938,3 +938,25 @@ bar written down first (LOG "R90c K2 predeclaration").
   that, checked against the repo at that date, does what the question asks. What will be run on it and how the
   results will be read is written in the research log before any run. It will measure `csearch ask` itself, next
   to Claude Code grepping by itself (Sonnet and Haiku) and the research pipeline.
+
+### 2026-12-25: held-out set 4 scored — `csearch ask` is as accurate as Claude grep at a fifth of the cost, but not at 90%
+
+131 new questions from 46 repos no system had seen, judged blind in one pooled pass ("right" = the code a maintainer
+would link; defensible neighbours count as wrong):
+
+| | Right code among the five | Exact first answer | Median time | Cost per search |
+|---|---|---|---|---|
+| `csearch ask` (shipped form) | 110 (84.0%) | 83 (63.4%) | 7.8 s | ~$0.026 |
+| Claude Code grep, Sonnet | 111 (84.7%) | 88 (67.2%) | 9 s | $0.119 |
+| Research pipeline | 109 (83.2%) | 86 (65.6%) | — | $0.026 |
+| Claude Code grep, Haiku | 104 (79.4%) | 72 (55.0%) | 12 s | $0.007 |
+
+- The 90% target (118 of 131) is missed; speed and cost are met.
+- Counting defensible neighbours, `csearch ask` reaches 96.2%, the same as Sonnet grep.
+- Some system has the right code among its five on 125 of 131 (95.4%). Of the 6 no system gets, 4 are label
+  problems (two equally valid places, or an answer that depends on a screenshot), so labels cap any system near 97%.
+  90% is not shown to be impossible.
+- `ask`'s 100 candidates contain the right code on 123 questions; its five on 110. The loss is the cheap model's
+  choice of five, not the search. That is the next thing to fix ("P10": the cheap model keeps ten, the stronger one
+  chooses five), with a fifth unseen set being mined to confirm whatever passes.
+- `ask` is strongest on "where/what" questions (96%) and weakest on "why" questions (69%; Sonnet grep 84%).
