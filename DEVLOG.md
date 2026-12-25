@@ -618,3 +618,13 @@ single-leg tie order are unchanged. Reproduced the bug with reversed IDs and the
 fix. The new first location is config.py:17–20. The other first-result tests still use the deterministic
 embedder. See experiments/RESEARCH_RECORD.md for the candidate-level review.
 Both official reports reproduced byte for byte. 127 tests passed with keys absent and again with dummy keys. Ruff and Graphify update succeeded.
+
+## 2026-12-25 — Codex · auditing semantic matches in offline fusion
+
+Two weak matches beat one excellent match with the current reciprocal-rank smoothing. A cap on the
+keyword disadvantage improved the two labeled repos, but lost a historical full-message answer. Kept
+the product unchanged. The new paired audit uses native retrieval depths, scores the same candidates
+with three policies and restores older commits in disposable copies. It never calls Claude. Both
+offline suites passed 130 tests each, including three new audit tests. Both harness outputs matched
+the committed reports byte for byte. Ruff and Graphify update succeeded. The snapshot rebuild also
+exposed repeated JavaScript text. See TICKETS.md for the reproducer and follow-up.

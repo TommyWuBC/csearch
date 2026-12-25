@@ -12,6 +12,29 @@ Status legend:
 
 ## Active ticket order
 
+### 2026-12-25 — independent branch · protect strong semantic matches
+
+Status: `TODO` · Codex branch only. Goal: handle questions phrased differently from the code using
+the existing two retrieval legs. Done when the frozen rule improves labeled top-five and gap hits,
+preserves first and top-five hits on the historical full-message check and deep candidate coverage
+on the pooled full messages, and both generated reports and tests are recorded. Otherwise document
+the negative result and keep the old ranking. Files: fusion, engine, harness, tests, audit and logs.
+Risks: I5, I8, benchmark reuse, exact identifier regressions and misleading explanations.
+
+### 2026-12-25 — independent branch · bound repeated JavaScript text
+
+Status: `TODO` · high priority. A 146,843-byte Vue bundle in the cached NiceGUI tree expands to
+96,693,399 bytes across 838 chunk bodies with only five distinct texts. Line 5 repeats 734 times.
+The TypeScript chunker extracts whole lines for each definition. Splitting by lines cannot shrink
+one long line. This also gives an unrelated function the wrong words in FTS and the snippet.
+
+Reproduce with adjacent one-line functions and a mixed Unicode line. Investigate extracting exact
+Tree-sitter byte spans when definitions share lines. Preserve indentation, JSDoc, exports and the
+correct line ranges. Check module and long-line behavior, and version the indexing change so existing
+databases cannot silently mix versions. Measure bytes, first-index time, disk usage and query noise.
+Done after regression tests, unchanged-file reindex, and generated before/after evals. Risks: I6–I9.
+Files: TypeScript chunker, engine index identity, focused tests, evaluation and notes.
+
 ### 2026-12-25 — independent branch · fresh-process offline lookup
 
 Status: `DONE` · 52 paired searches, 306 ms median, identical output · owner-directed work on `codex/instant-lookup`.

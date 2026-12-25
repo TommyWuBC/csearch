@@ -11,9 +11,9 @@ Status: IN_PROGRESS
 - Isolation — Work only in `/Users/bwu/Repositories/csearch-codex`, forked from da3c894. Claude owns
   `/Users/bwu/Repositories/csearch`, the AI-assisted `ask` experiment, its timings, and set 4.
   The pre-fork checkpoint below is historical here. Do not run its commands or touch its artifacts.
-- Done so far — Fixed the real CLI jump to config.py:17–20 using keyword rank on ties between shared hits. All 52 first relevant ranks unchanged. Both offline test runs passed 127 tests, Ruff and Graphify clean, both harness reports byte-identical. Speed milestone 6afb937 retained.
-- Next — Next unblocked task is incomplete comparison detection. Inspect `sed -n '53,76p' TICKETS.md` and `uv run --frozen pytest tests/test_research_integrity.py -q`. Use synthetic fixtures in this worktree only. Do not run Claude's judging pipeline. Keep the goal of improving vocabulary-gap performance after evaluation safeguards.
-- Running jobs — None. Hourly continuation is enabled. Evidence in `.work/ties/`.
+- Done so far — Both audit candidates lose top-five hits on the initial 35-message transfer check. Verified native retrieval depths and complete ranking order on 52 labeled and 76 title/message pairs. 130 tests twice, both report files identical, Ruff and Graphify update succeeded. No shipped change. NiceGUI bundles create ~658× text duplication, follow-up in TICKETS.
+- Next — Check `tail .work/rank/native.log` and `ps -p 88755 -o pid,etime,pcpu,rss`. After 200 files run `uv run --frozen python experiments/2026-12-lookup/fusion_audit.py report > .work/rank/results.md` and `uv run --frozen python .work/rank/crosscheck.py`. Compare the cached 76 and restored 72, log results and commit locally. No default change.
+- Running jobs — PID 88745, `HF_HUB_OFFLINE=1 uv run --frozen python experiments/2026-12-lookup/fusion_audit.py collect ../csearch/experiments/2026-11-research/.work` (offline, nice 15). Inspect `tail .work/rank/native.log` and `.work/rank/native/*.json`. Rerun the same command after interruption, skips completed pairs. No live questions or model calls outside the local embedder.
 - Waiting on user — Nothing.
 
 ### Historical parent checkpoint (belongs to Claude's separate checkout)

@@ -9,6 +9,37 @@ import pytest
 
 
 @pytest.fixture
+def fusion_audit(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / "experiments/2026-12-lookup"))
+    return importlib.import_module("fusion_audit")
+
+
+def test_alternation_keeps_first_and_skips_duplicates(fusion_audit):
+    first, second = [2, 3, 5, 6, 7], [2, 1, 4, 3]
+    assert list(fusion_audit.interleave(first, second)) == [2, 1, 3, 4, 5, 6, 7]
+    assert list(fusion_audit.interleave(first, [])) == first
+
+
+def test_bounded_ranking_distinguishes_code_and_demotes_test_files(fusion_audit):
+    rows = [
+        dict(id=1, file="tests/test_user.py", vector=1),
+        dict(id=2, file="user.py", vector=2),
+        dict(id=3, file="user.py", vector=40, lexical=40),
+    ]
+    orders = fusion_audit.orders("where do we validate input", rows)
+    assert orders["shipped"] == orders["balanced"] == [3, 2, 1]
+    assert orders["bounded"] == [2, 3, 1]
+    for query in ("input", "find check_user", "location of a.js", "parse HTTP"):
+        assert fusion_audit.orders(query, rows)["bounded"] == orders["shipped"]
+
+
+def test_pool_limits_depth_before_deduplication(fusion_audit):
+    chunk = dict(file="user.py", symbol="validate", kind="function")
+    rows = [dict(chunk, kind="module")] + [chunk] * (fusion_audit.SEARCH_DEPTH - 1)
+    assert fusion_audit.pool([*rows, dict(chunk, symbol="other")]) == [chunk]
+
+
+@pytest.fixture
 def lookup_rerank(research):
     path = Path(__file__).parents[1] / "experiments/2026-12-lookup/rerank.py"
     spec = importlib.util.spec_from_file_location("lookup_rerank", path)

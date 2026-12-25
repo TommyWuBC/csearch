@@ -987,3 +987,63 @@ Narrowed the preference to candidates ranked by both methods. The corrected rule
 two and three on flask-app-context. All 52 first relevant ranks are identical. The fixture returns the
 target function at 17–20. Paired observations in `.work/ties/{before,after,final}.json`.
 Both official reports reproduced byte for byte. 127 tests passed with keys absent and again with dummy keys. Ruff and Graphify update succeeded.
+
+### 2026-12-25 — Codex · can a strong single match survive rank fusion?
+
+User directed independent offline experimentation, starting at 41df77e. At depth 40 and equal path prior,
+the lowest possible double hit 2/(60+40) beats the highest single hit 1/(60+1). The fusion discards
+distance and keyword score gaps. Measure reachability first. Predeclare a simple candidate with a rank
+discount tied to the default viewing depth (k=5). Use the previously spent 41 full-message questions on
+the exact remaining lfreshc snapshots as development, then check the chosen method separately on the 35
+lheldc questions with exact cached snapshots. Determine membership only by snapshot equality. Compare the
+52 labeled questions and smoke set and keep the main gate fixed. Look for first and top-five gains without
+sacrificing vocabulary gaps or latency. These are diagnostics on spent data, never a new confirmation.
+No rejudging or paid calls. No set 4 access.
+
+At 40 per leg a correct span existed for 41/52, and only 7/14 gap questions. Only 2/14 gap answers
+were top-five in either leg. k=5 traded one first hit for two top-five hits on development, and one more
+gap hit with unchanged overall top five on the labeled set. Raw BM25 magnitudes differ sharply between
+short and long questions. Next test per-query, per-leg normalization so the size of a lead can matter
+without comparing raw BM25 directly with distance. Reject variants that depend on test-set labels.
+
+Relative, standardized and tail-centered scores all traded away first hits. The closest variant (1 +
+min-max lead) times each RRF term gave 12/22 development hits at one/five vs 13/19, and 21/32 on the
+labeled data. None addressed missing candidates. Measured top vector norms 17.26–17.56 on the labeled
+set, too little variation to motivate a cosine migration. Among questions with a target somewhere in
+the first 150 of either leg, 47/48 on the original data and 30/40 on development include a target with
+documentation. Test a compact, natural-language rendering of split symbol names and existing descriptions,
+preserving source keywords and using no generation. Use all documents for the small repos and replay
+the union of 150 per leg on the larger development set, labeled as conditional.
+
+Compact embeddings lost four development first hits in three-way fusion despite reaching 38/52
+top-five on the two small repos. Drop the extra vector. Dense alone with the existing path weights
+reached 37/52 and 5/14 gaps but lost five of 13 development first hits. Instead, for multiword queries
+without an identifier, qualified name, path, call, acronym, bracket or assignment clue, select the
+five strongest path-weighted dense candidates. For ordering only, bound their keyword disadvantage
+at the contribution of rank six. Use ordinary fusion when a leg is missing. Keep k=60, actual evidence
+and raw confidence. Frozen before opening the 35 other older questions. Development full messages
+go from 13/19 to 13/20 hits at one/five, the same questions shortened to titles from 8/16 to 8/17.
+Require no fall in either hit count on the 35 full messages or in pooled top-100 candidate coverage
+on all 76. Report title losses separately. These historical labels have been used in other project
+work. They can check regressions but cannot establish generalization.
+
+Initial transfer failed. On 35 full messages, 9/23 → 9/22 at one/five. The Joplin connection-pool
+question lost a labeled match in setupAppContext.ts, fourth to eighth. Titles went 14/20 → 13/21.
+Do not promote. The exploratory replay used a prefix of depth 150 for depth 40 and deduplicated the
+entire union for the deep pool. Verify both at the native depths including the real 150-hit cutoff.
+
+Extend the same audit to the 72 skipped historical questions by restoring isolated copies from
+local git objects. Keep snapshot membership and the two question forms paired. Freeze one additional
+diagnostic before collecting the missing rows. Interleave ordinary fusion with path-weighted dense,
+starting with fusion and skipping duplicates. This preserves first results and guarantees room in the
+top five for at least three hybrid and two dense results. No syntax classifier or thresholds. Compare
+the balanced policy on the same inputs including the 72 unseen here, separately. Repositories repeat,
+so treat this as exploratory even if the policy helps. Neither method changes the product in this pass.
+
+Direct verification on the 76 exact snapshots plus 52 labeled queries matched exploratory candidate
+order at both depths, including the lost answer. See `.work/rank/verify.log`. In policy order shipped,
+bounded and balanced, labeled hits at one/five were 21/32, 24/37 and 21/37. Gap top-five hits were
+1, 5 and 3. The 35-message check gave 9/23, 9/22 and 9/20. The bounded rule only activated on eight
+of 76 full messages. The five gap-set hits counted by the bounded policy include a broad enclosing
+session class. The two-repository set was used during development. These are offline diagnostics,
+not an official pass. No report, label, metric, or product changes.
