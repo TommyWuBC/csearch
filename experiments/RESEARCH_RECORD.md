@@ -1102,3 +1102,45 @@ implementation, the overlap fix and comment handling changed outputs in three of
 Rescored those and any unfinished snapshots, reusing results only where all input chunks were identical.
 Offline suites 137 passed with API keys unset and 137 with dummy values. Generated starter and real
 reports matched the tracked files byte for byte. No change to the failing G1 verdict.
+
+### 2026-12-25 — Codex · why do retrieved answers miss the first five?
+
+Start at 549d3a0. Freeze the pre-JS native captures and recompute the shipped ordering using the
+actual fusion function. No new retrieval or labels. Account for every historical full message as a
+top-five hit, a miss present in the default union or absent there. Use each leg's best overlapping
+span and separately the first fused matching chunk, as these can differ. Stratify by the existing
+syntax regex. Check sibling competition by counting preceding chunks of that file and file/symbol,
+then contrast a label-informed removal with actually keeping the first occurrence per file or
+symbol. Pair titles with messages to measure whether added context hides evidence available to
+keyword search. This is a diagnostic on spent data, with no change to metrics or defaults.
+
+Initial independent reconstruction found a shared relevant chunk for 72 of 77 hits but only 13
+of 47 reachable misses. A further 20 of the 47 had a missing rank available at depth 150. Next
+diagnostic: isolate the effect of truncation by giving every original candidate its missing ranks
+from the deeper lists, admitting no new candidates. Use the same path prior, fusion, tie-breaking
+and overlap function. Check whether the deeper lists agree with the shallow prefixes first.
+Compare both losses and gains. No model calls and no changes to shipped behavior.
+
+The depth control gained six, lost four on full messages. One loss was in an index.ts file at
+vector and keyword rank one, moving from fourth to fifteenth. The shipped ranking also puts a
+Whisper __init__.py implementation ninth despite both methods placing it first. Test whether
+the entry-file prior suppresses functions by replaying the fixed default lists without the 0.6
+penalty for non-module chunks only. Retain all test, generated, docs and other 0.3 penalties.
+Disclose both message and title outcomes and concentration by repository. This was spotted by
+looking at losses, so it is a new hypothesis on reused data, not a confirmation.
+
+Results in `experiments/2026-12-lookup/FUSION_EVIDENCE.md`. Run `uv run --frozen python
+experiments/2026-12-lookup/fusion_audit.py evidence` on the frozen captures, or add `--jsonl`
+for paired ranks. Verified all 296 rows against separate aggregation scripts and the shipped
+order, the earlier report byte for byte, and all 200 file checksums. No new labels or queries.
+
+23 of 47 reachable misses land at 6–10. Only 15 were top-five in either leg. A different chunk
+of the first correct file was in the top five for 15, but removing all earlier siblings with
+perfect label knowledge would recover only five. Keeping one result per file gained eight and
+lost 17. Restoring deep ranks won six, lost four on full messages and lost two net on titles.
+
+The entry-file replay moved Whisper load_model from ninth to first. Full-message gains at five
+were Flowise, Axolotl, Whisper and Ultralytics, with no losses. First place gained two and lost
+one (Jotai 1 → 3). Title gains shared two of the four questions. Five distinct repos gained across
+both forms. Axolotl hit an enclosing class. These few post-hoc observations justify a separate
+test. They do not establish a general improvement. Keep the shipped prior.

@@ -37,13 +37,22 @@ Files: TypeScript chunker, engine index identity, focused tests, evaluation and 
 
 ### 2026-12-25 — independent branch · locate evidence for offline ranking
 
-Status: `TODO` · medium. Goal: explain the 47 full-message top-five misses with a correct span
+Status: `DONE` · See FUSION_EVIDENCE.md. Goal: explain the 47 full-message top-five misses with a correct span
 already in the two lists of 40. Use the frozen pre-JS captures from the 148-pair audit, compare
 against successful queries and separate code-rich messages from plain questions. Count the ranks
 in each leg and the share obscured by competing chunks of the same file or symbol. Done when a
 reproducible diagnostic accounts for all 148 and identifies a testable cause or records no signal.
 Files: experiments/2026-12-lookup/fusion_audit.py, focused tests and logs. Risks: I8, broad spans
 and benchmark reuse. No default changes, new labels, live experiments or external calls.
+
+### 2026-12-25 — independent branch · verify the entry-file penalty separately
+
+Status: `TODO` · medium. Test the frozen non-module exception from FUSION_EVIDENCE.md on earlier
+spent lookup questions outside the 73 discovery repos, using the current chunker and cached local
+data. Check eligibility before inspecting results. Reuse the product ranker on identical candidates.
+Done when a paired result or specific data limitation is recorded, including first-place and top-five
+losses, repo counts and enclosing-class hits. No retuning, paid calls, live sets or default changes.
+Files: fusion_audit.py, tests and research notes. Risks: benchmark reuse, I8 and path bias.
 
 ### 2026-12-25 — independent branch · fresh-process offline lookup
 

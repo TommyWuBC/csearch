@@ -647,3 +647,14 @@ vectors. Twelve historical JS/TS pairs kept their first relevant ranks within fi
 research record for timing, controls and limitations. Seven new regression tests, 137 passed twice,
 Ruff clean, Graphify refreshed, both official reports identical. An additional randomized local probe
 passed 500 mixed Unicode/shared-line cases and 500 token-limit and line-coverage cases.
+
+## 2026-12-25 — Codex · where retrieved answers lose rank
+
+Replayed 148 frozen full-message and title pairs. The new evidence command checks pair identity,
+rank continuity and agreement of the deep and shallow candidates before scoring. It distinguishes
+different acceptable spans from agreement on the same chunk. Of 47 reachable top-five misses,
+41 had syntax clues. The most actionable example was Whisper's load_model. Both methods ranked it
+first. A filename penalty for __init__.py put it ninth. A diagnostic lifting that penalty on
+non-module chunks gained four full-message hits across four repos but cost one first position.
+No search change. See experiments/2026-12-lookup/FUSION_EVIDENCE.md and the research record.
+Both offline suites passed 143 tests, including six new cases. Ruff and Graphify update passed.

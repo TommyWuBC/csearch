@@ -40,6 +40,69 @@ def test_pool_limits_depth_before_deduplication(fusion_audit):
 
 
 @pytest.fixture
+def captured(fusion_audit, monkeypatch):
+    monkeypatch.setattr(fusion_audit, "TOP_K_PER_LEG", 6)
+    monkeypatch.setattr(fusion_audit, "SEARCH_DEPTH", 7)
+    rows = [
+        dict(id=i, file="main.py" if i in (1, 2, 6) else f"{i}.py",
+             symbol="target" if i != 2 else "other", kind="function", start_line=i, end_line=i,
+             **({"vector": i} if i <= 6 else {"lexical": i - 6}))
+        for i in range(1, 13)
+    ]
+    deep = [dict(c) for c in rows]
+    deep[5]["lexical"] = 7
+    deep.append(dict(rows[0], id=13, vector=7, start_line=13, end_line=13))
+    return {"id": "x", "repo": "fixture", "text": "find target()", "split": "lfresh",
+            "gold": [dict(file="main.py", start_line=6, end_line=6)], "6": rows, "7": deep}
+
+
+def test_evidence_restores_missing_rank_and_counts_only_earlier_siblings(fusion_audit, captured):
+    row = fusion_audit.evidence(captured)
+    assert row["group"] == "lower" and row["rank"] == 11
+    assert row["restored"] == 1 and row["shared_deep"] and not row["shared"]
+    assert row["file_top"] == row["file_before"] == 2
+    assert row["symbol_top"] == row["symbol_before"] == 1
+    assert row["symbol_cap"] is None and row["file_cap"] is None
+    captured["gold"][0].update(start_line=13, end_line=13)
+    missing = fusion_audit.evidence(captured)
+    assert missing["group"] == "absent" and missing["restored"] is None
+
+
+def test_different_acceptable_spans_do_not_imply_agreement(fusion_audit, captured):
+    captured["gold"].append(dict(file="7.py", start_line=7, end_line=7))
+    row = fusion_audit.evidence(captured)
+    assert row["group"] == "hit" and row["syntax"] and not row["shared"]
+    assert row["vector"] == 6 and row["lexical"] == 1
+    assert row["target_vector"] is None and row["target_lexical"] == 1
+
+
+@pytest.mark.parametrize("path,kind,expected", [
+    ("src/index.ts", "function", 1), ("src/__init__.py", "module", 6),
+    ("tests/index.js", "function", 6),
+])
+def test_entry_control_is_scoped(fusion_audit, captured, path, kind, expected):
+    captured["gold"] = [dict(file=path, start_line=1, end_line=1)]
+    for n in (6, 7):
+        rows = [dict(c, lexical=c["vector"]) for c in captured[str(n)] if "vector" in c]
+        rows[0].update(file=path, kind=kind)
+        captured[str(n)] = rows
+    row = fusion_audit.evidence(captured)
+    assert row["rank"] == 6 and row["entry"] == expected
+
+
+def test_evidence_fails_on_prefix_drift_or_partial_data(fusion_audit, captured, monkeypatch, tmp_path):
+    captured["7"][0]["symbol"] = "changed"
+    with pytest.raises(ValueError, match="prefix"):
+        fusion_audit.evidence(captured)
+    monkeypatch.setattr(fusion_audit, "OUT", tmp_path)
+    with pytest.raises(ValueError, match="148 historical"):
+        fusion_audit.evidence_pairs()
+    (tmp_path / "pair.json").write_text(json.dumps([captured, captured]))
+    with pytest.raises(ValueError, match="mismatched pair"):
+        fusion_audit.evidence_pairs()
+
+
+@pytest.fixture
 def lookup_rerank(research):
     path = Path(__file__).parents[1] / "experiments/2026-12-lookup/rerank.py"
     spec = importlib.util.spec_from_file_location("lookup_rerank", path)

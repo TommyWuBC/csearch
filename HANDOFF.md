@@ -10,9 +10,9 @@ Status: IN_PROGRESS
 - Isolation — Work only in `/Users/bwu/Repositories/csearch-codex`, forked from da3c894. Claude owns
   `/Users/bwu/Repositories/csearch`, the AI-assisted `ask` experiment, its timings, and set 4.
   The pre-fork checkpoint below is historical here. Do not run its commands or touch its artifacts.
-- Done so far — JS/TS byte spans and long-line splitting verified. Seven new regressions covered. 137 tests pass in both key states. Ruff and Graphify update clean. Both reports identical. Twelve historical JS/TS title and message pairs preserve first relevant ranks in five. See DEVLOG and experiments/RESEARCH_RECORD.md. Previous full offline audit committed through 9587a83. No product graph work, no promotion of a ranking rule.
-- Next — Next independent pass, read the evidence ticket in TICKETS.md. Check `python3 scripts/relay.py status` and Graphify first. Run `uv run --frozen python experiments/2026-12-lookup/fusion_audit.py report` using the frozen pre-JS `.work/rank/native` rows. Do not overwrite those with a fresh collection.
-- Running jobs — None. Benchmark logs under `.work/js/` and `.work/rank/`.
+- Done so far — Completed offline evidence audit. Entry-file exception gained 4/148 top-five hits but lost one first position. Diagnostic only, no default change. 143 tests passed twice, Ruff and Graphify update clean. All 200 source captures unchanged. See experiments/2026-12-lookup/FUSION_EVIDENCE.md.
+- Next — Next independent pass, check `python3 scripts/relay.py status`, Graphify and TICKETS.md. Run `uv run --frozen python experiments/2026-12-lookup/fusion_audit.py evidence --jsonl` for the discovery repos. Test the frozen entry-file control on disjoint spent lookup data if available. Preserve `.work/rank/native/` and Claude's live experiment.
+- Running jobs — None. Evidence and local outputs under `.work/evidence/`.
 - Waiting on user — Nothing.
 
 ### Historical parent checkpoint (belongs to Claude's separate checkout)
