@@ -14,7 +14,7 @@ Status legend:
 
 ### 2026-12-25 — independent branch · protect strong semantic matches
 
-Status: `TODO` · Codex branch only. Goal: handle questions phrased differently from the code using
+Status: `DONE` · Negative result on historical transfer. Retained existing fusion. Goal: handle questions phrased differently from the code using
 the existing two retrieval legs. Done when the frozen rule improves labeled top-five and gap hits,
 preserves first and top-five hits on the historical full-message check and deep candidate coverage
 on the pooled full messages, and both generated reports and tests are recorded. Otherwise document

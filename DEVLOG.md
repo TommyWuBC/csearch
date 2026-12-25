@@ -628,3 +628,6 @@ with three policies and restores older commits in disposable copies. It never ca
 offline suites passed 130 tests each, including three new audit tests. Both harness outputs matched
 the committed reports byte for byte. Ruff and Graphify update succeeded. The snapshot rebuild also
 exposed repeated JavaScript text. See TICKETS.md for the reproducer and follow-up.
+
+The extended run finished on 148 messages. Top-five counts were 77 shipped, 78 bounded, 75 balanced,
+with 42 first hits each. No ranking switch. Verification and pool analysis in experiments/RESEARCH_RECORD.md.

@@ -11,9 +11,9 @@ Status: IN_PROGRESS
 - Isolation — Work only in `/Users/bwu/Repositories/csearch-codex`, forked from da3c894. Claude owns
   `/Users/bwu/Repositories/csearch`, the AI-assisted `ask` experiment, its timings, and set 4.
   The pre-fork checkpoint below is historical here. Do not run its commands or touch its artifacts.
-- Done so far — Both audit candidates lose top-five hits on the initial 35-message transfer check. Verified native retrieval depths and complete ranking order on 52 labeled and 76 title/message pairs. 130 tests twice, both report files identical, Ruff and Graphify update succeeded. No shipped change. NiceGUI bundles create ~658× text duplication, follow-up in TICKETS.
-- Next — Check `tail .work/rank/native.log` and `ps -p 88755 -o pid,etime,pcpu,rss`. After 200 files run `uv run --frozen python experiments/2026-12-lookup/fusion_audit.py report > .work/rank/results.md` and `uv run --frozen python .work/rank/crosscheck.py`. Compare the cached 76 and restored 72, log results and commit locally. No default change.
-- Running jobs — PID 88745, `HF_HUB_OFFLINE=1 uv run --frozen python experiments/2026-12-lookup/fusion_audit.py collect ../csearch/experiments/2026-11-research/.work` (offline, nice 15). Inspect `tail .work/rank/native.log` and `.work/rank/native/*.json`. Rerun the same command after interruption, skips completed pairs. No live questions or model calls outside the local embedder.
+- Done so far — 16d49c3 plus full results. Native run finished across all 148 historical pairs and the labeled set. No ranking switch. 130 tests twice, Ruff and both reports verified. See experiments/RESEARCH_RECORD.md.
+- Next — Pick up the next TICKETS.md entry on repeated text in JS definitions. Check `python3 scripts/relay.py status` then Graphify. Reproducer `uv run --frozen python .work/rank/duplicate.py ../csearch/experiments/2026-11-research/.work/lookup/ask/zauberzeug__nicegui/nicegui/static/vue.global.prod.js` on read-only historical data.
+- Running jobs — None. Generated paired summary `.work/rank/results.md`, captures `.work/rank/native/`.
 - Waiting on user — Nothing.
 
 ### Historical parent checkpoint (belongs to Claude's separate checkout)

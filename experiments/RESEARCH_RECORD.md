@@ -1047,3 +1047,19 @@ bounded and balanced, labeled hits at one/five were 21/32, 24/37 and 21/37. Gap 
 of 76 full messages. The five gap-set hits counted by the bounded policy include a broad enclosing
 session class. The two-repository set was used during development. These are offline diagnostics,
 not an official pass. No report, label, metric, or product changes.
+
+Full audit complete at 04:02 EET (148 historical pairs across 73 repos plus 52 labeled questions).
+Run `HF_HUB_OFFLINE=1 uv run python experiments/2026-12-lookup/fusion_audit.py collect ../csearch/experiments/2026-11-research/.work`
+then the same script with `report`. Local output `.work/rank/{native.log,results.md}`. Requires the old
+benchmark, snapshot manifests, Git objects and matching index cache. Three unparseable test/template
+files were skipped by the product. All 200 input records saved. The initial 76 pairs and both labeled
+repos reproduced every exploratory order at native depth. Of 148 deep pools, four differed from
+archived K2 by one member each, with no change in whether the labeled span was present.
+
+Full-message top-five hits, shipped / bounded / balanced, were 77 / 78 / 75. All three had 42
+first hits. Bounded gained two and lost one. On the restored 72, 35 / 36 / 35. Title-only hits
+were 74 / 74 / 72, including 38 / 36 / 36 restored. Do not ship. The syntax check detected clues
+in 132/148 full messages. Among the 71 shipped misses, 47 had a labeled span somewhere in the
+two lists of 40, 57 in the deep 100-symbol pool. These are ceilings under span overlap, not
+observed reranker accuracy. Future ranking work should evaluate selection within the same candidates,
+including the pasted-code cases. No use of set 4.
