@@ -711,3 +711,6 @@ The 12-query starter and 52-query Granite reports were identical before and afte
 - Pushed K3 `csearch ask` to main (15407e5), merged Codex's `codex/instant-lookup` (a15a0e1; logs kept from both
   sides; 151 passed, 4 skipped), rewrote README.md around `query` and `ask` with the held-out results, and updated
   the GitHub description and topics.
+- GitHub page redesign (51e55e2, pushed to main): new light/dark banner built from the real fixture answer
+  (checkout.py:6-15), `.github/assets/social-preview.png` (1280x640, must be uploaded by hand in repo Settings),
+  README tech-stack table and CI badge, WIKI status note. No LICENSE yet (owner's call).
