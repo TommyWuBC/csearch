@@ -13,7 +13,8 @@ Status: IN_PROGRESS
 - K3 = product `csearch ask`: K2 + lean agent in parallel (30 s cap), merged by vote (src/csearch/ask.py,
   commits 21d0525, 3117af6). Tests 118 passed; core stays AI-free. ask_eval RUN=k3 uses full git snapshots.
 - SET 5 (held-out, frozen predeclaration in LOG "Set-5 predeclaration (2026-12-25 ...)", commit afdf0c9):
-  607 threads mined, pass q kept 103. Running: `resolve.py --kept --set5` (bg; log .work/lookup/resolve_set5.log).
+  607 threads mined, pass q kept 103, pass a -> 73 questions / 36 repos (lset5c built, LOG). Running: step 2
+  (`RUN=k3 ... run lset5c`, log .work/lookup/ask_s5.log; resumable).
   NEXT (exact):
   1. When resolve ends: pass a (gold review) like set 4 (`fresh_review.py --set=set5` / resolve cards), then
      `resolve.py bench set5` and `context.py set5` -> lset5c.
