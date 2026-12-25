@@ -26,6 +26,8 @@ LOOKUP_HELD = WORK / "bench/lookup_held.jsonl"  # split "lheld": R90 held-out se
 LOOKUP_HELD_CTX = WORK / "bench/lookup_held_ctx.jsonl"  # split "lheldc": lheld with the question body
 LOOKUP_SET4 = WORK / "bench/lookup_set4.jsonl"  # split "lset4": R90b held-out set 4 (2026-12-24)
 LOOKUP_SET4_CTX = WORK / "bench/lookup_set4_ctx.jsonl"  # split "lset4c": lset4 with the question body
+LOOKUP_SET5 = WORK / "bench/lookup_set5.jsonl"  # split "lset5": held-out set 5 (LOG 2026-12-25)
+LOOKUP_SET5_CTX = WORK / "bench/lookup_set5_ctx.jsonl"  # split "lset5c": lset5 with the question body
 SNAP = WORK / "snap"
 CHUNKS = WORK / "chunks"
 VEC = WORK / "vec"
@@ -114,7 +116,7 @@ def queries(split: str | None = None, sets: tuple[str, ...] | None = None, file:
     file = {"hold": HOLD, "hold2": HOLD2, "hold3": HOLD3, "ldev": LOOKUP, "ltest": LOOKUP, "lfresh": LOOKUP_FRESH,
             "ldevc": LOOKUP_CTX, "lfreshc": LOOKUP_CTX, "lheld": LOOKUP_HELD,
             "lheldc": LOOKUP_HELD_CTX, "lset4": LOOKUP_SET4,
-            "lset4c": LOOKUP_SET4_CTX}.get(split, file) if file == BENCH else file
+            "lset4c": LOOKUP_SET4_CTX, "lset5": LOOKUP_SET5, "lset5c": LOOKUP_SET5_CTX}.get(split, file) if file == BENCH else file
     rows = [json.loads(line) for line in file.read_text().splitlines()] if file.exists() else []
     return [r for r in rows if (split is None or r["split"] == split) and (sets is None or r["set"] in sets)]
 
@@ -122,7 +124,8 @@ def queries(split: str | None = None, sets: tuple[str, ...] | None = None, file:
 def lookup_all() -> list[dict]:
     """Every lookup question in every split and variant (indexing commits, embedding queries)."""
     return (queries(file=LOOKUP) + queries(file=LOOKUP_FRESH) + queries(file=LOOKUP_CTX) + queries(file=LOOKUP_HELD)
-            + queries(file=LOOKUP_HELD_CTX) + queries(file=LOOKUP_SET4) + queries(file=LOOKUP_SET4_CTX))
+            + queries(file=LOOKUP_HELD_CTX) + queries(file=LOOKUP_SET4) + queries(file=LOOKUP_SET4_CTX)
+            + queries(file=LOOKUP_SET5) + queries(file=LOOKUP_SET5_CTX))
 
 
 def chunk_db(repo: str) -> sqlite3.Connection:

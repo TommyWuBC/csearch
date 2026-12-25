@@ -1609,3 +1609,23 @@
 {"id": "quarto-dev__quarto-cli-d10556~c", "unit": "src/core/dart-sass.ts:dartCompile", "ok": false, "uncertain": true}
 {"id": "serengil__deepface-i766~c", "unit": "deepface/commons/distance.py:findCosineDistance", "ok": false, "uncertain": true}
 {"id": "sindresorhus__eslint-plugin-unicorn-i2613~c", "unit": "rules/prefer-code-point.js:create", "ok": false, "uncertain": true}
+{"id": "CVHub520__X-AnyLabeling-i362~c", "unit": "anylabeling/views/labeling/label_widget.py:LabelingWidget.upload_mask_annotation", "ok": false}
+{"id": "CVHub520__X-AnyLabeling-i626~c", "unit": "anylabeling/views/labeling/widgets/canvas.py:Canvas.rotate_by_keyboard", "ok": false}
+{"id": "blakeblackshear__frigate-d19187~c", "unit": "frigate/track/object_processing.py:TrackedObjectProcessor.__init__.update", "ok": true}
+{"id": "blakeblackshear__frigate-d19187~c", "unit": "frigate/api/event.py:create_event", "ok": false}
+{"id": "blakeblackshear__frigate-d19187~c", "unit": "frigate/camera/state.py:CameraState.update", "ok": false}
+{"id": "blakeblackshear__frigate-i5552~c", "unit": "frigate/comms/mqtt.py:MqttClient.on_mqtt_command", "ok": false}
+{"id": "blakeblackshear__frigate-i5552~c", "unit": "frigate/comms/mqtt.py:MqttClient._on_connect", "ok": false}
+{"id": "heyform__heyform-d89~c", "unit": "packages/server/src/utils/social-login/utils.ts:formatLocale", "ok": false}
+{"id": "jashkenas__underscore-i2995~c", "unit": "underscore-umd.js:template", "ok": false}
+{"id": "kornia__kornia-d2545~c", "unit": "kornia/feature/sold2/sold2_detector.py:LineSegmentDetectionModule.segments_to_line_map", "ok": false}
+{"id": "markmap__markmap-i266~c", "unit": "packages/markmap-lib/src/plugins/katex/index.ts:plugin", "ok": false}
+{"id": "markmap__markmap-i266~c", "unit": "packages/markmap-common/src/loader.ts:buildCSSItem", "ok": false}
+{"id": "mlfoundations__open_clip-d337~c", "unit": "src/open_clip/transformer.py:Attention", "ok": false}
+{"id": "quarto-dev__quarto-cli-d12037~c", "unit": "src/core/pandoc/pandoc-formats.ts:splitPandocFormatString", "ok": false}
+{"id": "quarto-dev__quarto-cli-d12037~c", "unit": "src/config/metadata.ts:metadataAsFormat", "ok": false}
+{"id": "serengil__deepface-i766~c", "unit": "deepface/commons/distance.py:findThreshold", "ok": false, "uncertain": true}
+{"id": "video-dev__hls.js-i7221~c", "unit": "src/hls.ts:Hls.nextAutoLevel", "ok": false}
+{"id": "didi__LogicFlow-d1492~c", "unit": "packages/core/src/view/node/BaseNode.tsx:BaseNode.toFront", "ok": false, "uncertain": true}
+{"id": "didi__LogicFlow-d1492~c", "unit": "packages/core/src/model/node/BaseNodeModel.ts:BaseNodeModel.setZIndex", "ok": false, "uncertain": true}
+{"id": "flet-dev__flet-d5732~c", "unit": "sdk/python/packages/flet/src/flet/controls/page.py:Page.pubsub", "ok": false, "uncertain": true}

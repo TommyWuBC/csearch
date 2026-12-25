@@ -20,11 +20,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "2026-11-research"))
 from build import h  # noqa: E402
 from lib import slug  # noqa: E402
-from resolve import CAP, LABELS, LK, TEMPLATE, candidates, fresh_repos, held_repos, set4_repos  # noqa: E402
+from resolve import CAP, LABELS, LK, TEMPLATE, candidates, fresh_repos, held_repos, set4_repos, set5_repos  # noqa: E402
 
 HELD = "--set=held" in sys.argv  # R90 held-out set 3 (LOG 2026-12-21): same rules, its own card map
 SET4 = "--set=set4" in sys.argv  # R90b held-out set 4 (LOG 2026-12-24): same rules, its own card map
-MAP = LK / ("held_q_map.json" if HELD else "set4_q_map.json" if SET4 else "fresh_q_map.json")
+SET5 = "--set=set5" in sys.argv  # held-out set 5 (LOG 2026-12-25): same rules, its own card map
+MAP = LK / ("held_q_map.json" if HELD else "set4_q_map.json" if SET4 else "set5_q_map.json" if SET5 else "fresh_q_map.json")
 
 
 def decisions() -> tuple[dict, dict]:
@@ -41,7 +42,7 @@ def thread_id(r: dict) -> str:
 
 def todo(n: int) -> list[dict]:
     q, a = decisions()
-    new, by_repo = held_repos() if HELD else set4_repos() if SET4 else fresh_repos(), {}
+    new, by_repo = held_repos() if HELD else set4_repos() if SET4 else set5_repos() if SET5 else fresh_repos(), {}
     for r in sorted((r for r in candidates() if r["repo"] in new), key=lambda r: h(thread_id(r))):
         by_repo.setdefault(r["repo"], []).append(r)
     out = []
@@ -85,7 +86,7 @@ def label(picks: dict) -> None:
 
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if a not in ("--set=held", "--set=set4")]
+    args = [a for a in sys.argv[1:] if a not in ("--set=held", "--set=set4", "--set=set5")]
     if args[0] == "cards":
         cards(int(args[1]) if len(args) > 1 else 40)
     else:

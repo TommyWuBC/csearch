@@ -2079,3 +2079,14 @@ run in parallel. Judged blind, pooled. Bars: (1) E1L mean cost <= $0.060 (half o
 - 3); (2) T success@5 >= 118/131 with K2 + E1L mean cost < $0.119 and median max(K2 wall, E1L wall) < 10 s.
 Prediction: E1L $0.035-0.060, success@5 105-112, median 7-10 s; T 115-120. If both pass: build it into `ask`
 (opt-in or default to be decided by the numbers) and confirm on set 5.
+**E1L result (set 4, judged blind, pooled; 0 unjudged misses).** E1L success@1 83, success@3 106, **success@5
+110/131** (E1 111), mean **$0.025/search** (E1 $0.119, 4.8x less), median 7.3 s (p90 11.9), 4 turns. Bar 1 PASSES
+(>= 108 and <= $0.060). The fixed CLI context was most of the Sonnet grep agent's cost; accuracy did not move.
+**T result: bar 2 FAILS by 2.** T = vote(E1L, K2): success@5 **116/131 = 88.5%** (bar 118), success@1 82; cost K2
+$0.026 + E1L $0.025 = ~$0.051 (< $0.119); median max(K2, E1L) wall 8.66 s (p90 11.9; agent run 3 at a time).
+Best within-budget result on set 4 so far (K2 110, E1 111, vote K2+E1 118 at $0.145).
+**T279 predeclaration (2026-12-25, before any E1L output on lfreshc/lheldc; dev evidence).** Set 4 alone is 131
+questions; T is checked on all three unseen-origin spent sets. Run E1L on lfreshc and lheldc (`agent.py
+model=claude-sonnet-5-5 per_set=<n> split=<s> workers=3 lean=1`), build T = vote(E1L, K2) per split, judge blind,
+pooled. Bar to build T into `ask` and confirm on set 5: T success@5 >= 251/279 (90.0%) pooled, cost < E1 on each
+set, median wall < 10 s. Prediction: K2 240 -> T 249-255.

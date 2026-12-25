@@ -1,7 +1,7 @@
 """Turn each maintainer link into (snapshot commit, innermost function) and write review cards. No model calls.
 
   uv run python experiments/2026-12-lookup/resolve.py            resolve candidates -> resolved.jsonl
-      [--kept: only threads kept in pass q] [--set4: only set-4 repos]
+      [--kept: only threads kept in pass q] [--set4: only set-4 repos] [--set5: only set-5 repos]
   uv run python experiments/2026-12-lookup/resolve.py cards q|a A B   review cards for candidates A..B
   uv run python experiments/2026-12-lookup/resolve.py bench [fresh|held]   build lookup.jsonl (v1), lookup_fresh.jsonl or lookup_held.jsonl
 Pass q shows only the question (queries are written and lookup-vs-not is decided before seeing any answer); pass a
@@ -22,7 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "2026-11-research"))
 from build import h, snapshot_chunks  # noqa: E402
-from lib import LOOKUP, LOOKUP_FRESH, LOOKUP_HELD, LOOKUP_SET4, REPOS, chunk_db, git, path_prior, repo_dir, slug  # noqa: E402
+from lib import LOOKUP, LOOKUP_FRESH, LOOKUP_HELD, LOOKUP_SET4, LOOKUP_SET5, REPOS, chunk_db, git, path_prior, repo_dir, slug  # noqa: E402
 
 LK = Path(__file__).resolve().parents[1] / "2026-11-research/.work/lookup"
 LABELS = Path(__file__).resolve().parent / "labels.jsonl"  # the reviewer's decisions (committed; no thread text)
@@ -101,7 +101,7 @@ def unit_at(repo: str, commit: str, path: str, lo: int, hi: int, db) -> dict | N
 def candidates() -> list[dict]:
     """All mined threads, deduplicated by URL, in a fixed order (pass q indexes into this list)."""
     seen, out = set(), []
-    for f in sorted(LK.glob("candidates*.jsonl"), key=lambda f: (".set4" in f.name, ".held" in f.name, ".fresh" in f.name, f.name)):  # earlier positions stable
+    for f in sorted(LK.glob("candidates*.jsonl"), key=lambda f: (".set5" in f.name, ".set4" in f.name, ".held" in f.name, ".fresh" in f.name, f.name)):  # earlier positions stable
         for x in f.read_text().splitlines():
             r = json.loads(x)
             if r["url"] not in seen:
@@ -119,7 +119,7 @@ def q_labels() -> dict[str, dict]:
     return out
 
 
-def resolve(kept_only: bool = False, set4: bool = False) -> None:
+def resolve(kept_only: bool = False, set4: bool = False, set5: bool = False) -> None:
     """kept_only: resolve only threads kept in pass q (pass q no longer needs the code). set4: only set-4 repos (older
     sets' leftover kept threads were capped out and are not needed)."""
     rows, keep = candidates(), q_labels()
@@ -128,6 +128,9 @@ def resolve(kept_only: bool = False, set4: bool = False) -> None:
     if set4:
         s4 = set4_repos()
         rows = [r for r in rows if r["repo"] in s4]
+    if set5:
+        s5 = set5_repos()
+        rows = [r for r in rows if r["repo"] in s5]
     out_path = LK / "resolved.jsonl"
     done = {json.loads(x)["url"] for x in out_path.read_text().splitlines()} if out_path.exists() else set()
     with out_path.open("a") as out:
@@ -225,15 +228,21 @@ def set4_repos() -> set[str]:
     return {json.loads(x)["repo"] for f in LK.glob("candidates.set4*.jsonl") for x in f.read_text().splitlines()}
 
 
-def bench(fresh: bool = False, held: bool = False, set4: bool = False) -> None:
+def set5_repos() -> set[str]:
+    return {json.loads(x)["repo"] for f in LK.glob("candidates.set5*.jsonl") for x in f.read_text().splitlines()}
+
+
+def bench(fresh: bool = False, held: bool = False, set4: bool = False, set5: bool = False) -> None:
     """Kept questions with verified gold -> bench/lookup.jsonl. Split by repo, balanced (see below), at most CAP/repo.
     The snapshot is the first gold link's commit; another gold link counts only if its unit exists there too.
     fresh: only the fresh-set repos -> bench/lookup_fresh.jsonl, all in split "lfresh" (v1 is never rebuilt with them)."""
-    new, later, s4, rows = fresh_repos(), held_repos(), set4_repos(), {}
+    new, later, s4, s5, rows = fresh_repos(), held_repos(), set4_repos(), set5_repos(), {}
     for x in (LK / "resolved.jsonl").read_text().splitlines():
         r = json.loads(x)
-        if r["repo"] in s4 if set4 else r["repo"] not in s4 and (
-                r["repo"] in later if held else (r["repo"] in new) == fresh and r["repo"] not in later):
+        if set5 != (r["repo"] in s5):  # set 5 only in its own bench, never in an older one
+            continue
+        if set5 or (r["repo"] in s4 if set4 else r["repo"] not in s4 and (
+                r["repo"] in later if held else (r["repo"] in new) == fresh and r["repo"] not in later)):
             rows[r["url"]] = r
     lab: dict[str, dict] = {}
     for x in LABELS.read_text().splitlines():
@@ -260,6 +269,12 @@ def bench(fresh: bool = False, held: bool = False, set4: bool = False) -> None:
     for o in sorted(out, key=lambda o: h(o["id"])):
         per_repo.setdefault(o["repo"], []).append(o)
     out = [o for rows in per_repo.values() for o in rows[:CAP]]  # one chatty repo must not dominate
+    if set5:  # held-out set 5 (LOG 2026-12-25)
+        for o in out:
+            o["split"] = "lset5"
+        LOOKUP_SET5.write_text("".join(json.dumps(o) + "\n" for o in sorted(out, key=lambda o: o["id"])))
+        print(f"{len(out)} lset5 questions from {len({o['repo'] for o in out})} repos", file=sys.stderr)
+        return
     if set4:  # R90b held-out set 4 (LOG 2026-12-24)
         for o in out:
             o["split"] = "lset4"
@@ -293,10 +308,11 @@ def bench(fresh: bool = False, held: bool = False, set4: bool = False) -> None:
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["bench"]:
-        bench(fresh=sys.argv[2:3] == ["fresh"], held=sys.argv[2:3] == ["held"], set4=sys.argv[2:3] == ["set4"])
+        bench(fresh=sys.argv[2:3] == ["fresh"], held=sys.argv[2:3] == ["held"], set4=sys.argv[2:3] == ["set4"],
+              set5=sys.argv[2:3] == ["set5"])
     elif sys.argv[1:2] == ["label"]:
         label(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), json.loads(sys.argv[5]))
     elif sys.argv[1:2] == ["cards"]:
         cards(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]))
     else:
-        resolve(kept_only="--kept" in sys.argv, set4="--set4" in sys.argv)
+        resolve(kept_only="--kept" in sys.argv, set4="--set4" in sys.argv, set5="--set5" in sys.argv)

@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "2026-11-research"))
-from lib import LOOKUP_CTX, LOOKUP_HELD_CTX, LOOKUP_SET4_CTX, WORK, queries  # noqa: E402
+from lib import LOOKUP_CTX, LOOKUP_HELD_CTX, LOOKUP_SET4_CTX, LOOKUP_SET5_CTX, WORK, queries  # noqa: E402
 
 LIMIT = 1200
 
@@ -34,10 +34,15 @@ def main() -> None:
         bodies[r["url"]] = r["body"]
     held = sys.argv[1:2] == ["held"]  # R90 held-out set 3 -> its own file; lookup_ctx.jsonl stays as it is
     set4 = sys.argv[1:2] == ["set4"]  # R90b held-out set 4 -> its own file
-    pairs = (("lheld", "lheldc"),) if held else (("lset4", "lset4c"),) if set4 else (("ldev", "ldevc"), ("lfresh", "lfreshc"))
+    set5 = sys.argv[1:2] == ["set5"]  # held-out set 5 -> its own file
+    pairs = (("lheld", "lheldc"),) if held else (("lset4", "lset4c"),) if set4 else (("lset5", "lset5c"),) if set5 else (("ldev", "ldevc"), ("lfresh", "lfreshc"))
     out = [{**q, "id": q["id"] + "~c", "split": new, "tags": q["tags"] + ["context"],
             "query": f"{q['query']}\n\n{body_text(bodies[q['url']])}".strip()}
            for split, new in pairs for q in queries(split)]
+    if set5:
+        LOOKUP_SET5_CTX.write_text("".join(json.dumps(o) + "\n" for o in out))
+        print(f"{len(out)} lset5c questions", file=sys.stderr)
+        return
     if set4:
         LOOKUP_SET4_CTX.write_text("".join(json.dumps(o) + "\n" for o in out))
         print(f"{len(out)} lset4c questions", file=sys.stderr)

@@ -61,6 +61,7 @@ CONFIGS = {
     "P10": "model=granite-r2-small fuse=rrf w=1 prior=1 pick=r90-p10-fin",  # 2026-12-25: pick of 10, finalist chooses 5
     "F2s": "model=granite-r2-small fuse=rrf w=1 prior=1 pick=r90-f2s-fin",  # V2: F2 with a shuffled candidate order
     "V2": "model=granite-r2-small fuse=rrf w=1 prior=1 pick=r90-v2",  # V2: vote-merge of F2 and F2s
+    "T": "vote-t",  # E1L (LOG 2026-12-25): vote of the lean Sonnet agent's five and K2's five (agent first)
 }
 # Ranks 2-5 of every configuration ("F2#3" = F2's 3rd answer) for success@k (2026-12-24); cards/score skip them unless
 # asked for with cards' need=<config>.
