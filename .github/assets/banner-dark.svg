@@ -1,45 +1,167 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-labelledby="t d">
   <title id="t">csearch: find code by what it does</title>
-  <desc id="d">The question "where do we validate the checkout form" is answered with checkout.py lines 6 to 15, the function checkCheckoutFields, highlighted in the file.</desc>
+  <desc id="d">Two real runs. csearch query "where do we validate the checkout form" returns checkout.py lines 6 to 15 in 0.27 seconds on your machine. csearch ask "how are keyword and vector results merged?" returns fuse.py lines 53 to 104, the function reciprocal_rank_fuse, in 5.0 seconds with Claude. Each answer is highlighted in its file.</desc>
+  <defs><clipPath id="panel"><rect x="600" y="50" width="624" height="356"/></clipPath><clipPath id="type0"><rect x="82" y="222" width="465.6" height="22"/></clipPath><clipPath id="type1"><rect x="82" y="222" width="482.4" height="22"/></clipPath></defs>
   <style>
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    .code { font-size: 13px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; }
     .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .code { font-size: 13px; }
+    .label { font-size: 12px; fill: #A7B3BE; }
     .num { fill: #4F5D6A; }
     .off { fill: #8592A0; }
     .on { fill: #1A1F24; }
-    .band { fill: #E9C93B; }
-    @media (prefers-reduced-motion: no-preference) {
-      .band { transform-box: fill-box; transform-origin: left; animation: mark .7s cubic-bezier(.2,.7,.2,1) .4s both; }
-      @keyframes mark { from { transform: scaleX(0); } }
-    }
+    .band, .cand { fill: #E9C93B; transform-box: fill-box; transform-origin: left center; }
+    svg { --cand: .16; }
+    .cand { opacity: var(--cand); }
+    .prompt, .res { fill: #A7B3BE; }
+    .cmd { fill: #E8EEF3; }
+    .top { fill: #E8EEF3; font-weight: 700; }
+    .status { font-size: 15px; fill: #A7B3BE; }
+    .cover { fill: #161E27; }
+    .c0{transform:translateX(465.6px)}.c1{transform:translateX(482.4px)}
+    .caret { opacity: 0; }
+    .caretbar { fill: #E8EEF3; animation: blink 1s steps(1) infinite; }
+    .link { fill: none; stroke: #E8EEF3; stroke-width: 1.5; }
+    .dot { fill: #E8EEF3; }
+    .s1 { opacity: 0; }
+    @keyframes scene{0%{opacity:0}2.222%,47.222%{opacity:1}50%,100%{opacity:0}}@keyframes cand{0%,12.222%{opacity:0}15.556%,100%{opacity:var(--cand)}}@keyframes band{0%,16.667%{transform:scaleX(0);animation-timing-function:cubic-bezier(.2,.7,.2,1)}19.444%,100%{transform:scaleX(1)}}@keyframes draw{0%,18.333%{stroke-dashoffset:var(--len)}21.111%,100%{stroke-dashoffset:0}}@keyframes status{0%,23.333%{opacity:0}25.000%,100%{opacity:1}}@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}@keyframes res0{0%,18.333%{opacity:0;transform:translateX(-6px)}19.722%,100%{opacity:1;transform:none}}@keyframes res1{0%,19.167%{opacity:0;transform:translateX(-6px)}20.556%,100%{opacity:1;transform:none}}@keyframes res2{0%,20.000%{opacity:0;transform:translateX(-6px)}21.389%,100%{opacity:1;transform:none}}@keyframes res3{0%,20.833%{opacity:0;transform:translateX(-6px)}22.222%,100%{opacity:1;transform:none}}@keyframes res4{0%,21.667%{opacity:0;transform:translateX(-6px)}23.056%,100%{opacity:1;transform:none}}@keyframes type0{0%,2.222%{transform:translateX(0);animation-timing-function:steps(54,end)}11.111%,100%{transform:translateX(453.6px)}}@keyframes caret0{0%,2.222%{opacity:1;transform:translateX(0);animation-timing-function:steps(54,end)}11.111%,12.167%{opacity:1;transform:translateX(453.6px)}12.222%,100%{opacity:0;transform:translateX(453.6px)}}@keyframes type1{0%,2.222%{transform:translateX(0);animation-timing-function:steps(56,end)}11.111%,100%{transform:translateX(470.4px)}}@keyframes caret1{0%,2.222%{opacity:1;transform:translateX(0);animation-timing-function:steps(56,end)}11.111%,12.167%{opacity:1;transform:translateX(470.4px)}12.222%,100%{opacity:0;transform:translateX(470.4px)}}@keyframes scroll1{0%,12.222%{transform:translateY(784px);animation-timing-function:cubic-bezier(.65,0,.25,1)}16.667%,100%{transform:none}}
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
   </style>
-  <rect width="1280" height="360" rx="12" fill="#161E27"/>
-
-  <text class="mono" x="62" y="112" font-size="60" font-weight="700" fill="#E8EEF3">csearch</text>
-  <text class="sans" x="64" y="160" font-size="26" fill="#E8EEF3">Find code by what it does.</text>
-  <text class="sans" x="64" y="190" font-size="16" fill="#A7B3BE">Ask in plain English; get back the file and the exact lines.</text>
-  <text class="mono" x="64" y="238" font-size="14" fill="#A7B3BE">$ csearch query "where do we validate the checkout form"</text>
-  <text class="mono" x="64" y="264" font-size="14" font-weight="700" fill="#E8EEF3">checkout.py:6-15</text>
-  <path d="M216 259.5 H655" fill="none" stroke="#E8EEF3" stroke-width="1.5"/>
-  <circle cx="216" cy="259.5" r="3" fill="#E8EEF3"/>
-
-  <path d="M656.5 42 V332" stroke="#4F5D6A" stroke-width="1"/>
-  <rect class="band" x="657" y="97" width="571" height="180" rx="3"/>
-    <text class="mono code num" x="644" y="56" text-anchor="end">3</text><text class="mono code off" x="672" y="56">from __future__ import annotations</text>
-  <text class="mono code num" x="644" y="74" text-anchor="end">4</text><text class="mono code off" x="672" y="74"></text>
-  <text class="mono code num" x="644" y="92" text-anchor="end">5</text><text class="mono code off" x="672" y="92"></text>
-  <text class="mono code num" x="644" y="110" text-anchor="end">6</text><text class="mono code on" x="672" y="110">def checkCheckoutFields(form: dict[str, str]) -&gt; list[str]:</text>
-  <text class="mono code num" x="644" y="128" text-anchor="end">7</text><text class="mono code on" x="672" y="128">    &quot;&quot;&quot;Validate required form fields before payment.</text>
-  <text class="mono code num" x="644" y="146" text-anchor="end">8</text><text class="mono code on" x="672" y="146"></text>
-  <text class="mono code num" x="644" y="164" text-anchor="end">9</text><text class="mono code on" x="672" y="164">    Returns a list of missing field names. Callers treat a non-empty</text>
-  <text class="mono code num" x="644" y="182" text-anchor="end">10</text><text class="mono code on" x="672" y="182">    result as a failed checkout form check.</text>
-  <text class="mono code num" x="644" y="200" text-anchor="end">11</text><text class="mono code on" x="672" y="200">    &quot;&quot;&quot;</text>
-  <text class="mono code num" x="644" y="218" text-anchor="end">12</text><text class="mono code on" x="672" y="218"></text>
-  <text class="mono code num" x="644" y="236" text-anchor="end">13</text><text class="mono code on" x="672" y="236">    required = (&quot;email&quot;, &quot;address&quot;, &quot;card_number&quot;)</text>
-  <text class="mono code num" x="644" y="254" text-anchor="end">14</text><text class="mono code on" x="672" y="254">    # Surface missing checkout form values to the caller.</text>
-  <text class="mono code num" x="644" y="272" text-anchor="end">15</text><text class="mono code on" x="672" y="272">    return [field for field in required if not form.get(field)]</text>
-  <text class="mono code num" x="644" y="290" text-anchor="end">16</text><text class="mono code off" x="672" y="290"></text>
-  <text class="mono code num" x="644" y="308" text-anchor="end">17</text><text class="mono code off" x="672" y="308"></text>
-  <text class="mono code num" x="644" y="326" text-anchor="end">18</text><text class="mono code off" x="672" y="326">def render_receipt(order_id: str) -&gt; str:</text>
+  <rect width="1280" height="420" rx="12" fill="#161E27"/>
+  <text class="mono" x="62" y="100" style="font-size:60px;font-weight:700" fill="#E8EEF3">csearch</text>
+  <text class="sans" x="64" y="146" font-size="26" fill="#E8EEF3">Find code by what it does.</text>
+  <text class="sans" x="64" y="176" font-size="16" fill="#A7B3BE">Ask in plain English; get back the file and the exact lines.</text>
+  <path d="M656.5 52 V404" stroke="#4F5D6A" stroke-width="1"/>
+<g class="scene s0" style="animation:scene 18.0s linear 0.0s infinite both">
+<text class="mono label" x="672" y="36">checkout.py</text>
+<g clip-path="url(#panel)"><g>
+<rect class="cand" x="657" y="127" width="567" height="162" rx="3" style="animation:cand 18.0s linear 0.0s infinite both"/>
+<rect class="band" x="657" y="127" width="567" height="162" rx="3" style="animation:band 18.0s linear 0.0s infinite both"/>
+<rect class="cand" x="657" y="47" width="567" height="50" rx="3" style="animation:cand 18.0s linear 0.0s infinite both"/>
+<rect class="cand" x="657" y="319" width="567" height="66" rx="3" style="animation:cand 18.0s linear 0.0s infinite both"/>
+<text class="mono code num" x="644" y="60" text-anchor="end">1</text><text class="mono code off" x="672" y="60" textLength="397.8" lengthAdjust="spacingAndGlyphs">&quot;&quot;&quot;Checkout helpers for lexical retrieval demos.&quot;&quot;&quot;</text>
+<text class="mono code num" x="644" y="76" text-anchor="end">2</text><text class="mono code off" x="672" y="76"></text>
+<text class="mono code num" x="644" y="92" text-anchor="end">3</text><text class="mono code off" x="672" y="92" textLength="265.2" lengthAdjust="spacingAndGlyphs">from __future__ import annotations</text>
+<text class="mono code num" x="644" y="108" text-anchor="end">4</text><text class="mono code off" x="672" y="108"></text>
+<text class="mono code num" x="644" y="124" text-anchor="end">5</text><text class="mono code off" x="672" y="124"></text>
+<text class="mono code num" x="644" y="140" text-anchor="end">6</text><text class="mono code on" x="672" y="140" textLength="460.2" lengthAdjust="spacingAndGlyphs">def checkCheckoutFields(form: dict[str, str]) -&gt; list[str]:</text>
+<text class="mono code num" x="644" y="156" text-anchor="end">7</text><text class="mono code on" x="672" y="156" textLength="405.6" lengthAdjust="spacingAndGlyphs">    &quot;&quot;&quot;Validate required form fields before payment.</text>
+<text class="mono code num" x="644" y="172" text-anchor="end">8</text><text class="mono code on" x="672" y="172"></text>
+<text class="mono code num" x="644" y="188" text-anchor="end">9</text><text class="mono code on" x="672" y="188" textLength="530.4" lengthAdjust="spacingAndGlyphs">    Returns a list of missing field names. Callers treat a non-empty</text>
+<text class="mono code num" x="644" y="204" text-anchor="end">10</text><text class="mono code on" x="672" y="204" textLength="335.4" lengthAdjust="spacingAndGlyphs">    result as a failed checkout form check.</text>
+<text class="mono code num" x="644" y="220" text-anchor="end">11</text><text class="mono code on" x="672" y="220" textLength="54.6" lengthAdjust="spacingAndGlyphs">    &quot;&quot;&quot;</text>
+<text class="mono code num" x="644" y="236" text-anchor="end">12</text><text class="mono code on" x="672" y="236"></text>
+<text class="mono code num" x="644" y="252" text-anchor="end">13</text><text class="mono code on" x="672" y="252" textLength="390.0" lengthAdjust="spacingAndGlyphs">    required = (&quot;email&quot;, &quot;address&quot;, &quot;card_number&quot;)</text>
+<text class="mono code num" x="644" y="268" text-anchor="end">14</text><text class="mono code on" x="672" y="268" textLength="444.6" lengthAdjust="spacingAndGlyphs">    # Surface missing checkout form values to the caller.</text>
+<text class="mono code num" x="644" y="284" text-anchor="end">15</text><text class="mono code on" x="672" y="284" textLength="491.4" lengthAdjust="spacingAndGlyphs">    return [field for field in required if not form.get(field)]</text>
+<text class="mono code num" x="644" y="300" text-anchor="end">16</text><text class="mono code off" x="672" y="300"></text>
+<text class="mono code num" x="644" y="316" text-anchor="end">17</text><text class="mono code off" x="672" y="316"></text>
+<text class="mono code num" x="644" y="332" text-anchor="end">18</text><text class="mono code off" x="672" y="332" textLength="319.8" lengthAdjust="spacingAndGlyphs">def render_receipt(order_id: str) -&gt; str:</text>
+<text class="mono code num" x="644" y="348" text-anchor="end">19</text><text class="mono code off" x="672" y="348" textLength="304.2" lengthAdjust="spacingAndGlyphs">    &quot;&quot;&quot;Format a simple receipt line.&quot;&quot;&quot;</text>
+<text class="mono code num" x="644" y="364" text-anchor="end">20</text><text class="mono code off" x="672" y="364"></text>
+<text class="mono code num" x="644" y="380" text-anchor="end">21</text><text class="mono code off" x="672" y="380" textLength="234.0" lengthAdjust="spacingAndGlyphs">    return f&quot;order={order_id}&quot;</text>
+</g></g>
+<text class="mono prompt" x="64" y="238">$</text>
+<text class="mono cmd" x="82" y="238" textLength="453.6" lengthAdjust="spacingAndGlyphs">csearch query &quot;where do we validate the checkout form&quot;</text>
+<g clip-path="url(#type0)"><rect class="cover c0" x="82" y="222" width="465.6" height="22" style="animation:type0 18.0s linear 0.0s infinite both"/></g>
+<g class="caret" style="animation:caret0 18.0s linear 0.0s infinite both"><rect class="caretbar" x="82" y="225" width="8" height="17"/></g>
+<text class="mono top" x="64" y="270" textLength="134.4" lengthAdjust="spacingAndGlyphs" style="animation:res0 18.0s linear 0.0s infinite both">checkout.py:6-15</text>
+<text class="mono res" x="64" y="294" textLength="126.0" lengthAdjust="spacingAndGlyphs" style="animation:res1 18.0s linear 0.0s infinite both">checkout.py:1-3</text>
+<text class="mono res" x="64" y="318" textLength="142.8" lengthAdjust="spacingAndGlyphs" style="animation:res2 18.0s linear 0.0s infinite both">checkout.py:18-21</text>
+<path class="link" d="M212.4 265.5 H656" style="--len:443.6;stroke-dasharray:443.6;animation:draw 18.0s linear 0.0s infinite both"/>
+<circle class="dot" cx="212.4" cy="265.5" r="3" style="animation:res0 18.0s linear 0.0s infinite both"/>
+<text class="sans status" x="64" y="352" style="animation:status 18.0s linear 0.0s infinite both">3 results in 0.27 s, on your machine</text>
+</g>
+<g class="scene s1" style="animation:scene 18.0s linear 9.0s infinite both">
+<text class="mono label" x="672" y="36">src/csearch/core/search/fuse.py</text>
+<g clip-path="url(#panel)"><g style="animation:scroll1 18.0s linear 9.0s infinite both">
+<rect class="cand" x="657" y="127" width="567" height="834" rx="3" style="animation:cand 18.0s linear 9.0s infinite both"/>
+<rect class="band" x="657" y="127" width="567" height="834" rx="3" style="animation:band 18.0s linear 9.0s infinite both"/>
+<rect class="cand" x="657" y="991" width="567" height="66" rx="3" style="animation:cand 18.0s linear 9.0s infinite both"/>
+<text class="mono code num" x="644" y="-692" text-anchor="end">1</text><text class="mono code off" x="672" y="-692" textLength="452.4" lengthAdjust="spacingAndGlyphs">&quot;&quot;&quot;Reciprocal-rank fusion for hybrid search candidates.&quot;&quot;&quot;</text>
+<text class="mono code num" x="644" y="-676" text-anchor="end">2</text><text class="mono code off" x="672" y="-676"></text>
+<text class="mono code num" x="644" y="-660" text-anchor="end">3</text><text class="mono code off" x="672" y="-660" textLength="265.2" lengthAdjust="spacingAndGlyphs">from __future__ import annotations</text>
+<text class="mono code num" x="644" y="-644" text-anchor="end">4</text><text class="mono code off" x="672" y="-644"></text>
+<text class="mono code num" x="644" y="-628" text-anchor="end">5</text><text class="mono code off" x="672" y="-628" textLength="70.2" lengthAdjust="spacingAndGlyphs">import re</text>
+<text class="mono code num" x="644" y="-612" text-anchor="end">6</text><text class="mono code off" x="672" y="-612" textLength="273.0" lengthAdjust="spacingAndGlyphs">from collections.abc import Mapping</text>
+<text class="mono code num" x="644" y="-596" text-anchor="end">7</text><text class="mono code off" x="672" y="-596" textLength="257.4" lengthAdjust="spacingAndGlyphs">from dataclasses import dataclass</text>
+<text class="mono code num" x="644" y="-580" text-anchor="end">8</text><text class="mono code off" x="672" y="-580"></text>
+<text class="mono code num" x="644" y="-564" text-anchor="end">9</text><text class="mono code off" x="672" y="-564" textLength="78.0" lengthAdjust="spacingAndGlyphs">RRF_K = 60</text>
+<text class="mono code num" x="644" y="-548" text-anchor="end">10</text><text class="mono code off" x="672" y="-548" textLength="288.6" lengthAdjust="spacingAndGlyphs">CONFIDENCE_FLOOR = 1.0 / (RRF_K + 40)</text>
+<text class="mono code num" x="644" y="-532" text-anchor="end">11</text><text class="mono code off" x="672" y="-532"></text>
+<text class="mono code num" x="644" y="-516" text-anchor="end">12</text><text class="mono code off" x="672" y="-516" textLength="522.6" lengthAdjust="spacingAndGlyphs"># Same rules as the lookup research (experiments/2026-11-research/…</text>
+<text class="mono code num" x="644" y="-500" text-anchor="end">13</text><text class="mono code off" x="672" y="-500" textLength="148.2" lengthAdjust="spacingAndGlyphs">_TEST = re.compile(</text>
+<text class="mono code num" x="644" y="-484" text-anchor="end">14</text><text class="mono code off" x="672" y="-484" textLength="522.6" lengthAdjust="spacingAndGlyphs">    r&quot;(?:^|/)(?:tests?|__tests__|spec|testing|e2e|cypress|playwrig…</text>
+<text class="mono code num" x="644" y="-468" text-anchor="end">15</text><text class="mono code off" x="672" y="-468" textLength="522.6" lengthAdjust="spacingAndGlyphs">    r&quot;(?:^|/)test_[^/]*\.py$|[^/]*_tests?\.py$|\.(?:test|spec)\.[c…</text>
+<text class="mono code num" x="644" y="-452" text-anchor="end">16</text><text class="mono code off" x="672" y="-452" textLength="7.8" lengthAdjust="spacingAndGlyphs">)</text>
+<text class="mono code num" x="644" y="-436" text-anchor="end">17</text><text class="mono code off" x="672" y="-436" textLength="156.0" lengthAdjust="spacingAndGlyphs">_OTHER = re.compile(</text>
+<text class="mono code num" x="644" y="-420" text-anchor="end">18</text><text class="mono code off" x="672" y="-420" textLength="522.6" lengthAdjust="spacingAndGlyphs">    r&quot;(?:^|/)(?:_?examples?|docs?|docs?_src|compat|_compat|legacy|…</text>
+<text class="mono code num" x="644" y="-404" text-anchor="end">19</text><text class="mono code off" x="672" y="-404" textLength="514.8" lengthAdjust="spacingAndGlyphs">    r&quot;fixtures?|__fixtures__|__mocks__|playground|sandbox)(?:/|$)&quot;</text>
+<text class="mono code num" x="644" y="-388" text-anchor="end">20</text><text class="mono code off" x="672" y="-388" textLength="7.8" lengthAdjust="spacingAndGlyphs">)</text>
+<text class="mono code num" x="644" y="-372" text-anchor="end">21</text><text class="mono code off" x="672" y="-372" textLength="522.6" lengthAdjust="spacingAndGlyphs">_GENERATED = re.compile(r&quot;(?:^|/)(?:generated|__generated__)(?:/|$…</text>
+<text class="mono code num" x="644" y="-356" text-anchor="end">22</text><text class="mono code off" x="672" y="-356"></text>
+<text class="mono code num" x="644" y="-340" text-anchor="end">23</text><text class="mono code off" x="672" y="-340"></text>
+<text class="mono code num" x="644" y="-324" text-anchor="end">24</text><text class="mono code off" x="672" y="-324" textLength="312.0" lengthAdjust="spacingAndGlyphs">def path_prior(file_path: str) -&gt; float:</text>
+<text class="mono code num" x="644" y="-308" text-anchor="end">25</text><text class="mono code off" x="672" y="-308" textLength="522.6" lengthAdjust="spacingAndGlyphs">    &quot;&quot;&quot;Ranking weight by path: tests, examples, docs and generated…</text>
+<text class="mono code num" x="644" y="-292" text-anchor="end">26</text><text class="mono code off" x="672" y="-292"></text>
+<text class="mono code num" x="644" y="-276" text-anchor="end">27</text><text class="mono code off" x="672" y="-276" textLength="522.6" lengthAdjust="spacingAndGlyphs">    if _TEST.search(file_path) or _OTHER.search(file_path) or _GEN…</text>
+<text class="mono code num" x="644" y="-260" text-anchor="end">28</text><text class="mono code off" x="672" y="-260" textLength="140.4" lengthAdjust="spacingAndGlyphs">        return 0.3</text>
+<text class="mono code num" x="644" y="-244" text-anchor="end">29</text><text class="mono code off" x="672" y="-244" textLength="522.6" lengthAdjust="spacingAndGlyphs">    if file_path.endswith(&quot;.d.ts&quot;) or file_path.rsplit(&quot;/&quot;, 1)[-1]…</text>
+<text class="mono code num" x="644" y="-228" text-anchor="end">30</text><text class="mono code off" x="672" y="-228" textLength="140.4" lengthAdjust="spacingAndGlyphs">        return 0.6</text>
+<text class="mono code num" x="644" y="-212" text-anchor="end">31</text><text class="mono code off" x="672" y="-212" textLength="109.2" lengthAdjust="spacingAndGlyphs">    return 1.0</text>
+<text class="mono code num" x="644" y="-196" text-anchor="end">32</text><text class="mono code off" x="672" y="-196"></text>
+<text class="mono code num" x="644" y="-180" text-anchor="end">33</text><text class="mono code off" x="672" y="-180"></text>
+<text class="mono code num" x="644" y="-164" text-anchor="end">34</text><text class="mono code off" x="672" y="-164" textLength="273.0" lengthAdjust="spacingAndGlyphs">@dataclass(frozen=True, slots=True)</text>
+<text class="mono code num" x="644" y="-148" text-anchor="end">35</text><text class="mono code off" x="672" y="-148" textLength="171.6" lengthAdjust="spacingAndGlyphs">class RankedCandidate:</text>
+<text class="mono code num" x="644" y="-132" text-anchor="end">36</text><text class="mono code off" x="672" y="-132" textLength="351.0" lengthAdjust="spacingAndGlyphs">    &quot;&quot;&quot;One candidate from a retrieval leg.&quot;&quot;&quot;</text>
+<text class="mono code num" x="644" y="-116" text-anchor="end">37</text><text class="mono code off" x="672" y="-116"></text>
+<text class="mono code num" x="644" y="-100" text-anchor="end">38</text><text class="mono code off" x="672" y="-100" textLength="132.6" lengthAdjust="spacingAndGlyphs">    chunk_id: int</text>
+<text class="mono code num" x="644" y="-84" text-anchor="end">39</text><text class="mono code off" x="672" y="-84" textLength="101.4" lengthAdjust="spacingAndGlyphs">    rank: int</text>
+<text class="mono code num" x="644" y="-68" text-anchor="end">40</text><text class="mono code off" x="672" y="-68" textLength="156.0" lengthAdjust="spacingAndGlyphs">    matched_via: str</text>
+<text class="mono code num" x="644" y="-52" text-anchor="end">41</text><text class="mono code off" x="672" y="-52"></text>
+<text class="mono code num" x="644" y="-36" text-anchor="end">42</text><text class="mono code off" x="672" y="-36"></text>
+<text class="mono code num" x="644" y="-20" text-anchor="end">43</text><text class="mono code off" x="672" y="-20" textLength="273.0" lengthAdjust="spacingAndGlyphs">@dataclass(frozen=True, slots=True)</text>
+<text class="mono code num" x="644" y="-4" text-anchor="end">44</text><text class="mono code off" x="672" y="-4" textLength="117.0" lengthAdjust="spacingAndGlyphs">class FusedHit:</text>
+<text class="mono code num" x="644" y="12" text-anchor="end">45</text><text class="mono code off" x="672" y="12" textLength="218.4" lengthAdjust="spacingAndGlyphs">    &quot;&quot;&quot;One RRF-fused hit.&quot;&quot;&quot;</text>
+<text class="mono code num" x="644" y="28" text-anchor="end">46</text><text class="mono code off" x="672" y="28"></text>
+<text class="mono code num" x="644" y="44" text-anchor="end">47</text><text class="mono code off" x="672" y="44" textLength="132.6" lengthAdjust="spacingAndGlyphs">    chunk_id: int</text>
+<text class="mono code num" x="644" y="60" text-anchor="end">48</text><text class="mono code off" x="672" y="60" textLength="156.0" lengthAdjust="spacingAndGlyphs">    raw_score: float</text>
+<text class="mono code num" x="644" y="76" text-anchor="end">49</text><text class="mono code off" x="672" y="76" textLength="124.8" lengthAdjust="spacingAndGlyphs">    score: float</text>
+<text class="mono code num" x="644" y="92" text-anchor="end">50</text><text class="mono code off" x="672" y="92" textLength="202.8" lengthAdjust="spacingAndGlyphs">    matched_via: list[str]</text>
+<text class="mono code num" x="644" y="108" text-anchor="end">51</text><text class="mono code off" x="672" y="108"></text>
+<text class="mono code num" x="644" y="124" text-anchor="end">52</text><text class="mono code off" x="672" y="124"></text>
+<text class="mono code num" x="644" y="140" text-anchor="end">53</text><text class="mono code on" x="672" y="140" textLength="195.0" lengthAdjust="spacingAndGlyphs">def reciprocal_rank_fuse(</text>
+<text class="mono code num" x="644" y="156" text-anchor="end">54</text><text class="mono code on" x="672" y="156" textLength="257.4" lengthAdjust="spacingAndGlyphs">    dense: list[RankedCandidate],</text>
+<text class="mono code num" x="644" y="172" text-anchor="end">55</text><text class="mono code on" x="672" y="172" textLength="273.0" lengthAdjust="spacingAndGlyphs">    lexical: list[RankedCandidate],</text>
+<text class="mono code num" x="644" y="188" text-anchor="end">56</text><text class="mono code on" x="672" y="188" textLength="46.8" lengthAdjust="spacingAndGlyphs">    *,</text>
+<text class="mono code num" x="644" y="204" text-anchor="end">57</text><text class="mono code on" x="672" y="204" textLength="117.0" lengthAdjust="spacingAndGlyphs">    limit: int,</text>
+<text class="mono code num" x="644" y="220" text-anchor="end">58</text><text class="mono code on" x="672" y="220" textLength="148.2" lengthAdjust="spacingAndGlyphs">    k: int = RRF_K,</text>
+<text class="mono code num" x="644" y="236" text-anchor="end">59</text><text class="mono code on" x="672" y="236" textLength="366.6" lengthAdjust="spacingAndGlyphs">    weights: Mapping[int, float] | None = None,</text>
+<text class="mono code num" x="644" y="252" text-anchor="end">60</text><text class="mono code on" x="672" y="252" textLength="156.0" lengthAdjust="spacingAndGlyphs">) -&gt; list[FusedHit]:</text>
+<text class="mono code num" x="644" y="268" text-anchor="end">61</text><text class="mono code on" x="672" y="268" textLength="374.4" lengthAdjust="spacingAndGlyphs">    &quot;&quot;&quot;Fuse dense and lexical rankings with RRF.</text>
+<text class="mono code num" x="644" y="284" text-anchor="end">62</text><text class="mono code on" x="672" y="284"></text>
+<text class="mono code num" x="644" y="300" text-anchor="end">63</text><text class="mono code on" x="672" y="300" textLength="522.6" lengthAdjust="spacingAndGlyphs">    ``weights`` (chunk id -&gt; multiplier, default 1.0) reorders can…</text>
+<text class="mono code num" x="644" y="316" text-anchor="end">64</text><text class="mono code on" x="672" y="316" textLength="522.6" lengthAdjust="spacingAndGlyphs">    ``path_prior``. The returned ``score`` is the weighted score n…</text>
+<text class="mono code num" x="644" y="332" text-anchor="end">65</text><text class="mono code on" x="672" y="332" textLength="522.6" lengthAdjust="spacingAndGlyphs">    candidate in this result set; ``raw_score`` stays the unweight…</text>
+<text class="mono code num" x="644" y="348" text-anchor="end">66</text><text class="mono code on" x="672" y="348" textLength="273.0" lengthAdjust="spacingAndGlyphs">    for confidence-floor decisions.</text>
+<text class="mono code num" x="644" y="364" text-anchor="end">67</text><text class="mono code on" x="672" y="364" textLength="54.6" lengthAdjust="spacingAndGlyphs">    &quot;&quot;&quot;</text>
+<text class="mono code num" x="644" y="380" text-anchor="end">68</text><text class="mono code on" x="672" y="380"></text>
+<text class="mono code num" x="644" y="396" text-anchor="end">69</text><text class="mono code on" x="672" y="396" textLength="140.4" lengthAdjust="spacingAndGlyphs">    if limit &lt;= 0:</text>
+<text class="mono code num" x="644" y="412" text-anchor="end">70</text><text class="mono code on" x="672" y="412" textLength="132.6" lengthAdjust="spacingAndGlyphs">        return []</text>
+<text class="mono code num" x="644" y="428" text-anchor="end">71</text><text class="mono code on" x="672" y="428"></text>
+<text class="mono code num" x="644" y="444" text-anchor="end">72</text><text class="mono code on" x="672" y="444" textLength="257.4" lengthAdjust="spacingAndGlyphs">    totals: dict[int, float] = {}</text>
+</g></g>
+<text class="mono prompt" x="64" y="238">$</text>
+<text class="mono cmd" x="82" y="238" textLength="470.4" lengthAdjust="spacingAndGlyphs">csearch ask &quot;how are keyword and vector results merged?&quot;</text>
+<g clip-path="url(#type1)"><rect class="cover c1" x="82" y="222" width="482.4" height="22" style="animation:type1 18.0s linear 9.0s infinite both"/></g>
+<g class="caret" style="animation:caret1 18.0s linear 9.0s infinite both"><rect class="caretbar" x="82" y="225" width="8" height="17"/></g>
+<text class="mono top" x="64" y="270" textLength="319.2" lengthAdjust="spacingAndGlyphs" style="animation:res0 18.0s linear 9.0s infinite both">src/csearch/core/search/fuse.py:53-104</text>
+<text class="mono res" x="64" y="294" textLength="285.6" lengthAdjust="spacingAndGlyphs" style="animation:res1 18.0s linear 9.0s infinite both">src/csearch/core/engine.py:185-249</text>
+<text class="mono res" x="64" y="318" textLength="327.6" lengthAdjust="spacingAndGlyphs" style="animation:res2 18.0s linear 9.0s infinite both">src/csearch/core/search/fuse.py:107-110</text>
+<text class="mono res" x="64" y="342" textLength="344.4" lengthAdjust="spacingAndGlyphs" style="animation:res3 18.0s linear 9.0s infinite both">src/csearch/core/search/retrieve.py:23-44</text>
+<text class="mono res" x="64" y="366" textLength="218.4" lengthAdjust="spacingAndGlyphs" style="animation:res4 18.0s linear 9.0s infinite both">src/csearch/ask.py:195-218</text>
+<path class="link" d="M397.2 265.5 H656" style="--len:258.8;stroke-dasharray:258.8;animation:draw 18.0s linear 9.0s infinite both"/>
+<circle class="dot" cx="397.2" cy="265.5" r="3" style="animation:res0 18.0s linear 9.0s infinite both"/>
+<text class="sans status" x="64" y="400" style="animation:status 18.0s linear 9.0s infinite both">5 results in 5.0 s with Claude, 3¢</text>
+</g>
 </svg>

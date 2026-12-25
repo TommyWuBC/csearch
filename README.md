@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg">
-  <img alt="csearch: a plain-English question answered with checkout.py lines 6 to 15, highlighted in the file" src=".github/assets/banner-light.svg" width="100%">
+  <img alt="csearch: two real searches, a plain-English question typed and answered with the exact lines highlighted in the file" src=".github/assets/banner-light.svg" width="100%">
 </picture>
 
 [![CI](https://github.com/TommyWuBC/csearch/actions/workflows/ci.yml/badge.svg)](https://github.com/TommyWuBC/csearch/actions/workflows/ci.yml)
@@ -37,10 +37,20 @@ The latest test set had 73 questions from 36 repositories that no part of csearc
 benchmark was fixed in advance, and each answer was judged blind, without knowing which system gave it. An answer
 next to the right one, such as the class around it or a function that calls it, counts as wrong.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/results-dark.svg">
+  <img alt="csearch ask vs Claude Code with grep: right code in the top five 86% vs 84%, ranked first 62% vs 56%, median time 9 s vs 8 s, cost per search $0.048 vs $0.109" src=".github/assets/results-light.svg" width="100%">
+</picture>
+
+<details>
+<summary>The same numbers as a table</summary>
+
 | | Right code in the top five | Right code first | Median time | Cost per search |
 |---|---|---|---|---|
 | `csearch ask` | **63 of 73 (86%)** | 45 (62%) | 9.0 s | $0.048 |
 | Claude Code searching with grep (Sonnet) | 61 of 73 (84%) | 41 (56%) | 8 s | $0.109 |
+
+</details>
 
 - `ask` is at least as accurate as letting Claude Code grep through the repo itself, at less than half the cost.
   The 2-point lead is within noise.
@@ -63,24 +73,10 @@ for each test, written before it ran.
 
 ## How it works
 
-```mermaid
-flowchart LR
-    W["walk<br/>.gitignore + vendor filters"] --> C["chunk<br/>ast / tree-sitter"]
-    C --> L["FTS5 table<br/>path, name and every code word"]
-    C --> E["embed<br/>granite-embedding-small-english-r2"]
-    E --> V["sqlite-vec table"]
-    Q(["query"]) --> BM["BM25"]
-    Q --> VS["vector"]
-    L --> BM
-    V --> VS
-    BM --> F["reciprocal rank fusion<br/>+ path prior"]
-    VS --> F
-    F --> OUT["top 5, JSON schema v1.0"]
-    F -->|ask| P["Haiku picks 5 of the top 100<br/>Sonnet orders them"]
-    Q -->|ask, in parallel| A["read-only Claude Code agent<br/>Read / Grep / Glob, 30 s cap"]
-    P --> VOTE["vote: places both found go first"]
-    A --> VOTE
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/how-dark.svg">
+  <img alt="How csearch answers a question: query runs a keyword index and a vector index on your machine and fuses them into the top 5; ask adds Claude, where Haiku picks 5 of the top 100 and Sonnet orders them while a Claude Code agent searches the repo, and a vote puts places both found first" src=".github/assets/how-light.svg" width="100%">
+</picture>
 
 **Search (`query`, fully local).** Every Python, TypeScript and JavaScript file is split into functions, classes,
 methods and a module header. Each piece is indexed twice: once for keywords (SQLite FTS5 with BM25, over the path,
@@ -197,6 +193,7 @@ src/csearch/
     schema.py      JSON contract, v1.0
 evals/             labeled queries, eval and performance harnesses, reports
 experiments/       research code and logs behind the numbers above
+scripts/readme/    regenerates the animated images on this page
 tests/             unit and CLI tests, fixture repos, golden schema JSON
 ```
 
