@@ -18,6 +18,7 @@ class FakeCall:
 
     replies: dict[str, list[str]] = {}
     prompts: list[str] = []
+    cost = None
 
     def __init__(self, model: str) -> None:
         self.model = model

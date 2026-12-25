@@ -87,6 +87,7 @@ class ClaudeProcess:
         if exe is None:
             raise AskError("`claude` (Claude Code CLI) is not on PATH")
         name, _, effort = model.partition("@")
+        self.cost = None
         self._proc = runner(
             # stream-json input: the process waits for its prompt as long as needed (plain stdin times out)
             [exe, "-p", "--model", name, *(["--effort", effort] if effort else []), "--tools", "",
@@ -116,6 +117,7 @@ class ClaudeProcess:
             raise AskError(f"claude gave no result (exit {self._proc.poll()}): {self._proc.stderr.read()[-200:]}")
         if result.get("is_error"):
             raise AskError(f"claude failed: {str(result.get('result'))[:200]}")
+        self.cost = result.get("total_cost_usd")
         return str(result.get("result", ""))
 
     def close(self) -> None:
@@ -148,7 +150,7 @@ class AgentProcess:
             raise AskError(f"the search agent took over {AGENT_WAIT_S} s") from exc
         except (OSError, ValueError) as exc:
             raise AskError(f"search agent failed: {exc}") from exc
-        logger.info("csearch ask: agent %.1f s", time.monotonic() - self._t0)
+        logger.info("csearch ask: agent %.1f s, $%s", time.monotonic() - self._t0, data.get("total_cost_usd"))
         if self._proc.returncode or data.get("is_error"):
             raise AskError(f"search agent failed: {str(data.get('result'))[:200]}")
         return [(f, int(line)) for f, line in LOCATION.findall(str(data.get("result", "")))][:5]
@@ -333,7 +335,8 @@ def _ask(config: RepoConfig, embedder: Embedder, query: str, limit: int, start: 
                            for i, j in enumerate(picked))
         order = parse_best(calls[1].ask(ORDER_PROMPT.format(repo=repo, query=_query_text(query), n=len(picked),
                                                               body=body)), len(picked))
-        logger.info("csearch ask: search %.1f s, pick %.1f s, order %.1f s", t1 - t0, t2 - t1, time.monotonic() - t2)
+        logger.info("csearch ask: search %.1f s, pick %.1f s, order %.1f s, $%s + $%s", t1 - t0, t2 - t1,
+                    time.monotonic() - t2, calls[0].cost, calls[1].cost)
     except AskError as exc:
         logger.warning("csearch ask: %s; showing plain search results", exc)
         return _with_agent(searcher, config, found, found.results[:5], limit)
