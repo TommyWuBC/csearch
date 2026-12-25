@@ -6,13 +6,13 @@ Status: IN_PROGRESS
 
 2026-12-25 • Codex independent offline search • branch `codex/instant-lookup`
 
-- Goal — Keep offline indexing within laptop memory while preserving local search results.
+- Goal — Identify what keeps large offline indexes memory-intensive after fixing padding.
 - Isolation — Work only in `/Users/bwu/Repositories/csearch-codex`, forked from da3c894. Claude owns
   `/Users/bwu/Repositories/csearch`, the AI-assisted `ask` experiment, its timings, and set 4.
   The pre-fork checkpoint below is historical here. Do not run its commands or touch its artifacts.
-- Done so far — Independent entry-file check complete. One extra top-five hit on a partial class, no measured losses. Retain shipped ranking. See `experiments/2026-12-lookup/ENTRY_CHECK.md` and the research record. Both suites 146 passed. Next.js exposed a 33.1G peak in default indexing.
-- Next — Take the padding ticket in TICKETS.md. Start with `cat .work/entry/prep.log` and `HF_HUB_OFFLINE=1 uv run --frozen pytest -q tests/test_embedder.py`. Reproduce cheaply before touching the full Next.js snapshot. Keep the engine headless and offline.
-- Running jobs — None. Relay idle. `.work/entry/` holds probes, 39 captures, parity and cross-check logs. Avoid repeating the uncapped large run.
+- Done so far — Production Granite fix complete. All 153 tests passed twice and both reports reproduced exactly. Next.js completed in 1,181.53 s (peak 11.5 GiB), Vite in 37.22 s. Both candidate lists matched the old batch-four references. No API or model changes. Follow-up in TICKETS.md.
+- Next — Start the memory diagnostic with `tail -60 experiments/RESEARCH_RECORD.md` and `cat .work/padding/{next-memory,summary,replay}.log`. Use small matched samples from `.work/entry/next_inputs.jsonl` and `next_lengths.npy`. Do not repeat the uncapped failure.
+- Running jobs — None. Relay idle. All raw measurements and scripts under `.work/padding/`. Keep historical inputs private.
 - Waiting on user — Nothing.
 
 ### Historical parent checkpoint (belongs to Claude's separate checkout)

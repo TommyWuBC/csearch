@@ -1,4 +1,5 @@
 import os
+from types import SimpleNamespace
 
 import pytest
 
@@ -105,6 +106,99 @@ def test_local_embedder_batches_by_text_size_and_preserves_order() -> None:
 
     assert model.batch_sizes == [16, 4, 1]
     assert vectors == [(1.0,), (2.0,), (3.0,)]
+
+
+def test_granite_limits_multi_row_masks_without_reordering_or_cutting_text() -> None:
+    # Shape includes special tokens. A singleton can keep the full model context.
+    tokens = {
+        "α": 1024,
+        "β": 1025,
+        "γ": 2048,
+        "δ": 2049,
+        "ε": 8192,
+        "z" * 5000: 4500,
+        "x" * 1023: 1025,
+    }
+    texts = ["short", "δ", "β", "α", "x" * 1022, "ε", "γ", "z" * 5000, "β", "x" * 1023]
+    checked, widths = [], {}
+
+    class RecordingModel:
+        def tokenize(self, rows):
+            (text,) = rows
+            checked.append(text)
+            return {"input_ids": SimpleNamespace(shape=(1, tokens[text]))}
+
+        def encode(self, rows, *, batch_size, **_kwargs):
+            widths.update(dict.fromkeys(rows, batch_size))
+            return [[texts.index(t)] for t in rows]
+
+    embedder = LocalEmbedder()
+    embedder._model = RecordingModel()
+    assert embedder.embed_texts(texts) == [(texts.index(t),) for t in texts]
+    assert [widths[t] for t in texts] == [16, 1, 4, 16, 16, 1, 4, 1, 4, 4]
+    assert checked == [t for t in texts if t in tokens]
+
+
+@pytest.mark.parametrize(
+    "name,width,expected",
+    [
+        (DEFAULT_LOCAL_MODEL_ID, 1, 1),
+        (DEFAULT_LOCAL_MODEL_ID, 8, 8),
+        (DEFAULT_LOCAL_MODEL_ID, 32, 8),
+        ("custom-model", 16, 16),
+    ],
+)
+def test_padding_guard_respects_configured_batch_and_model(name, width, expected) -> None:
+    class Model:
+        def tokenize(self, rows):
+            assert name == DEFAULT_LOCAL_MODEL_ID and width > 1
+            return {"input_ids": SimpleNamespace(shape=(1, 1100))}
+
+        def encode(self, rows, *, batch_size, **_kwargs):
+            return [[batch_size] for _ in rows]
+
+    embedder = LocalEmbedder(name, batch_size=width)
+    embedder._model = Model()
+    assert embedder.embed_texts(["δ", "δ"]) == [(expected,), (expected,)]
+
+
+def test_single_warm_query_skips_padding_preflight() -> None:
+    class Model:
+        def tokenize(self, rows):
+            pytest.fail("a single query has no other rows to pad")
+
+        def encode(self, rows, **_kwargs):
+            assert rows == ["où est le cache ?"]
+            return [[1.0]]
+
+    embedder = LocalEmbedder()
+    embedder._model = Model()
+    assert embed_query(embedder, "où est le cache ?") == (1.0,)
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(os.environ.get("CSEARCH_RUN_SLOW") != "1", reason="needs pinned Granite")
+def test_cached_granite_dense_unicode_isolated_and_matches_singletons(monkeypatch) -> None:
+    embedder = LocalEmbedder()
+    model = embedder._load_model()
+    dense = "\ue000" * 1500
+    assert model.tokenize([dense])["input_ids"].shape[1] == 4502
+    encode = model.encode
+    widths = {}
+
+    def record(rows, **kwargs):
+        if dense in rows:
+            assert kwargs["batch_size"] == 1
+        widths.update(dict.fromkeys(rows, kwargs["batch_size"]))
+        return encode(rows, **kwargs)
+
+    monkeypatch.setattr(model, "encode", record)
+    texts = ["first", dense, "second", "\ue000" * 350, "last"]
+    vectors = embedder.embed_texts(texts)
+    assert [widths[t] for t in texts] == [16, 1, 16, 4, 16]
+    for t, vector in zip(texts, vectors, strict=True):
+        single = encode([t], batch_size=1, show_progress_bar=False)[0]
+        assert vector == pytest.approx(single, abs=1e-4)
 
 
 def test_single_query_preserves_custom_embedder_and_warm_model(monkeypatch) -> None:

@@ -1208,3 +1208,55 @@ See ENTRY_CHECK.md. Post-score inspection of exact lines shows a direct gain the
 metric misses in Next.js, but Socket.IO still ranks the method 13th. No shipped change.
 At most one extra top-five title hit across this archive, with 138 titles left unscored for
 potential harm. No possible full-message gains here. Prioritize the observed memory issue.
+
+### 2026-12-25 — Codex · bound padding in the production Granite indexer
+
+Start at 1d7e0af. Both baseline harness reports match the committed files. Reproduced width 16
+for 1,500 private-use characters (4,502 Granite tokens). A dry replay of the 83,428 Next.js
+texts and lengths found 36 batches of 16 over 2,048 tokens per row. Use a multi-row budget
+of 16 × 1,024² cells (64 MiB per float32 attention mask), keeping single long inputs intact.
+Check actual lengths only when a cheap ASCII bound is insufficient. No context, model or
+retrieval changes. Compare matched synthetic and ordinary runs under the same per-process GPU
+limits, then re-index the historical Next.js snapshot with default batching. Compare its saved
+candidates to the width-four reference, and rerun both evals. No uncapped reproduction.
+
+Checks in .work/padding. Replaying the archived lengths (shapecheck.py) changed 162 of
+83,428 batch assignments. Called model.tokenize on 11,652 potentially risky rows. The full
+sizing pass took 6.36 s. No multi-row mask exceeded 16,777,216 cells. Long singleton rows
+remain possible, including one truncated to the existing 8,192-token model context.
+
+For each of ordinary and dense, run experiments/2026-12-lookup/padding_cost.py three times
+per revision with /usr/bin/time -l .venv/bin/python and --save to retain the arrays. Alternate
+revision order (old/new, new/old, old/new), PYTHONPATH pointing at either 1d7e0af's src or
+the branch src. HF_HUB_OFFLINE=1, MPS low/high ratios 0.20/0.48 for both, nice 15. Peak is
+whole process footprint on this Mac. Speed excludes the model warmup. Medians from times.log.
+
+| 96 inputs | Peak MiB old → new | Chunks/s old → new |
+|---|---:|---:|
+| Ordinary synthetic Python | 1,669 → 1,669 | 224 → 225 |
+| Replace one with 550 private-use characters | 2,741 → 1,715 | 64 → 190 |
+
+All six pairs of arrays matched exactly. The short synthetic workload isolates padding.
+Do not extrapolate its speedup to full indexing or treat the mask budget as a process cap.
+
+Large-run check under the same GPU limits, using fresh processes and default index batching.
+Run `/usr/bin/time -l .venv/bin/python .work/padding/check.py <stem>` on this machine, or
+recreate it by reading the saved form in .work/entry/candidates/<stem>.json, restoring the
+archived manifest with product_eval.sync, timing two index_repository calls on the same tree,
+then comparing fusion_audit.capture at depth 40 with the exact saved rows. The archived references
+used the previous width-four workaround. Each test queried one archived title with a fresh encoder.
+
+| Snapshot stem | Files | Embeds | Cold s | Chunks/s | Repeat s | Peak GiB |
+|---|---:|---:|---:|---:|---:|---:|
+| vercel__next.js-d75044 | 14,808 | 83,428 | 1,181.53 | 70.61 | 2.40 | 11.50 |
+| vitejs__vite-d14551 | 869 | 4,291 | 37.22 | 115.30 | 0.074 | 2.57 |
+
+Both second passes skipped every file and embedded zero chunks. Dense and keyword IDs, ranks,
+metadata and fused order all matched exactly. Peak here includes the whole process. No uncapped
+rerun of the 33.1G failure. Its allocator settings differed, so the large runs establish
+completion under a budget, not a controlled percentage saving. The subsequent singleton
+shortcut only affects calls with one input. Neither bulk index entered that path.
+
+Final checks in .work/padding/verify-final.log. 153 tests passed with keys unset and
+153 with dummy keys, including pinned model tests. Starter and labeled Granite reports
+matched 1d7e0af and their tracked counterparts byte for byte. G1 remains unchanged.

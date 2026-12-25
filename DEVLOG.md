@@ -670,3 +670,25 @@ An allocator cap alone failed on a 1.06 GiB attention mask. A short Unicode inpu
 tokens and forced padding across 16 inputs. Width four with allocation limits finished the two
 large snapshots. This workaround is confined to research. The product still needs a batching fix.
 Both keyless and dummy-key suites passed 146 tests. Ruff, Graphify and report replay checks passed.
+
+## 2026-12-25 — Codex · prevent oversized Granite attention masks
+
+A short Next.js chunk of compiled JavaScript expanded from 1,575 characters to 4,222 tokens.
+The old character thresholds grouped it with 15 other chunks. Padding one float mask took
+1.06 GiB. The first full run peaked at 33.1G and was interrupted. An allocator cap alone
+then failed in mask creation. The issue was reproducible without the repository using a
+string of Unicode private-use characters.
+
+The indexer now checks the model's actual token length when ASCII length plus two special
+tokens cannot establish that the batch fits. Reducing the width by factors of four maintains
+the usual buckets and limits multi-row masks to 64 MiB each. Long singletons retain the
+model's existing truncation policy. Warm single queries bypass the preflight. A regression
+caught that redundant call during review. No new dependencies, index migration or ranking change.
+
+The controlled 96-input probe cut peak memory from 2,741 to 1,715 MiB with one dense string.
+All paired vectors matched. Under identical subprocess GPU limits for the two new large runs,
+Next.js finished in 19m42s, Vite in 37s. Each reproduced the prior width-four reference's
+candidate ranks, and repeat indexing embedded nothing. See experiments/RESEARCH_RECORD.md
+for settings, transfer limits and full measurements. Next.js still used 11.5 GiB peak.
+Both offline suites passed 153 tests, including seven new cases. Ruff and Graphify passed.
+The 12-query starter and 52-query Granite reports were identical before and after. G1 still fails.

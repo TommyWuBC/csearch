@@ -57,7 +57,9 @@ Files: fusion_audit.py, tests and research notes. Risks: benchmark reuse, I8 and
 
 ### 2026-12-25 — independent branch · prevent excessive padding during indexing
 
-Status: `TODO` · high priority. A short Unicode input in Next.js expanded to 4,222 tokens.
+Status: `DONE` · Granite now limits multi-row padding. Both real snapshot candidate lists
+and both harness reports reproduced exactly. See the 2026-12-25 research record.
+A short Unicode input in Next.js expanded to 4,222 tokens.
 It padded a batch of 16, exhausting the GPU budget. Reproduce with the pinned tokenizer and
 a synthetic dense Unicode input first. See .work/entry/prep.log and the research record.
 Bound batch width using token length or a verified conservative bound. Preserve input order,
@@ -65,6 +67,18 @@ vectors within numerical tolerance, truncation behavior and ordinary batching. A
 full tokenization pass if possible. Done when regression tests, measured peak memory and
 throughput, unchanged-file skips, candidate parity and both eval reports are recorded.
 Files: core/index/embedder.py, tests/test_embedder.py and logs. Risks: I1, I7, I8, I9.
+
+### 2026-12-25 — independent branch · identify retained memory during large indexes
+
+Status: `TODO` · medium. Peak footprint was still 11.5 GiB on Next.js. Separate live
+inputs, vectors and device allocations from memory retained as sequence lengths vary.
+Start with matched, bounded samples in fresh processes. Compare repeated versus varied
+lengths at similar total tokens and batch counts. Measure peak and end footprint, throughput
+and vector storage costs before proposing a change. Keep the subprocess limits in the
+research record. Done when a reproducible diagnostic identifies a material contributor
+or documents what the measurements cannot distinguish. No engine or ranking changes.
+Files: experiments/2026-12-lookup/padding_cost.py, research notes. Risks: shared-machine
+noise, mistaking process footprint for device memory and duplicate tokenization overhead.
 
 ### 2026-12-25 — independent branch · fresh-process offline lookup
 

@@ -722,8 +722,8 @@ Here is a practical map of the functions/classes you are most likely to discuss 
 - `FakeEmbedder`: deterministic, test-safe embedder.
 - `LocalEmbedder`: real local sentence-transformers embedder.
 - `create_embedder()`: factory for choosing an embedder provider.
-- `LocalEmbedder._batch_size_for()`: protects laptop memory by choosing a batch size from
-  source-text length while preserving result order.
+- `LocalEmbedder._batch_size_for()` chooses an initial width from source length and checks
+  Granite's padded token count when that width could make the attention mask too large.
 
 ### Lexical search
 
@@ -1064,7 +1064,7 @@ source. It exceeded 15 minutes. Combining all changed chunks into one model call
 revealed a more serious memory issue: SentenceTransformers' default batch of 32 grouped
 long 8k-context chunks and attempted an approximately 103 GB CPU allocation.
 
-The embedder now chooses batches by source-text size:
+The default indexer starts with these upper bounds by source length.
 
 ```text
 short text (<= 2,000 characters)  -> batch up to 16
@@ -1072,8 +1072,14 @@ medium text (<= 6,000 characters) -> batch up to 4
 long text (> 6,000 characters)    -> batch 1
 ```
 
-Results are written back into their original order after each size bucket is encoded. A
-unit test proves both the chosen batch sizes and output ordering.
+Granite pads each batch to its longest input. One Next.js chunk of 1,575 characters became
+4,222 tokens, making a single float32 attention mask for 16 rows cost 1.06 GiB. For Granite,
+csearch now limits a multi-row mask to 16,777,216 cells (64 MiB at four bytes per cell).
+ASCII text needs at most one token per byte plus two special tokens. When that bound fits,
+no extra tokenization is needed. Otherwise the model supplies the token count. A default
+batch can shrink from 16 to 4 or 1. Single inputs keep the model's full context window.
+The limit applies to one mask. Total memory also includes model weights, other working
+arrays, source and vectors. See `experiments/RESEARCH_RECORD.md` for measurements.
 
 This removed the OOM failure, but a deterministic 55,112-line Transformers snapshot still
 did not complete cold indexing under 15 minutes on this machine. The corpus contained:
@@ -1145,9 +1151,9 @@ chunk/FTS/vector rows; deleted paths are removed.
 
 ### “How did you prevent model batching from crashing a laptop?”
 
-The first large run revealed quadratic attention memory at long sequence lengths. csearch
-groups texts by character-length bands, uses larger batches only for short text, encodes
-long text individually, then restores the vectors to input order. Tests verify this logic.
+Attention memory grows with the square of the padded sequence length. csearch groups inputs
+by size, checks potentially expensive batches using Granite's tokenizer, and encodes long
+inputs individually. Tests verify that the vectors return to their original order.
 
 ### “What is the difference between functional and non-functional requirements?”
 

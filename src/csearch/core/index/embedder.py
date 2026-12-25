@@ -31,6 +31,9 @@ _PINNED = {
 DEFAULT_LOCAL_BATCH_SIZE = 16
 MEDIUM_TEXT_CHARS = 2_000
 LONG_TEXT_CHARS = 6_000
+# Granite pads each batch to its longest row. Bound one float32 attention mask
+# to 64 MiB for multiple rows. A singleton still gets the full model context.
+_GRANITE_MASK_CELLS = 16 * 1024**2
 
 
 class Embedder(Protocol):
@@ -116,8 +119,9 @@ class LocalEmbedder:
             return []
         model = self._load_model()
         buckets: dict[int, list[tuple[int, str]]] = {}
+        single = len(texts) == 1  # No padding risk or extra tokenization for a warm query.
         for index, text in enumerate(texts):
-            batch_size = self._batch_size_for(text)
+            batch_size = 1 if single else self._batch_size_for(text, model)
             buckets.setdefault(batch_size, []).append((index, text))
 
         vectors: list[Embedding | None] = [None] * len(texts)
@@ -132,12 +136,22 @@ class LocalEmbedder:
                 vectors[index] = tuple(float(value) for value in row)
         return [vector for vector in vectors if vector is not None]
 
-    def _batch_size_for(self, text: str) -> int:
+    def _batch_size_for(self, text: str, model: Any) -> int:
         if len(text) > LONG_TEXT_CHARS:
             return 1
-        if len(text) > MEDIUM_TEXT_CHARS:
-            return min(self._batch_size, 4)
-        return self._batch_size
+        width = min(self._batch_size, 4) if len(text) > MEDIUM_TEXT_CHARS else self._batch_size
+        if width == 1 or self.model_id != DEFAULT_LOCAL_MODEL_ID:
+            return width
+
+        # Pinned Granite uses byte-level BPE with two special tokens. ASCII is
+        # unchanged by NFC, so most inputs need no extra tokenizer call.
+        if text.isascii() and width * (len(text) + 2) ** 2 <= _GRANITE_MASK_CELLS:
+            return width
+        tokens = model.tokenize([text])["input_ids"].shape[1]
+        # Keep the usual 16 / 4 / 1 buckets. model.encode still gets the original text.
+        while width > 1 and width * tokens**2 > _GRANITE_MASK_CELLS:
+            width = max(1, width // 4)
+        return width
 
     @cached_property
     def _query_encoder(self) -> _GraniteQueryEncoder | None:
