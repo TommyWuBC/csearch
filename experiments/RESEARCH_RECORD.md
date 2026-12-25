@@ -972,3 +972,18 @@ index speed, AI call latency or other CPUs. Near ties can still move outside the
 Reproduce with `HF_HUB_OFFLINE=1 uv run python experiments/2026-12-lookup/cold_query.py <da3c894 checkout>/src`
 using the same Python environment. The adapter work remains gated. Raw rows in `.work/instant/comparison.json`.
 Final verification passed. Both report files matched the pre-change runs byte for byte. Both real-model test runs passed 122 tests.
+
+### 2026-12-25 — Codex · deterministic first location on tied scores
+
+Branch 6afb937. The fixture query ties a file summary with the exact function. Row ID favors whichever
+was inserted first. Test using the better keyword rank as the secondary key on exact ties. Preserve
+non-tied results, path weights and numeric scores. Require the real CLI to pass and compare both suites
+and the actual changed first and top-five results before accepting. No set 4 access.
+
+The initial keyword-first tie rule changed five labeled top fives. Among these, a keyword-only hit
+for extract_zipped_paths displaced the vector-only CaseInsensitiveDict.__setitem__ at rank three.
+Neither changed measured recall, but that change illustrates the cost of preferring all literal matches.
+Narrowed the preference to candidates ranked by both methods. The corrected rule changes only positions
+two and three on flask-app-context. All 52 first relevant ranks are identical. The fixture returns the
+target function at 17–20. Paired observations in `.work/ties/{before,after,final}.json`.
+Both official reports reproduced byte for byte. 127 tests passed with keys absent and again with dummy keys. Ruff and Graphify update succeeded.

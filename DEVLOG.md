@@ -608,3 +608,13 @@ A separate generated baseline commit b09f1f1 records the accuracy of da3c894 bef
 Verified 52/52 identical JSON responses. Fresh median 2.801 → 0.306 s, median peak RSS 748 → 221 MiB.
 Both offline runs passed 122 tests with Granite. Ruff clean, graph refreshed, smoke and real reports
 byte-identical pre/post. The existing module/function tie remains next. See experiments/RESEARCH_RECORD.md.
+
+## 2026-12-25 — Codex · resolve a tied first jump
+
+The pinned model and keyword search ranked two chunks (1, 2) and (2, 1). Their reciprocal-rank sums
+were identical, so the older database row won. The fixture opened a module header instead of the
+function. The new secondary key favors the stronger keyword rank for shared hits only. Scores and
+single-leg tie order are unchanged. Reproduced the bug with reversed IDs and the real CLI before the
+fix. The new first location is config.py:17–20. The other first-result tests still use the deterministic
+embedder. See experiments/RESEARCH_RECORD.md for the candidate-level review.
+Both official reports reproduced byte for byte. 127 tests passed with keys absent and again with dummy keys. Ruff and Graphify update succeeded.

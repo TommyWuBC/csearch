@@ -11,16 +11,9 @@ Status: IN_PROGRESS
 - Isolation — Work only in `/Users/bwu/Repositories/csearch-codex`, forked from da3c894. Claude owns
   `/Users/bwu/Repositories/csearch`, the AI-assisted `ask` experiment, its timings, and set 4.
   The pre-fork checkpoint below is historical here. Do not run its commands or touch its artifacts.
-- Done so far — Fresh process speed milestone complete. 52/52 JSON matches, median 2.801 to 0.306 s,
-  median peak RSS 748 to 221 MiB. Warm reference and depth-150 checks also matched. Keyless and invalid-key
-  suites both passed 122 tests, Ruff clean, both harnesses byte-identical before and after. Graphify updated.
-  Baseline b09f1f1 corrects the old report. G1 fails at 1/14 on vocabulary gaps.
-- Next — Fix the real first-result acceptance case in TICKETS. Reproduce with
-  `HF_HUB_OFFLINE=1 uv run --frozen csearch query "parse configuration from environment" --repo .work/instant/fixture --json`.
-  The module ties the intended function on fused rank. Test a general tie rule on both harnesses and
-  a fresh CLI. Keep the new inference path, leave the frozen labels alone and commit locally only.
-- Running jobs — None. Hourly continuation enabled. The last verification ended in VERIFIED.
-  Inspect `tail .work/instant/verify.log` and `tail .work/instant/comparison.log` for evidence.
+- Done so far — Fixed the real CLI jump to config.py:17–20 using keyword rank on ties between shared hits. All 52 first relevant ranks unchanged. Both offline test runs passed 127 tests, Ruff and Graphify clean, both harness reports byte-identical. Speed milestone 6afb937 retained.
+- Next — Next unblocked task is incomplete comparison detection. Inspect `sed -n '53,76p' TICKETS.md` and `uv run --frozen pytest tests/test_research_integrity.py -q`. Use synthetic fixtures in this worktree only. Do not run Claude's judging pipeline. Keep the goal of improving vocabulary-gap performance after evaluation safeguards.
+- Running jobs — None. Hourly continuation is enabled. Evidence in `.work/ties/`.
 - Waiting on user — Nothing.
 
 ### Historical parent checkpoint (belongs to Claude's separate checkout)

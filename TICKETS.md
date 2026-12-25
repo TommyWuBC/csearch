@@ -37,7 +37,7 @@ Risks: I7 model identity, I9 incrementality, disk space for two databases during
 
 ### 2026-12-24 review — restore real first-result acceptance on the CLI
 
-Status: `TODO` · urgent product fix · medium. Files: `src/csearch/core/search/fuse.py`, query tests,
+Status: `DONE` (2026-12-25, Codex branch, both harnesses unchanged) · medium. Files: `src/csearch/core/search/fuse.py`, query tests,
 and generated evaluation deltas. Goal: meet AGENTS §14 step 3 using the actual default model.
 
 Index a clean copy of `tests/fixture_repo` and run `csearch query "parse configuration from environment"
