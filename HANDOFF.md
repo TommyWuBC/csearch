@@ -4,6 +4,13 @@
 
 Status: WAITING_ON_USER
 
+2026-12-25 (night) • Claude • Codex's `codex/instant-lookup` merged into main with the K3 `csearch ask`
+
+- Owner OK'd: push K3 to main (done, 15407e5) and merge Codex's branch (this merge). Both entries below are now
+  history on one branch. Combined suite: 151 passed, 4 skipped. Cold `csearch query` 2.3 s -> 0.26 s (measured
+  on the smoke index; same top five, first two swapped by the new tie rule).
+- Next: re-time `csearch ask` end to end with the fast query path; README revamp in progress.
+
 2026-12-25 (evening) • Claude • K3 product built (local commits); set-5 code resolve running
 
 - SET-4 RESULT (LOG "2026-12-25 R90b set-4 result"): K2 success@5 110/131 = 84.0%; E1 111 / $0.119. All 4 sets spent.
@@ -16,7 +23,21 @@ Status: WAITING_ON_USER
   E1 61/73, @1 41, $0.109. Accuracy target missed; speed + cost met. Ceiling audit: 5 doubtful labels, 3
   granularity (class/caller of gold), 2 real misses. All 5 sets spent. Union of K3+E1 fives: 65/73 (89.0%).
   No untested accuracy idea is left that fits the cost bar; auto-resume cron deleted.
-- Local commits after da3c894 are NOT pushed (576dd73..afdf0c9 + this). Push/merge needs the owner's OK.
+
+2026-12-25 • Codex independent offline search • branch `codex/instant-lookup`
+
+- Goal — Identify what keeps large offline indexes memory-intensive after fixing padding.
+- Isolation — Work only in `/Users/bwu/Repositories/csearch-codex`, forked from da3c894. Claude owns
+  `/Users/bwu/Repositories/csearch`, the AI-assisted `ask` experiment, its timings, and set 4.
+  The pre-fork checkpoint below is historical here. Do not run its commands or touch its artifacts.
+- Done so far — Production Granite fix complete. All 153 tests passed twice and both reports reproduced exactly. Next.js completed in 1,181.53 s (peak 11.5 GiB), Vite in 37.22 s. Both candidate lists matched the old batch-four references. No API or model changes. Follow-up in TICKETS.md.
+- Next — Start the memory diagnostic with `tail -60 experiments/RESEARCH_RECORD.md` and `cat .work/padding/{next-memory,summary,replay}.log`. Use small matched samples from `.work/entry/next_inputs.jsonl` and `next_lengths.npy`. Do not repeat the uncapped failure.
+- Running jobs — None. Relay idle. All raw measurements and scripts under `.work/padding/`. Keep historical inputs private.
+- Waiting on user — Nothing.
+
+### Historical parent checkpoint (belongs to Claude's separate checkout)
+
+2026-12-24 (late night) • Claude • K2 adopted; product (K2) running on set 4; F2/E1/E1h on set 4 done
 
 - Owner (2026-12-24): "keep pushing until we met a hard limit/or you can prove we've reached one. you may also
   adjust the goals/criterias/product direction as you see fit ... autopilot".

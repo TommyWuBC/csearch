@@ -603,3 +603,106 @@ distinct candidates from a 150-deep search and uses repo-wide idf; tests 116 gre
   K3 86.3% success@5 (E1 83.6%), 8.98 s median, $0.048 (E1 $0.109). Accuracy target missed; speed and cost met.
 - `pool.py` CONFIGS: T, K3. `ask_eval.py` RUN=k3 (full snapshots, cost/timeout logging). `resolve.py`/`fresh_review.py`
   /`context.py`: set-5 flags.
+
+## 2026-12-25 — Codex · independent cold CLI search
+
+Forked `codex/instant-lookup` from da3c894 in a sibling worktree with its own uv environment.
+The original checkout and Claude's running confirmation are separate. Enabled an hourly local check
+for continuation after interruptions. It depends on computer availability and usage limits. The original
+relay's recent log reported conflicting command options. I did not change Claude's relay.
+
+The CLI repeatedly paid for loading Torch even when encoding one sentence. The fast path in embedder.py
+verifies two pinned files, memory maps the weights, expands just the needed bfloat16 rows and matrices
+and computes a single unpadded forward pass. The loaded reference still handles indexing, long questions,
+unrecognized artifacts and unsupported environments. No CLI, schema, index, dependency or model changes.
+A test covers the transition from 512 tokens to the standard path. New script
+`experiments/2026-12-lookup/cold_query.py` compares entire fresh CLI responses to the loaded reference.
+A separate generated baseline commit b09f1f1 records the accuracy of da3c894 before the speed work.
+
+Verified 52/52 identical JSON responses. Fresh median 2.801 → 0.306 s, median peak RSS 748 → 221 MiB.
+Both offline runs passed 122 tests with Granite. Ruff clean, graph refreshed, smoke and real reports
+byte-identical pre/post. The existing module/function tie remains next. See experiments/RESEARCH_RECORD.md.
+
+## 2026-12-25 — Codex · resolve a tied first jump
+
+The pinned model and keyword search ranked two chunks (1, 2) and (2, 1). Their reciprocal-rank sums
+were identical, so the older database row won. The fixture opened a module header instead of the
+function. The new secondary key favors the stronger keyword rank for shared hits only. Scores and
+single-leg tie order are unchanged. Reproduced the bug with reversed IDs and the real CLI before the
+fix. The new first location is config.py:17–20. The other first-result tests still use the deterministic
+embedder. See experiments/RESEARCH_RECORD.md for the candidate-level review.
+Both official reports reproduced byte for byte. 127 tests passed with keys absent and again with dummy keys. Ruff and Graphify update succeeded.
+
+## 2026-12-25 — Codex · auditing semantic matches in offline fusion
+
+Two weak matches beat one excellent match with the current reciprocal-rank smoothing. A cap on the
+keyword disadvantage improved the two labeled repos, but lost a historical full-message answer. Kept
+the product unchanged. The new paired audit uses native retrieval depths, scores the same candidates
+with three policies and restores older commits in disposable copies. It never calls Claude. Both
+offline suites passed 130 tests each, including three new audit tests. Both harness outputs matched
+the committed reports byte for byte. Ruff and Graphify update succeeded. The snapshot rebuild also
+exposed repeated JavaScript text. See TICKETS.md for the reproducer and follow-up.
+
+The extended run finished on 148 messages. Top-five counts were 77 shipped, 78 bounded, 75 balanced,
+with 42 first hits each. No ranking switch. Verification and pool analysis in experiments/RESEARCH_RECORD.md.
+
+## 2026-12-25 — Codex · keep adjacent JS and TS definitions separate
+
+Line-based extraction made each definition contain its neighbors. All 36 functions on a probe line
+matched a keyword present in only one, and even the top five missed the intended function. The chunker
+now uses UTF-8 byte boundaries, retains indentation and trailing line comments, separates variables
+sharing a declaration and indexes import statements without intervening code. Long lines split into
+overlapping token windows with the original line numbers. Overlap now leaves space for new content.
+A file hash revision invalidates JS, JSX, TS and TSX once, keeping unchanged Python files cached.
+Regular reindexing reuses database pages. A forced rebuild compacts the file at full reindex cost.
+
+The target now ranks first. The controlled bundle database fell from 241 MB to 4.1 MB with deterministic
+vectors. Twelve historical JS/TS pairs kept their first relevant ranks within five. See the dated
+research record for timing, controls and limitations. Seven new regression tests, 137 passed twice,
+Ruff clean, Graphify refreshed, both official reports identical. An additional randomized local probe
+passed 500 mixed Unicode/shared-line cases and 500 token-limit and line-coverage cases.
+
+## 2026-12-25 — Codex · where retrieved answers lose rank
+
+Replayed 148 frozen full-message and title pairs. The new evidence command checks pair identity,
+rank continuity and agreement of the deep and shallow candidates before scoring. It distinguishes
+different acceptable spans from agreement on the same chunk. Of 47 reachable top-five misses,
+41 had syntax clues. The most actionable example was Whisper's load_model. Both methods ranked it
+first. A filename penalty for __init__.py put it ninth. A diagnostic lifting that penalty on
+non-module chunks gained four full-message hits across four repos but cost one first position.
+No search change. See experiments/2026-12-lookup/FUSION_EVIDENCE.md and the research record.
+Both offline suites passed 143 tests, including six new cases. Ruff and Graphify update passed.
+
+## 2026-12-25 — Codex · independent check of entry-file ranking
+
+The rule lifted Socket.IO's partial class from 18th to fifth and Kedro's enclosing class from
+second to first. Next.js already had a class first, masking a method moving from 36th to fourth.
+Keep existing ranking. See experiments/2026-12-lookup/ENTRY_CHECK.md for scope and paired results.
+
+The initial Next.js run reached a 33.1G footprint on a 24 GiB Mac. Stopped it before scoring.
+An allocator cap alone failed on a 1.06 GiB attention mask. A short Unicode input became 4,222
+tokens and forced padding across 16 inputs. Width four with allocation limits finished the two
+large snapshots. This workaround is confined to research. The product still needs a batching fix.
+Both keyless and dummy-key suites passed 146 tests. Ruff, Graphify and report replay checks passed.
+
+## 2026-12-25 — Codex · prevent oversized Granite attention masks
+
+A short Next.js chunk of compiled JavaScript expanded from 1,575 characters to 4,222 tokens.
+The old character thresholds grouped it with 15 other chunks. Padding one float mask took
+1.06 GiB. The first full run peaked at 33.1G and was interrupted. An allocator cap alone
+then failed in mask creation. The issue was reproducible without the repository using a
+string of Unicode private-use characters.
+
+The indexer now checks the model's actual token length when ASCII length plus two special
+tokens cannot establish that the batch fits. Reducing the width by factors of four maintains
+the usual buckets and limits multi-row masks to 64 MiB each. Long singletons retain the
+model's existing truncation policy. Warm single queries bypass the preflight. A regression
+caught that redundant call during review. No new dependencies, index migration or ranking change.
+
+The controlled 96-input probe cut peak memory from 2,741 to 1,715 MiB with one dense string.
+All paired vectors matched. Under identical subprocess GPU limits for the two new large runs,
+Next.js finished in 19m42s, Vite in 37s. Each reproduced the prior width-four reference's
+candidate ranks, and repeat indexing embedded nothing. See experiments/RESEARCH_RECORD.md
+for settings, transfer limits and full measurements. Next.js still used 11.5 GiB peak.
+Both offline suites passed 153 tests, including seven new cases. Ruff and Graphify passed.
+The 12-query starter and 52-query Granite reports were identical before and after. G1 still fails.

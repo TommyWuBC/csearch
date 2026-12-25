@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import json
+import os
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+import pytest
 from typer.testing import CliRunner
 
 from csearch.cli.main import app
@@ -55,6 +57,46 @@ def test_rrf_combines_and_normalizes_sources() -> None:
     assert hits[0].chunk_id == 20
     assert hits[0].score == 1.0
     assert hits[0].matched_via == ["vector", "lexical"]
+
+
+@pytest.mark.parametrize("keyword_id,semantic_id", [(21, 9), (9, 21)])
+def test_exact_tie_prefers_keyword_evidence_over_insertion_order(keyword_id, semantic_id) -> None:
+    dense = [RankedCandidate(semantic_id, 1, "vector"), RankedCandidate(keyword_id, 2, "vector")]
+    lexical = [RankedCandidate(keyword_id, 1, "lexical"), RankedCandidate(semantic_id, 2, "lexical")]
+
+    hits = reciprocal_rank_fuse(dense, lexical, limit=2)
+
+    assert [h.chunk_id for h in hits] == [keyword_id, semantic_id]
+    assert hits[0].raw_score == hits[1].raw_score
+    assert hits[0].score == hits[1].score == 1.0
+    assert reciprocal_rank_fuse(dense, lexical, limit=1) == hits[:1]
+
+
+@pytest.mark.parametrize("dense_id,lexical_id", [(21, 9), (9, 21)])
+def test_single_leg_ties_keep_the_previous_order(dense_id, lexical_id) -> None:
+    hits = reciprocal_rank_fuse(
+        [RankedCandidate(dense_id, 1, "vector")],
+        [RankedCandidate(lexical_id, 1, "lexical")],
+        limit=2,
+    )
+    assert [hit.chunk_id for hit in hits] == [9, 21]
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(os.environ.get("CSEARCH_RUN_SLOW") != "1", reason="needs pinned Granite")
+def test_real_cli_opens_the_function_before_the_module(tmp_path: Path) -> None:
+    repo = _copy_fixture_repo(tmp_path)
+    indexed = RUNNER.invoke(app, ["index", "--repo", str(repo)])
+    assert indexed.exit_code == 0, indexed.output
+    result = RUNNER.invoke(
+        app,
+        ["query", "parse configuration from environment", "--repo", str(repo), "--json"],
+    )
+    assert result.exit_code == 0, result.output
+    first = json.loads(result.stdout)["results"][0]
+    assert first["file_path"] == "config.py"
+    assert first["symbol"] == "parse_configuration_from_environment"
+    assert first["start_line"] <= 17 <= first["end_line"]
 
 
 def test_path_prior_demotes_tests_examples_and_reexports() -> None:

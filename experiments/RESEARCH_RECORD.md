@@ -981,3 +981,325 @@ from 36 repos, rules and pass marks written down before any system ran.
   neighbour. Counting the 3 near-misses, 90.4%.
 - Claude grep has the same profile (83.6% strict, every miss a defensible neighbour). Neither the product nor the
   reference gets past the high 80s on strict scoring of unseen questions.
+
+### 2026-12-25 — Codex independent offline lookup
+
+Separate worktree from da3c894. Test whether one query with the pinned model can bypass the cost of
+importing Torch and Transformers. Target a sub-500 ms median fresh CLI on an indexed small repo with
+matching top-five rankings, lower memory, no new downloads or paid calls. Check the reference vectors,
+the local labeled suites and the fixture. No access to live set 4 for tuning or evaluation.
+
+The key distinction is launch cost versus embedding work. The baseline starts the full framework to
+answer one short question. The branch checks the exact tokenizer and weight digests and uses a short
+single-sequence ModernBERT forward pass with CLS pooling, local and global attention, and a gated
+feedforward layer. Only one matrix is expanded from bfloat16 at a time. Missing files, mismatched
+bytes, unsupported models and long queries stay on the reference path. No extra packages or downloads.
+
+Six initial paired CLI launches on the 13-chunk fixture had a median of 2.843 s before and 0.280 s after.
+The first real-repo run returned identical complete JSON on 52/52 questions against a resident reference.
+A separate in-process comparison at depth 150 also matched on all 52, without invoking Claude.
+Before the final test I chose to alternate the two fresh CLI processes within each question to control
+for system load. Run with a separate copy of the original source from da3c894 and the same uv environment.
+
+Before changing the engine I regenerated the labeled report with the committed da3c894 source. The tracked
+report predates path-name-v1. The actual hybrid top-five counts are 32/52 overall and 1/14 on vocabulary
+gaps. Committed that generated output separately in b09f1f1 to avoid attributing the change to acceleration.
+The smoke report was current. Flask d73fa1c and Requests 611c616. No change to questions or criteria.
+
+Final paired result on this Apple Silicon laptop, cached model, prebuilt copies, alternating order, 52
+distinct questions. Both fresh CLIs and the loaded reference returned identical JSON on every question.
+Wall median 2.801 → 0.306 s (9.15×), p90 3.368 → 0.385 s. Median of per-process peak RSS measured with
+`/usr/bin/time -l` was 748.4 → 220.7 MiB. All new calls finished under 0.5 s. Maximum component difference
+was 4.77e-6. Timings include process start through exit. The laptop was shared. This says nothing about
+index speed, AI call latency or other CPUs. Near ties can still move outside the measured sample.
+Reproduce with `HF_HUB_OFFLINE=1 uv run python experiments/2026-12-lookup/cold_query.py <da3c894 checkout>/src`
+using the same Python environment. The adapter work remains gated. Raw rows in `.work/instant/comparison.json`.
+Final verification passed. Both report files matched the pre-change runs byte for byte. Both real-model test runs passed 122 tests.
+
+### 2026-12-25 — Codex · deterministic first location on tied scores
+
+Branch 6afb937. The fixture query ties a file summary with the exact function. Row ID favors whichever
+was inserted first. Test using the better keyword rank as the secondary key on exact ties. Preserve
+non-tied results, path weights and numeric scores. Require the real CLI to pass and compare both suites
+and the actual changed first and top-five results before accepting. No set 4 access.
+
+The initial keyword-first tie rule changed five labeled top fives. Among these, a keyword-only hit
+for extract_zipped_paths displaced the vector-only CaseInsensitiveDict.__setitem__ at rank three.
+Neither changed measured recall, but that change illustrates the cost of preferring all literal matches.
+Narrowed the preference to candidates ranked by both methods. The corrected rule changes only positions
+two and three on flask-app-context. All 52 first relevant ranks are identical. The fixture returns the
+target function at 17–20. Paired observations in `.work/ties/{before,after,final}.json`.
+Both official reports reproduced byte for byte. 127 tests passed with keys absent and again with dummy keys. Ruff and Graphify update succeeded.
+
+### 2026-12-25 — Codex · can a strong single match survive rank fusion?
+
+User directed independent offline experimentation, starting at 41df77e. At depth 40 and equal path prior,
+the lowest possible double hit 2/(60+40) beats the highest single hit 1/(60+1). The fusion discards
+distance and keyword score gaps. Measure reachability first. Predeclare a simple candidate with a rank
+discount tied to the default viewing depth (k=5). Use the previously spent 41 full-message questions on
+the exact remaining lfreshc snapshots as development, then check the chosen method separately on the 35
+lheldc questions with exact cached snapshots. Determine membership only by snapshot equality. Compare the
+52 labeled questions and smoke set and keep the main gate fixed. Look for first and top-five gains without
+sacrificing vocabulary gaps or latency. These are diagnostics on spent data, never a new confirmation.
+No rejudging or paid calls. No set 4 access.
+
+At 40 per leg a correct span existed for 41/52, and only 7/14 gap questions. Only 2/14 gap answers
+were top-five in either leg. k=5 traded one first hit for two top-five hits on development, and one more
+gap hit with unchanged overall top five on the labeled set. Raw BM25 magnitudes differ sharply between
+short and long questions. Next test per-query, per-leg normalization so the size of a lead can matter
+without comparing raw BM25 directly with distance. Reject variants that depend on test-set labels.
+
+Relative, standardized and tail-centered scores all traded away first hits. The closest variant (1 +
+min-max lead) times each RRF term gave 12/22 development hits at one/five vs 13/19, and 21/32 on the
+labeled data. None addressed missing candidates. Measured top vector norms 17.26–17.56 on the labeled
+set, too little variation to motivate a cosine migration. Among questions with a target somewhere in
+the first 150 of either leg, 47/48 on the original data and 30/40 on development include a target with
+documentation. Test a compact, natural-language rendering of split symbol names and existing descriptions,
+preserving source keywords and using no generation. Use all documents for the small repos and replay
+the union of 150 per leg on the larger development set, labeled as conditional.
+
+Compact embeddings lost four development first hits in three-way fusion despite reaching 38/52
+top-five on the two small repos. Drop the extra vector. Dense alone with the existing path weights
+reached 37/52 and 5/14 gaps but lost five of 13 development first hits. Instead, for multiword queries
+without an identifier, qualified name, path, call, acronym, bracket or assignment clue, select the
+five strongest path-weighted dense candidates. For ordering only, bound their keyword disadvantage
+at the contribution of rank six. Use ordinary fusion when a leg is missing. Keep k=60, actual evidence
+and raw confidence. Frozen before opening the 35 other older questions. Development full messages
+go from 13/19 to 13/20 hits at one/five, the same questions shortened to titles from 8/16 to 8/17.
+Require no fall in either hit count on the 35 full messages or in pooled top-100 candidate coverage
+on all 76. Report title losses separately. These historical labels have been used in other project
+work. They can check regressions but cannot establish generalization.
+
+Initial transfer failed. On 35 full messages, 9/23 → 9/22 at one/five. The Joplin connection-pool
+question lost a labeled match in setupAppContext.ts, fourth to eighth. Titles went 14/20 → 13/21.
+Do not promote. The exploratory replay used a prefix of depth 150 for depth 40 and deduplicated the
+entire union for the deep pool. Verify both at the native depths including the real 150-hit cutoff.
+
+Extend the same audit to the 72 skipped historical questions by restoring isolated copies from
+local git objects. Keep snapshot membership and the two question forms paired. Freeze one additional
+diagnostic before collecting the missing rows. Interleave ordinary fusion with path-weighted dense,
+starting with fusion and skipping duplicates. This preserves first results and guarantees room in the
+top five for at least three hybrid and two dense results. No syntax classifier or thresholds. Compare
+the balanced policy on the same inputs including the 72 unseen here, separately. Repositories repeat,
+so treat this as exploratory even if the policy helps. Neither method changes the product in this pass.
+
+Direct verification on the 76 exact snapshots plus 52 labeled queries matched exploratory candidate
+order at both depths, including the lost answer. See `.work/rank/verify.log`. In policy order shipped,
+bounded and balanced, labeled hits at one/five were 21/32, 24/37 and 21/37. Gap top-five hits were
+1, 5 and 3. The 35-message check gave 9/23, 9/22 and 9/20. The bounded rule only activated on eight
+of 76 full messages. The five gap-set hits counted by the bounded policy include a broad enclosing
+session class. The two-repository set was used during development. These are offline diagnostics,
+not an official pass. No report, label, metric, or product changes.
+
+Full audit complete at 04:02 EET (148 historical pairs across 73 repos plus 52 labeled questions).
+Run `HF_HUB_OFFLINE=1 uv run python experiments/2026-12-lookup/fusion_audit.py collect ../csearch/experiments/2026-11-research/.work`
+then the same script with `report`. Local output `.work/rank/{native.log,results.md}`. Requires the old
+benchmark, snapshot manifests, Git objects and matching index cache. Three unparseable test/template
+files were skipped by the product. All 200 input records saved. The initial 76 pairs and both labeled
+repos reproduced every exploratory order at native depth. Of 148 deep pools, four differed from
+archived K2 by one member each, with no change in whether the labeled span was present.
+
+Full-message top-five hits, shipped / bounded / balanced, were 77 / 78 / 75. All three had 42
+first hits. Bounded gained two and lost one. On the restored 72, 35 / 36 / 35. Title-only hits
+were 74 / 74 / 72, including 38 / 36 / 36 restored. Do not ship. The syntax check detected clues
+in 132/148 full messages. Among the 71 shipped misses, 47 had a labeled span somewhere in the
+two lists of 40, 57 in the deep 100-symbol pool. These are ceilings under span overlap, not
+observed reranker accuracy. Future ranking work should evaluate selection within the same candidates,
+including the pasted-code cases. No use of set 4.
+
+### 2026-12-25 — Codex · repeated JavaScript text
+
+New pass after renewed usage. Baseline 9587a83. Compare 36 adjacent functions with the pinned Granite
+model and the 146,843-byte cached NiceGUI bundle with FakeEmbedder(384) to isolate parsing and storage
+cost. Use identical copies and the same model within each pair. Measure text and database bytes,
+first-index time, unchanged-file skip, and BM25 matches. Verify ordinary TypeScript, JS, TSX, Unicode
+and the index upgrade. The 52 Python questions can detect collateral changes only.
+
+Before rescoring, select every prior cached pair with a JS, JSX, TS or TSX labeled answer and at most
+2,500 total chunks in the old snapshot. Reindex disposable copies of old databases, compare using
+the same real-model queries and overlap rule, then repeat index with no edits. Include titles and full
+messages separately. This is a small regression screen, selected for runtime and language coverage.
+
+Three fresh processes per version in order old, new, new, old, old, new on a shared laptop.
+Use `HF_HUB_OFFLINE=1 uv run python experiments/2026-12-lookup/chunk_cost.py`, with a checkout of
+9587a83's src on PYTHONPATH for the old code. Repeat with the NiceGUI d4501 snapshot's
+`nicegui/static/vue.global.prod.js` as the argument. Times are medians from index_repository.
+Another indexing task ran concurrently. Do not extrapolate these single-file times to whole repos.
+
+- Pinned Granite, 36 adjacent functions. Text bytes 42,156 → 1,171. First index 4.932 → 3.299 s.
+  BM25 matches for sextant 36 → 1. The only matching function, undock, went from outside five to first.
+- Bundle, deterministic vectors. Chunk bodies 96,693,399 → 335,128 bytes. Database 241,180,672 →
+  4,141,056 bytes (58× smaller). First index 23.878 → 0.387 s. 838 → 908 chunks as long lines split.
+  Hydration, teleport and computed each matched 833 chunks before, then 4, 12 and 13. This measures
+  duplication and storage. The remaining hits have not been judged for relevance.
+- Reindex without edits embedded zero chunks on every run. On an existing bundle index, one stale file
+  became zero and teleport matched 12 after regular reindexing. SQLite kept the allocated space.
+  A forced rebuild reclaimed it. Outputs under `.work/js/` including `migrate.log`.
+
+Twelve small snapshot pairs qualified. All 24 first-relevant ranks within five were unchanged,
+including misses. Titles 3/12 first, 4/12 top-five. Full questions 3/12 first, 5/12 top-five.
+The deep 100-symbol pool retained 11/12 for each form. This small historical sample cannot rule out
+other regressions. The earlier fusion audit used the previous JS chunker. Reproduce it at 9587a83.
+The probe snapshots and paired ranks live in `.work/js/{audit,final-comparison.log}`. After an initial
+implementation, the overlap fix and comment handling changed outputs in three of the 12 repositories.
+Rescored those and any unfinished snapshots, reusing results only where all input chunks were identical.
+Offline suites 137 passed with API keys unset and 137 with dummy values. Generated starter and real
+reports matched the tracked files byte for byte. No change to the failing G1 verdict.
+
+### 2026-12-25 — Codex · why do retrieved answers miss the first five?
+
+Start at 549d3a0. Freeze the pre-JS native captures and recompute the shipped ordering using the
+actual fusion function. No new retrieval or labels. Account for every historical full message as a
+top-five hit, a miss present in the default union or absent there. Use each leg's best overlapping
+span and separately the first fused matching chunk, as these can differ. Stratify by the existing
+syntax regex. Check sibling competition by counting preceding chunks of that file and file/symbol,
+then contrast a label-informed removal with actually keeping the first occurrence per file or
+symbol. Pair titles with messages to measure whether added context hides evidence available to
+keyword search. This is a diagnostic on spent data, with no change to metrics or defaults.
+
+Initial independent reconstruction found a shared relevant chunk for 72 of 77 hits but only 13
+of 47 reachable misses. A further 20 of the 47 had a missing rank available at depth 150. Next
+diagnostic: isolate the effect of truncation by giving every original candidate its missing ranks
+from the deeper lists, admitting no new candidates. Use the same path prior, fusion, tie-breaking
+and overlap function. Check whether the deeper lists agree with the shallow prefixes first.
+Compare both losses and gains. No model calls and no changes to shipped behavior.
+
+The depth control gained six, lost four on full messages. One loss was in an index.ts file at
+vector and keyword rank one, moving from fourth to fifteenth. The shipped ranking also puts a
+Whisper __init__.py implementation ninth despite both methods placing it first. Test whether
+the entry-file prior suppresses functions by replaying the fixed default lists without the 0.6
+penalty for non-module chunks only. Retain all test, generated, docs and other 0.3 penalties.
+Disclose both message and title outcomes and concentration by repository. This was spotted by
+looking at losses, so it is a new hypothesis on reused data, not a confirmation.
+
+Results in `experiments/2026-12-lookup/FUSION_EVIDENCE.md`. Run `uv run --frozen python
+experiments/2026-12-lookup/fusion_audit.py evidence` on the frozen captures, or add `--jsonl`
+for paired ranks. Verified all 296 rows against separate aggregation scripts and the shipped
+order, the earlier report byte for byte, and all 200 file checksums. No new labels or queries.
+
+23 of 47 reachable misses land at 6–10. Only 15 were top-five in either leg. A different chunk
+of the first correct file was in the top five for 15, but removing all earlier siblings with
+perfect label knowledge would recover only five. Keeping one result per file gained eight and
+lost 17. Restoring deep ranks won six, lost four on full messages and lost two net on titles.
+
+The entry-file replay moved Whisper load_model from ninth to first. Full-message gains at five
+were Flowise, Axolotl, Whisper and Ultralytics, with no losses. First place gained two and lost
+one (Jotai 1 → 3). Title gains shared two of the four questions. Five distinct repos gained across
+both forms. Axolotl hit an enclosing class. These few post-hoc observations justify a separate
+test. They do not establish a general improvement. Keep the shipped prior.
+
+### 2026-12-25 — Codex · repository-disjoint check of the entry-file exception
+
+Start at f2ecc54. The old lookup manifests contain 88 ldev pairs (27 repos) plus 89 ltest titles
+(42 more). All 69 repositories are disjoint by case-folded owner/name from the 73 that suggested
+the exception. All question manifests and local Git directories are present. This is earlier work
+used elsewhere, not a new blind benchmark. Keep the archived questions exactly as stored. No new
+full messages, predictions from an external service, or set 4 access. Estimate workload from sizes
+without looking at any rankings.
+
+Before scoring, counted paths and labels. No ldev answer is in a 0.6 file. Only four ltest
+questions have one (Kedro, Socket.IO, Vite, Next.js). Raising only those non-module candidates
+cannot improve the first relevant rank when every relevant weight stays fixed. Others can lose.
+The incremental workload estimate from old chunk counts was ~2M chunks. Freeze a cost-limited
+check on **every snapshot of at most 200 manifest files** (37 questions, 14 repos, 25 also
+have messages), plus the two remaining opportunities above that cutoff as separate stress cases.
+This covers all four possible gains and samples potential losses. Report the two forms separately.
+Use production depth 40, native candidates, existing span matching, the exact discovery exception
+and no other interventions. Compare paired gains and losses at one and five, count affected repos
+and check enclosing classes. No exclusion based on ranks. Do not extrapolate sampled losses.
+
+All selected inputs fit the single-query backend (maximum 413 tokens and 1,340 characters).
+Preflight on the four candidate snapshots using RepoWalker and chunk_file found each labeled
+method/function at the exact archived lines. For Kedro there is also an enclosing class.
+For Socket.IO both class windows overlap only part of the method. For Next.js one overlaps
+part, one encloses the whole method. Vite has only the matching function. Count strict enclosure
+separately and disclose partial class matches. The largest snapshot, Next.js, is 83,428 chunks
+from 14,808 walked files. Probe in .work/entry/scope.py, output scope.log.
+
+Uncapped collection saved 37 snapshots (63,065 chunks embedded), then I interrupted my
+worker on Next.js during SentenceTransformer.encode at 13:32 EET. On a 24 GiB shared Mac,
+vmmap reported a 33.1G peak process footprint. A later sample included 24.0G IOAccelerator
+graphics regions and 6.2G Malloc Small. Footprint includes swapped memory, not just resident
+bytes. System swap is shared. Do not attribute the entire machine's swap use to this job.
+No scored outputs were viewed. The temporary tree was cleaned. Started the two outstanding
+snapshots with PYTORCH_MPS_LOW_WATERMARK_RATIO=0.20 and PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.38
+for this subprocess only, no model or ranking changes. Keep this failure in the final report.
+
+The 6.75 GiB cap failed building a single 1.06 GiB float mask, before scoring. Recovered the
+exact 83,428 embedding inputs and measured tokenizer lengths in .work/entry/prep.py. In
+packages/next/src/compiled/raw-body/index.js, one 1,575-character input has 4,222 tokens.
+The character-based heuristic put it in a batch of 16. Padding makes that one mask cost
+16 × 4222² × 4 bytes. 36 default size-16 batches exceeded 2,048 tokens per padded row.
+One large singleton had 8,689 tokens before the model's usual limit. Singles and a width-four
+batch of the longest short inputs passed a separate real-model probe (boundary.py).
+Before scoring, used LocalEmbedder(batch_size=4) for both stress snapshots with MPS ratios
+0.20 and 0.48. No text edits, extra truncation, filtering, retrieval or rule changes. Batch
+width can affect floating point ties. Both arms still share identical candidates per question.
+
+Both large indexes finished. The width-four worker reported 11.8G peak at the last sample
+during Next.js database writing. This is a lower bound on the eventual peak. Both allocator
+and width changed. Do not credit either alone. Two independent vLLM rebuilds at width four
+reproduced the default candidates exactly for both titles and messages (.work/entry/parity.log).
+This does not prove numerical equivalence on the large cases. Reproduce with the two MPS settings
+above, HF_HUB_OFFLINE=1, and the entry-collect then entry-report commands in fusion_audit.py
+using ../csearch/experiments/2026-11-research/.work as the source. Use fresh capture storage.
+
+39 snapshots, 16 repos, 64 query forms. Independent rank and overlap reconstruction agreed
+on every form (.work/entry/check.log). Only nine forms retrieved an eligible candidate. The
+two small title gains were in different repos and at different cutoffs. No observed losses.
+See ENTRY_CHECK.md. Post-score inspection of exact lines shows a direct gain the overlap
+metric misses in Next.js, but Socket.IO still ranks the method 13th. No shipped change.
+At most one extra top-five title hit across this archive, with 138 titles left unscored for
+potential harm. No possible full-message gains here. Prioritize the observed memory issue.
+
+### 2026-12-25 — Codex · bound padding in the production Granite indexer
+
+Start at 1d7e0af. Both baseline harness reports match the committed files. Reproduced width 16
+for 1,500 private-use characters (4,502 Granite tokens). A dry replay of the 83,428 Next.js
+texts and lengths found 36 batches of 16 over 2,048 tokens per row. Use a multi-row budget
+of 16 × 1,024² cells (64 MiB per float32 attention mask), keeping single long inputs intact.
+Check actual lengths only when a cheap ASCII bound is insufficient. No context, model or
+retrieval changes. Compare matched synthetic and ordinary runs under the same per-process GPU
+limits, then re-index the historical Next.js snapshot with default batching. Compare its saved
+candidates to the width-four reference, and rerun both evals. No uncapped reproduction.
+
+Checks in .work/padding. Replaying the archived lengths (shapecheck.py) changed 162 of
+83,428 batch assignments. Called model.tokenize on 11,652 potentially risky rows. The full
+sizing pass took 6.36 s. No multi-row mask exceeded 16,777,216 cells. Long singleton rows
+remain possible, including one truncated to the existing 8,192-token model context.
+
+For each of ordinary and dense, run experiments/2026-12-lookup/padding_cost.py three times
+per revision with /usr/bin/time -l .venv/bin/python and --save to retain the arrays. Alternate
+revision order (old/new, new/old, old/new), PYTHONPATH pointing at either 1d7e0af's src or
+the branch src. HF_HUB_OFFLINE=1, MPS low/high ratios 0.20/0.48 for both, nice 15. Peak is
+whole process footprint on this Mac. Speed excludes the model warmup. Medians from times.log.
+
+| 96 inputs | Peak MiB old → new | Chunks/s old → new |
+|---|---:|---:|
+| Ordinary synthetic Python | 1,669 → 1,669 | 224 → 225 |
+| Replace one with 550 private-use characters | 2,741 → 1,715 | 64 → 190 |
+
+All six pairs of arrays matched exactly. The short synthetic workload isolates padding.
+Do not extrapolate its speedup to full indexing or treat the mask budget as a process cap.
+
+Large-run check under the same GPU limits, using fresh processes and default index batching.
+Run `/usr/bin/time -l .venv/bin/python .work/padding/check.py <stem>` on this machine, or
+recreate it by reading the saved form in .work/entry/candidates/<stem>.json, restoring the
+archived manifest with product_eval.sync, timing two index_repository calls on the same tree,
+then comparing fusion_audit.capture at depth 40 with the exact saved rows. The archived references
+used the previous width-four workaround. Each test queried one archived title with a fresh encoder.
+
+| Snapshot stem | Files | Embeds | Cold s | Chunks/s | Repeat s | Peak GiB |
+|---|---:|---:|---:|---:|---:|---:|
+| vercel__next.js-d75044 | 14,808 | 83,428 | 1,181.53 | 70.61 | 2.40 | 11.50 |
+| vitejs__vite-d14551 | 869 | 4,291 | 37.22 | 115.30 | 0.074 | 2.57 |
+
+Both second passes skipped every file and embedded zero chunks. Dense and keyword IDs, ranks,
+metadata and fused order all matched exactly. Peak here includes the whole process. No uncapped
+rerun of the 33.1G failure. Its allocator settings differed, so the large runs establish
+completion under a budget, not a controlled percentage saving. The subsequent singleton
+shortcut only affects calls with one input. Neither bulk index entered that path.
+
+Final checks in .work/padding/verify-final.log. 153 tests passed with keys unset and
+153 with dummy keys, including pinned model tests. Starter and labeled Granite reports
+matched 1d7e0af and their tracked counterparts byte for byte. G1 remains unchanged.

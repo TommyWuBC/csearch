@@ -84,7 +84,14 @@ def reciprocal_rank_fuse(
         return []
 
     weighted = {cid: raw * (weights or {}).get(cid, 1.0) for cid, raw in totals.items()}
-    ordered = sorted(totals.items(), key=lambda item: (-weighted[item[0]], item[0]))
+    # Swapped ranks give identical RRF. Use keyword rank within those ties,
+    # without preferring lexical-only hits over vector-only vocabulary gaps.
+    dense_ids = {hit.chunk_id for hit in dense}
+    shared_rank = {hit.chunk_id: hit.rank for hit in lexical if hit.chunk_id in dense_ids}
+    ordered = sorted(
+        totals.items(),
+        key=lambda item: (-weighted[item[0]], shared_rank.get(item[0], float("inf")), item[0]),
+    )
     best = weighted[ordered[0][0]]
     return [
         FusedHit(

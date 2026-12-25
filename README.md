@@ -65,7 +65,7 @@ flowchart LR
 | Chunk | Python via the stdlib `ast`; TS/TSX/JS via tree-sitter. One module chunk per file plus one chunk per function, class and method. Long definitions are split at 1,500 tokens with 150 tokens of overlap. | `core/chunker/` |
 | Index | SHA-256 per file; unchanged files are skipped, changed files have their chunk, FTS and vector rows replaced, deleted files are removed. The embedding model name and dimension are recorded, and a mismatched query is refused. | `core/engine.py`, `core/index/store.py` |
 | Lexical | One FTS5 column per chunk holding its path, name, docstring and every code word with its counts: whole compound words plus their camelCase / snake_case parts, lowercased and lightly stemmed. Queries go through the same tokenizer, drop stopwords and question filler, and are OR-joined so filler words don't zero out results. | `core/index/lexical.py` |
-| Dense | `ibm-granite/granite-embedding-small-english-r2` (47M parameters, 384-d, revision pinned) through sentence-transformers. Texts are batched by length (16 / 4 / 1) after a long-context batch tried to allocate about 103 GB. | `core/index/embedder.py` |
+| Dense | `ibm-granite/granite-embedding-small-english-r2` (47M parameters, 384 dimensions, revision pinned). SentenceTransformers batches index inputs by length. Short queries can use the same cached weights through NumPy. | `core/index/embedder.py` |
 | Fuse | RRF over the top 40 from each leg, then a path prior: tests, examples, docs and generated code ×0.3, `__init__.py` / `index.ts` / `.d.ts` re-export files ×0.6. | `core/search/fuse.py` |
 | Explain | Deterministic, not generated: "Matched by matching identifiers or documentation terms and semantic similarity." | `core/search/explain.py` |
 
@@ -87,8 +87,23 @@ uv run csearch query "where do we validate the checkout form" --repo tests/fixtu
 uv run csearch doctor
 ```
 
-The first `index` downloads the embedding model from Hugging Face; after that, everything
-runs offline. `--repo` defaults to the git root of the current directory.
+The first `index` downloads the embedding model from Hugging Face. After that, `index` and
+`query` work offline. The optional `ask` command uses Claude. The default for `--repo` is
+the git root of the current directory.
+
+After upgrading, run `csearch index` once to refresh existing JS, JSX, TS and TSX files. Search
+now indexes the individual definitions on a shared line. Unchanged Python files stay cached.
+SQLite retains freed space for future writes. If a large bundled file inflated an old database,
+`csearch index --force` builds a compact replacement and re-embeds the entire repository.
+
+Each new CLI process can search without starting PyTorch. For a short question, csearch
+verifies the cached Granite tokenizer and weights by SHA-256, then runs the encoder on the
+CPU with NumPy and SciPy. This uses the existing index and needs no new model download.
+Inputs above 4,096 characters or 512 tokens, unrecognized snapshots, missing acceleration
+libraries and already loaded models use the standard SentenceTransformers path.
+Small floating-point differences can affect near ties. To compare full CLI responses with
+the loaded reference on the labeled repositories, run
+`uv run python experiments/2026-12-lookup/cold_query.py`.
 
 ### Commands
 
@@ -227,7 +242,7 @@ go deeper.
 - Python, TypeScript, TSX, JavaScript and JSX only. Other files are ignored. A file the parser cannot read (for
   example Python 3.12+ syntax when csearch runs on 3.11) is indexed empty, with a warning.
 - `ask` sends the question and code excerpts of up to 100 candidates to Claude through your `claude` CLI (two calls:
-  Haiku picks five, Sonnet orders them). `index` and `query` never call a model.
+  Haiku picks five, Sonnet orders them). `index` and `query` use only the local embedding model.
 - Local embeddings only; the `api:` embedder spec is a stub.
 - Cold indexing of large repos on CPU is currently too slow (see above). Incremental
   re-indexing is cheap because unchanged files are skipped by hash.

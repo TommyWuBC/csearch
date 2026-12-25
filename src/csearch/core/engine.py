@@ -283,9 +283,13 @@ def _even_sample(file_paths: list[str], sample_size: int) -> list[str]:
 
 
 def file_content_hash(path: Path) -> str:
-    """Hash file bytes for incremental indexing."""
+    """Invalidate older whole-line JS chunks once, leaving Python indexes intact."""
 
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    digest = hashlib.sha256()
+    if language_for_path(path) in {"typescript", "tsx", "javascript"}:
+        digest.update(b"js-byte-spans-v1\0")
+    digest.update(path.read_bytes())
+    return digest.hexdigest()
 
 
 def _ensure_embedder_compatible(store: IndexStore, embedder: Embedder) -> None:

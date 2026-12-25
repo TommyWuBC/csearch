@@ -12,6 +12,82 @@ Status legend:
 
 ## Active ticket order
 
+### 2026-12-25 — independent branch · protect strong semantic matches
+
+Status: `DONE` · Negative result on historical transfer. Retained existing fusion. Goal: handle questions phrased differently from the code using
+the existing two retrieval legs. Done when the frozen rule improves labeled top-five and gap hits,
+preserves first and top-five hits on the historical full-message check and deep candidate coverage
+on the pooled full messages, and both generated reports and tests are recorded. Otherwise document
+the negative result and keep the old ranking. Files: fusion, engine, harness, tests, audit and logs.
+Risks: I5, I8, benchmark reuse, exact identifier regressions and misleading explanations.
+
+### 2026-12-25 — independent branch · bound repeated JavaScript text
+
+Status: `DONE` · verified on the Codex branch. A 146,843-byte Vue bundle in the cached NiceGUI tree expands to
+96,693,399 bytes across 838 chunk bodies with only five distinct texts. Line 5 repeats 734 times.
+The TypeScript chunker extracts whole lines for each definition. Splitting by lines cannot shrink
+one long line. This also gives an unrelated function the wrong words in FTS and the snippet.
+
+Reproduce with adjacent one-line functions and a mixed Unicode line. Investigate extracting exact
+Tree-sitter byte spans when definitions share lines. Preserve indentation, JSDoc, exports and the
+correct line ranges. Check module and long-line behavior, and version the indexing change so existing
+databases cannot silently mix versions. Measure bytes, first-index time, disk usage and query noise.
+Done after regression tests, unchanged-file reindex, and generated before/after evals. Risks: I6–I9.
+Files: TypeScript chunker, engine index identity, focused tests, evaluation and notes.
+
+### 2026-12-25 — independent branch · locate evidence for offline ranking
+
+Status: `DONE` · See FUSION_EVIDENCE.md. Goal: explain the 47 full-message top-five misses with a correct span
+already in the two lists of 40. Use the frozen pre-JS captures from the 148-pair audit, compare
+against successful queries and separate code-rich messages from plain questions. Count the ranks
+in each leg and the share obscured by competing chunks of the same file or symbol. Done when a
+reproducible diagnostic accounts for all 148 and identifies a testable cause or records no signal.
+Files: experiments/2026-12-lookup/fusion_audit.py, focused tests and logs. Risks: I8, broad spans
+and benchmark reuse. No default changes, new labels, live experiments or external calls.
+
+### 2026-12-25 — independent branch · verify the entry-file penalty separately
+
+Status: `DONE` · See ENTRY_CHECK.md. Only one additional top-five hit, on a partial class.
+Retain the current weights. Test the frozen non-module exception from FUSION_EVIDENCE.md on earlier
+spent lookup questions outside the 73 discovery repos, using the current chunker and cached local
+data. Check eligibility before inspecting results. Reuse the product ranker on identical candidates.
+Done when a paired result or specific data limitation is recorded, including first-place and top-five
+losses, repo counts and enclosing-class hits. No retuning, paid calls, live sets or default changes.
+Files: fusion_audit.py, tests and research notes. Risks: benchmark reuse, I8 and path bias.
+
+### 2026-12-25 — independent branch · prevent excessive padding during indexing
+
+Status: `DONE` · Granite now limits multi-row padding. Both real snapshot candidate lists
+and both harness reports reproduced exactly. See the 2026-12-25 research record.
+A short Unicode input in Next.js expanded to 4,222 tokens.
+It padded a batch of 16, exhausting the GPU budget. Reproduce with the pinned tokenizer and
+a synthetic dense Unicode input first. See .work/entry/prep.log and the research record.
+Bound batch width using token length or a verified conservative bound. Preserve input order,
+vectors within numerical tolerance, truncation behavior and ordinary batching. Avoid an extra
+full tokenization pass if possible. Done when regression tests, measured peak memory and
+throughput, unchanged-file skips, candidate parity and both eval reports are recorded.
+Files: core/index/embedder.py, tests/test_embedder.py and logs. Risks: I1, I7, I8, I9.
+
+### 2026-12-25 — independent branch · identify retained memory during large indexes
+
+Status: `TODO` · medium. Peak footprint was still 11.5 GiB on Next.js. Separate live
+inputs, vectors and device allocations from memory retained as sequence lengths vary.
+Start with matched, bounded samples in fresh processes. Compare repeated versus varied
+lengths at similar total tokens and batch counts. Measure peak and end footprint, throughput
+and vector storage costs before proposing a change. Keep the subprocess limits in the
+research record. Done when a reproducible diagnostic identifies a material contributor
+or documents what the measurements cannot distinguish. No engine or ranking changes.
+Files: experiments/2026-12-lookup/padding_cost.py, research notes. Risks: shared-machine
+noise, mistaking process footprint for device memory and duplicate tokenization overhead.
+
+### 2026-12-25 — independent branch · fresh-process offline lookup
+
+Status: `DONE` · 52 paired searches, 306 ms median, identical output · owner-directed work on `codex/instant-lookup`.
+Goal: keep the pinned embedding space and quality while avoiding full model runtime startup for one query.
+Done when fresh-process median falls below 500 ms on a small prebuilt index here, parity checks and both
+harnesses are recorded, a missing accelerator falls back cleanly and keyless tests pass. Expected files:
+embedder.py, tests, benchmark notes and documentation. Risks: I1, I5, I7, I8 and silent numerical drift.
+
 ### 2026-12-24 review — protect the previous index on a forced rebuild
 
 Status: `DONE` (2026-12-24, Claude: rebuilds go to `<db>.rebuild`, swapped in with `os.replace` on success and deleted
@@ -29,7 +105,7 @@ Risks: I7 model identity, I9 incrementality, disk space for two databases during
 
 ### 2026-12-24 review — restore real first-result acceptance on the CLI
 
-Status: `TODO` · urgent product fix · medium. Files: `src/csearch/core/search/fuse.py`, query tests,
+Status: `DONE` (2026-12-25, Codex branch, both harnesses unchanged) · medium. Files: `src/csearch/core/search/fuse.py`, query tests,
 and generated evaluation deltas. Goal: meet AGENTS §14 step 3 using the actual default model.
 
 Index a clean copy of `tests/fixture_repo` and run `csearch query "parse configuration from environment"
