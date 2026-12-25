@@ -110,11 +110,13 @@ def test_entry_transfer_tracks_enclosing_hits_and_displaced_answers(fusion_audit
     assert score["exposed"] and score["changed"]
     assert score["shipped"] == (6, "enclosing class")
     assert score["lifted"] == (1, "enclosing class")
+    assert score["positions"] == ["–", "–"]
     rows[0]["end_line"] = 12
     assert fusion_audit.entry_score(q, rows)["lifted"] == (1, "partial class")
     rows[0]["end_line"] = 100
     q["gold"].append(dict(file="pkg/__init__.py", start=1, end=100))
     assert fusion_audit.entry_score(q, rows)["lifted"] == (1, "class")
+    assert fusion_audit.entry_score(q, rows)["positions"] == [6, 1]
     q["gold"] = [dict(file="main.py", start=6, end=6)]
     displaced = fusion_audit.entry_score(q, rows)
     assert displaced["shipped"][0] == 5 and displaced["lifted"][0] == 6

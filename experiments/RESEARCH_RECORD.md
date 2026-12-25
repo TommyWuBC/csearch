@@ -1192,3 +1192,19 @@ batch of the longest short inputs passed a separate real-model probe (boundary.p
 Before scoring, used LocalEmbedder(batch_size=4) for both stress snapshots with MPS ratios
 0.20 and 0.48. No text edits, extra truncation, filtering, retrieval or rule changes. Batch
 width can affect floating point ties. Both arms still share identical candidates per question.
+
+Both large indexes finished. The width-four worker reported 11.8G peak at the last sample
+during Next.js database writing. This is a lower bound on the eventual peak. Both allocator
+and width changed. Do not credit either alone. Two independent vLLM rebuilds at width four
+reproduced the default candidates exactly for both titles and messages (.work/entry/parity.log).
+This does not prove numerical equivalence on the large cases. Reproduce with the two MPS settings
+above, HF_HUB_OFFLINE=1, and the entry-collect then entry-report commands in fusion_audit.py
+using ../csearch/experiments/2026-11-research/.work as the source. Use fresh capture storage.
+
+39 snapshots, 16 repos, 64 query forms. Independent rank and overlap reconstruction agreed
+on every form (.work/entry/check.log). Only nine forms retrieved an eligible candidate. The
+two small title gains were in different repos and at different cutoffs. No observed losses.
+See ENTRY_CHECK.md. Post-score inspection of exact lines shows a direct gain the overlap
+metric misses in Next.js, but Socket.IO still ranks the method 13th. No shipped change.
+At most one extra top-five title hit across this archive, with 138 titles left unscored for
+potential harm. No possible full-message gains here. Prioritize the observed memory issue.

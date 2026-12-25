@@ -658,3 +658,15 @@ first. A filename penalty for __init__.py put it ninth. A diagnostic lifting tha
 non-module chunks gained four full-message hits across four repos but cost one first position.
 No search change. See experiments/2026-12-lookup/FUSION_EVIDENCE.md and the research record.
 Both offline suites passed 143 tests, including six new cases. Ruff and Graphify update passed.
+
+## 2026-12-25 — Codex · independent check of entry-file ranking
+
+The rule lifted Socket.IO's partial class from 18th to fifth and Kedro's enclosing class from
+second to first. Next.js already had a class first, masking a method moving from 36th to fourth.
+Keep existing ranking. See experiments/2026-12-lookup/ENTRY_CHECK.md for scope and paired results.
+
+The initial Next.js run reached a 33.1G footprint on a 24 GiB Mac. Stopped it before scoring.
+An allocator cap alone failed on a 1.06 GiB attention mask. A short Unicode input became 4,222
+tokens and forced padding across 16 inputs. Width four with allocation limits finished the two
+large snapshots. This workaround is confined to research. The product still needs a batching fix.
+Both keyless and dummy-key suites passed 146 tests. Ruff, Graphify and report replay checks passed.

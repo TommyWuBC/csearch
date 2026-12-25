@@ -47,12 +47,24 @@ and benchmark reuse. No default changes, new labels, live experiments or externa
 
 ### 2026-12-25 — independent branch · verify the entry-file penalty separately
 
-Status: `TODO` · medium. Test the frozen non-module exception from FUSION_EVIDENCE.md on earlier
+Status: `DONE` · See ENTRY_CHECK.md. Only one additional top-five hit, on a partial class.
+Retain the current weights. Test the frozen non-module exception from FUSION_EVIDENCE.md on earlier
 spent lookup questions outside the 73 discovery repos, using the current chunker and cached local
 data. Check eligibility before inspecting results. Reuse the product ranker on identical candidates.
 Done when a paired result or specific data limitation is recorded, including first-place and top-five
 losses, repo counts and enclosing-class hits. No retuning, paid calls, live sets or default changes.
 Files: fusion_audit.py, tests and research notes. Risks: benchmark reuse, I8 and path bias.
+
+### 2026-12-25 — independent branch · prevent excessive padding during indexing
+
+Status: `TODO` · high priority. A short Unicode input in Next.js expanded to 4,222 tokens.
+It padded a batch of 16, exhausting the GPU budget. Reproduce with the pinned tokenizer and
+a synthetic dense Unicode input first. See .work/entry/prep.log and the research record.
+Bound batch width using token length or a verified conservative bound. Preserve input order,
+vectors within numerical tolerance, truncation behavior and ordinary batching. Avoid an extra
+full tokenization pass if possible. Done when regression tests, measured peak memory and
+throughput, unchanged-file skips, candidate parity and both eval reports are recorded.
+Files: core/index/embedder.py, tests/test_embedder.py and logs. Risks: I1, I7, I8, I9.
 
 ### 2026-12-25 — independent branch · fresh-process offline lookup
 

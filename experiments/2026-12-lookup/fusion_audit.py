@@ -490,8 +490,12 @@ def entry_score(q, rows):
             kind = "enclosing class" if encloses else "partial class"
         return rank, kind
 
+    # Per-case inspection only. The hit rule above remains inclusive span overlap.
+    exact = {i for i, s in by_id.items() if ExpectedSpan(s.file, s.start_line, s.end_line) in gold}
+    positions = [next((n for n, i in enumerate(order, 1) if i in exact), "–")
+                 for order in (baseline, lifted)]
     return dict(repo=q["repo"], exposed=exposed, changed=baseline[:5] != lifted[:5],
-                shipped=first(baseline), lifted=first(lifted))
+                shipped=first(baseline), lifted=first(lifted), positions=positions)
 
 
 def entry_report(source):
@@ -515,6 +519,8 @@ def entry_report(source):
     print("were used in earlier research. No repository name overlaps the discovery set.")
     print("Small includes every snapshot with at most 200 files in its source manifest.")
     print("Stress adds only larger snapshots with an answer in a file weighted 0.6.")
+    print("After memory exhaustion on Next.js, both stress indexes used batches of up to four")
+    print("with GPU allocation limits. See the research record for settings and checks.")
     print("Rows are separate. ldevc repeats ldev with context. ltest has titles only.\n")
     print("| Group | Form | Questions | Repos | Eligible labels | Scored |")
     print("|---|---|---:|---:|---:|---:|")
@@ -547,11 +553,14 @@ def entry_report(source):
                   f"| {old['enclosing class']} → {new['enclosing class']} "
                   f"| {old['partial class']} → {new['partial class']} |")
     print("\n## All titles with a potentially eligible answer\n")
-    print("| Group | Repo | Shipped rank | First match | Lifted rank | First match |")
-    print("|---|---|---:|---|---:|---|")
+    print("The last column locates the exact labeled lines in the same lists for inspection.")
+    print("A dash means no such candidate. These ranks do not change the hit counts.\n")
+    print("| Group | Repo | Shipped rank | First match | Lifted rank | First match | Exact span |")
+    print("|---|---|---:|---|---:|---|---|")
     for group, r in opportunities:
         a, b = r["shipped"], r["lifted"]
-        print(f"| {group} | {r['repo']} | {a[0] or '–'} | {a[1]} | {b[0] or '–'} | {b[1]} |")
+        x, y = r["positions"]
+        print(f"| {group} | {r['repo']} | {a[0] or '–'} | {a[1]} | {b[0] or '–'} | {b[1]} | {x} → {y} |")
     print("\nIncreasing only non-answer scores cannot improve the first answer's rank.")
     print("This bounds possible gains in the archive. Additional losses remain unmeasured.")
 

@@ -6,13 +6,13 @@ Status: IN_PROGRESS
 
 2026-12-25 • Codex independent offline search • branch `codex/instant-lookup`
 
-- Goal — Improve local search on the common case where the right code is retrieved but ranked too low.
+- Goal — Keep offline indexing within laptop memory while preserving local search results.
 - Isolation — Work only in `/Users/bwu/Repositories/csearch-codex`, forked from da3c894. Claude owns
   `/Users/bwu/Repositories/csearch`, the AI-assisted `ask` experiment, its timings, and set 4.
   The pre-fork checkpoint below is historical here. Do not run its commands or touch its artifacts.
-- Done so far — 37/39 saved. Final 2 running with index batch size 4. Original worker peaked 33.1G. Caps alone failed at a 1.06 GiB attention mask. Exact cause and stress probes under .work/entry/{prep,boundary}.log. Rechecked suites after changing stress batch size. Compare with `PYTORCH_MPS_LOW_WATERMARK_RATIO=0.20 PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.48 HF_HUB_OFFLINE=1 uv run --frozen python .work/entry/parity.py` after worker finishes. Selection and scoring frozen at ce98ae9. Both suites 146 passed, prior reports reproduced, Ruff and Graphify passed.
-- Next — Once 39 saved, run `uv run --frozen python experiments/2026-12-lookup/fusion_audit.py entry-report ../csearch/experiments/2026-11-research/.work > .work/entry/report.md` and `uv run --frozen python .work/entry/crosscheck.py > .work/entry/check.log`. Copy verified report to ENTRY_CHECK.md, update DEVLOG, research record, TICKETS and Live. No product change.
-- Running jobs — PID 87478 (worker 87498), `PYTORCH_MPS_LOW_WATERMARK_RATIO=0.20 PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.48 nice -n 15 env -u OPENAI_API_KEY -u ANTHROPIC_API_KEY -u VOYAGE_API_KEY CSEARCH_RUN_SLOW=1 HF_HUB_OFFLINE=1 UV_OFFLINE=1 uv run --frozen python experiments/2026-12-lookup/fusion_audit.py entry-collect ../csearch/experiments/2026-11-research/.work > .work/entry/width4.log 2>&1`. Started 13:38 EET. Check `tail .work/entry/width4.log; ps -p 87498`. Resume with same command if needed (skips complete repos).
+- Done so far — Independent entry-file check complete. One extra top-five hit on a partial class, no measured losses. Retain shipped ranking. See `experiments/2026-12-lookup/ENTRY_CHECK.md` and the research record. Both suites 146 passed. Next.js exposed a 33.1G peak in default indexing.
+- Next — Take the padding ticket in TICKETS.md. Start with `cat .work/entry/prep.log` and `HF_HUB_OFFLINE=1 uv run --frozen pytest -q tests/test_embedder.py`. Reproduce cheaply before touching the full Next.js snapshot. Keep the engine headless and offline.
+- Running jobs — None. Relay idle. `.work/entry/` holds probes, 39 captures, parity and cross-check logs. Avoid repeating the uncapped large run.
 - Waiting on user — Nothing.
 
 ### Historical parent checkpoint (belongs to Claude's separate checkout)
