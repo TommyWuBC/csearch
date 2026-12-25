@@ -2113,3 +2113,9 @@ success@1, lenient@5, Wilson CI (n ~60 -> about +-8 points: one set cannot pin 9
 K3's misses (label problem / search miss / choice miss), agent timeouts and fallbacks. A K3 row whose agent failed
 for a usage limit is not a measurement (rerun); an agent timeout (> 30 s) is product behaviour and counts.
 Predictions: K3 success@5 86-93%, median 8.5-9.5 s, cost $0.045-0.055; E1 $0.06-0.12.
+
+**Set 5 built (2026-12-25, before any system output).** Pass a (gold review, rules of 2026-12-01 as on set 4; notes in
+`held_judging_notes.md`): 103 kept questions -> 73 with verified gold in 36 repos (`lset5`/`lset5c`). Dropped: links
+with no commit/file at the thread date, module-only links, examples, tests, configs/locale tables, workarounds and
+links that do not answer the question as asked. Product code for the K3 run: `src/csearch` tree 59985e2bcea2720a638c47f3c6b44aa5020a2562 (commit
+3117af6; unchanged since). Wilson half-width at n=73, p=0.9: about +-7 points.

@@ -5804,3 +5804,106 @@
 {"url": "https://github.com/yzhao062/pyod/discussions/512", "stage": "q", "keep": true, "query": "Can the fitted underlying scikit-learn model be accessed after fitting a PyOD model?", "query_source": "rewritten"}
 {"url": "https://github.com/zloirock/core-js/issues/1230", "stage": "q", "keep": true, "query": "Why does core-js replace Array.prototype.push with its own version?", "query_source": "rewritten"}
 {"url": "https://github.com/zloirock/core-js/issues/1355", "stage": "q", "keep": true, "query": "Why does core-js-compat say web.structured-clone always needs a polyfill?", "query_source": "rewritten"}
+{"url": "https://github.com/NomicFoundation/hardhat/issues/3633", "stage": "a", "gold": [0]}
+{"url": "https://github.com/autogluon/autogluon/issues/2798", "stage": "a", "gold": []}
+{"url": "https://github.com/autogluon/autogluon/issues/4165", "stage": "a", "gold": [0]}
+{"url": "https://github.com/autogluon/autogluon/discussions/3529", "stage": "a", "gold": [0]}
+{"url": "https://github.com/autogluon/autogluon/discussions/3382", "stage": "a", "gold": [1, 2]}
+{"url": "https://github.com/autogluon/autogluon/discussions/3675", "stage": "a", "gold": [0]}
+{"url": "https://github.com/electron-userland/electron-builder/issues/7619", "stage": "a", "gold": [0]}
+{"url": "https://github.com/expressjs/multer/issues/1246", "stage": "a", "gold": []}
+{"url": "https://github.com/fail2ban/fail2ban/discussions/3621", "stage": "a", "gold": []}
+{"url": "https://github.com/giampaolo/psutil/issues/2334", "stage": "a", "gold": [0]}
+{"url": "https://github.com/graphdeco-inria/gaussian-splatting/issues/352", "stage": "a", "gold": [0]}
+{"url": "https://github.com/hpcaitech/ColossalAI/discussions/2479", "stage": "a", "gold": []}
+{"url": "https://github.com/i18next/i18next/discussions/2199", "stage": "a", "gold": [0]}
+{"url": "https://github.com/jumpserver/jumpserver/issues/11678", "stage": "a", "gold": [0]}
+{"url": "https://github.com/leeoniya/uPlot/issues/916", "stage": "a", "gold": [1]}
+{"url": "https://github.com/ljharb/qs/issues/500", "stage": "a", "gold": [0]}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/2834", "stage": "a", "gold": [0]}
+{"url": "https://github.com/lllyasviel/Fooocus/issues/1395", "stage": "a", "gold": []}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/2786", "stage": "a", "gold": [0]}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/1562", "stage": "a", "gold": [0]}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/1641", "stage": "a", "gold": []}
+{"url": "https://github.com/lovell/sharp/issues/3746", "stage": "a", "gold": [0]}
+{"url": "https://github.com/memochou1993/gpt-ai-assistant/issues/286", "stage": "a", "gold": []}
+{"url": "https://github.com/nicolargo/glances/issues/2426", "stage": "a", "gold": [0]}
+{"url": "https://github.com/prowler-cloud/prowler/discussions/2362", "stage": "a", "gold": [0]}
+{"url": "https://github.com/py-pdf/pypdf/issues/2187", "stage": "a", "gold": [0]}
+{"url": "https://github.com/rrweb-io/rrweb/issues/1153", "stage": "a", "gold": []}
+{"url": "https://github.com/schlagmichdoch/PairDrop/discussions/277", "stage": "a", "gold": []}
+{"url": "https://github.com/searxng/searxng/issues/2993", "stage": "a", "gold": [0]}
+{"url": "https://github.com/searxng/searxng/discussions/3527", "stage": "a", "gold": []}
+{"url": "https://github.com/searxng/searxng/discussions/2669", "stage": "a", "gold": [0]}
+{"url": "https://github.com/searxng/searxng/discussions/2662", "stage": "a", "gold": [0]}
+{"url": "https://github.com/streamlink/streamlink/discussions/5361", "stage": "a", "gold": [0]}
+{"url": "https://github.com/xonsh/xonsh/discussions/5113", "stage": "a", "gold": [0, 2]}
+{"url": "https://github.com/ymcui/Chinese-LLaMA-Alpaca/issues/749", "stage": "a", "gold": [0]}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/9815", "stage": "a", "gold": [0, 1]}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/6650", "stage": "a", "gold": [0]}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/6101", "stage": "a", "gold": [0]}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/6015", "stage": "a", "gold": []}
+{"url": "https://github.com/yzhao062/pyod/discussions/512", "stage": "a", "gold": []}
+{"url": "https://github.com/zloirock/core-js/issues/1230", "stage": "a", "gold": []}
+{"url": "https://github.com/AstrBotDevs/AstrBot/discussions/10570", "stage": "a", "gold": [0]}
+{"url": "https://github.com/Cinnamon/kotaemon/issues/380", "stage": "a", "gold": [0]}
+{"url": "https://github.com/Dokploy/dokploy/discussions/2737", "stage": "a", "gold": []}
+{"url": "https://github.com/Future-House/paper-qa/issues/1172", "stage": "a", "gold": [0]}
+{"url": "https://github.com/Future-House/paper-qa/issues/677", "stage": "a", "gold": [0]}
+{"url": "https://github.com/Future-House/paper-qa/discussions/803", "stage": "a", "gold": [1]}
+{"url": "https://github.com/KaTeX/KaTeX/discussions/4059", "stage": "a", "gold": []}
+{"url": "https://github.com/KaTeX/KaTeX/discussions/4020", "stage": "a", "gold": [0]}
+{"url": "https://github.com/LMCache/LMCache/issues/167", "stage": "a", "gold": [0]}
+{"url": "https://github.com/LMCache/LMCache/issues/624", "stage": "a", "gold": [0]}
+{"url": "https://github.com/SYSTRAN/faster-whisper/discussions/1640", "stage": "a", "gold": [0]}
+{"url": "https://github.com/WhiskeySockets/Baileys/issues/1441", "stage": "a", "gold": [0]}
+{"url": "https://github.com/WhiskeySockets/Baileys/issues/890", "stage": "a", "gold": [0]}
+{"url": "https://github.com/autogluon/autogluon/discussions/5144", "stage": "a", "gold": [0]}
+{"url": "https://github.com/autogluon/autogluon/discussions/4947", "stage": "a", "gold": [0]}
+{"url": "https://github.com/babel/babel-loader/discussions/1051", "stage": "a", "gold": []}
+{"url": "https://github.com/davidjerleke/embla-carousel/discussions/1247", "stage": "a", "gold": [0, 1]}
+{"url": "https://github.com/electron-userland/electron-builder/issues/9498", "stage": "a", "gold": []}
+{"url": "https://github.com/electron-userland/electron-builder/issues/9312", "stage": "a", "gold": [1]}
+{"url": "https://github.com/electron-userland/electron-builder/issues/8500", "stage": "a", "gold": []}
+{"url": "https://github.com/electron-userland/electron-builder/issues/8370", "stage": "a", "gold": [1, 2]}
+{"url": "https://github.com/fail2ban/fail2ban/discussions/3886", "stage": "a", "gold": [0]}
+{"url": "https://github.com/fail2ban/fail2ban/discussions/3872", "stage": "a", "gold": [1]}
+{"url": "https://github.com/fail2ban/fail2ban/discussions/3824", "stage": "a", "gold": [0]}
+{"url": "https://github.com/fail2ban/fail2ban/discussions/3821", "stage": "a", "gold": [0]}
+{"url": "https://github.com/jacobgil/pytorch-grad-cam/issues/522", "stage": "a", "gold": []}
+{"url": "https://github.com/jeffvli/feishin/discussions/1052", "stage": "a", "gold": [0]}
+{"url": "https://github.com/jquery/jquery/discussions/5516", "stage": "a", "gold": [0, 2]}
+{"url": "https://github.com/jumpserver/jumpserver/issues/15829", "stage": "a", "gold": [0]}
+{"url": "https://github.com/jumpserver/jumpserver/issues/14422", "stage": "a", "gold": [0]}
+{"url": "https://github.com/kelektiv/node-cron/discussions/969", "stage": "a", "gold": []}
+{"url": "https://github.com/leeoniya/uPlot/issues/1007", "stage": "a", "gold": [0]}
+{"url": "https://github.com/leeoniya/uPlot/issues/976", "stage": "a", "gold": []}
+{"url": "https://github.com/livekit/agents/issues/2779", "stage": "a", "gold": [0]}
+{"url": "https://github.com/livekit/agents/issues/3059", "stage": "a", "gold": []}
+{"url": "https://github.com/livekit/agents/issues/2977", "stage": "a", "gold": []}
+{"url": "https://github.com/livekit/agents/issues/1979", "stage": "a", "gold": []}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/3297", "stage": "a", "gold": []}
+{"url": "https://github.com/lllyasviel/Fooocus/discussions/3211", "stage": "a", "gold": [0]}
+{"url": "https://github.com/lovell/sharp/issues/4603", "stage": "a", "gold": []}
+{"url": "https://github.com/modelscope/ms-swift/issues/8039", "stage": "a", "gold": [0]}
+{"url": "https://github.com/modelscope/ms-swift/issues/9801", "stage": "a", "gold": [0]}
+{"url": "https://github.com/modelscope/ms-swift/issues/4940", "stage": "a", "gold": [0]}
+{"url": "https://github.com/modelscope/ms-swift/issues/1851", "stage": "a", "gold": [1]}
+{"url": "https://github.com/neoclide/coc.nvim/discussions/5398", "stage": "a", "gold": [0]}
+{"url": "https://github.com/neoclide/coc.nvim/discussions/5353", "stage": "a", "gold": [0]}
+{"url": "https://github.com/npm/node-semver/issues/721", "stage": "a", "gold": [0]}
+{"url": "https://github.com/openpgpjs/openpgpjs/discussions/1841", "stage": "a", "gold": []}
+{"url": "https://github.com/pipecat-ai/pipecat/issues/614", "stage": "a", "gold": []}
+{"url": "https://github.com/resend/react-email/discussions/1956", "stage": "a", "gold": [0]}
+{"url": "https://github.com/searxng/searxng/discussions/6952", "stage": "a", "gold": [1]}
+{"url": "https://github.com/searxng/searxng/discussions/4654", "stage": "a", "gold": [0]}
+{"url": "https://github.com/searxng/searxng/discussions/3805", "stage": "a", "gold": [0]}
+{"url": "https://github.com/state-spaces/mamba/issues/415", "stage": "a", "gold": [0]}
+{"url": "https://github.com/state-spaces/mamba/issues/410", "stage": "a", "gold": [0]}
+{"url": "https://github.com/state-spaces/mamba/issues/342", "stage": "a", "gold": []}
+{"url": "https://github.com/xonsh/xonsh/discussions/5675", "stage": "a", "gold": [0]}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/15188", "stage": "a", "gold": [0]}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/14468", "stage": "a", "gold": [0, 1]}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/14788", "stage": "a", "gold": [0, 1]}
+{"url": "https://github.com/yt-dlp/yt-dlp/issues/14163", "stage": "a", "gold": [0]}
+{"url": "https://github.com/zloirock/core-js/issues/1355", "stage": "a", "gold": []}

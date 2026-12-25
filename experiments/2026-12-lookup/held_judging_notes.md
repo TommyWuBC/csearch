@@ -96,3 +96,18 @@ terms could be in them.
   (start of the TeX detection the maintainer walks through), quarto `runPandoc` lines for zh mapping and the
   qmd-reader `from` override, quarto `parsePandocDate` (no answer text shown; the date parser that rejects +YYYY),
   pwndbg `fix` (expression evaluation during argument parsing).
+
+## Set 5 pass a (2026-12-25, Claude; rules of 2026-12-01 unchanged)
+- dropped: NO-COMMIT/NO-FILE links (multer, rrweb, uPlot d.ts, sharp output.mjs), module-only links (searxng dictionary,
+  core-js, grad-cam, livekit events, Fooocus webui, react-email route), examples (ColossalAI demo, yt-dlp Freespeech,
+  pyod PCA as one wrapper, pipecat RTVI message to copy, livekit examples, node-cron example), tests (mamba),
+  answers that are "no"/"build it yourself" (Dokploy schema, Fooocus image URL), not answering the question as asked
+  (autogluon `_fit` for lightning's checkpoint, fail2ban `splitwords`, Fooocus IP-adapter download for FaceSwap,
+  KaTeX export block, electron-builder `AppUpdater` class and channel option docs, openpgp d.ts), a breakpoint
+  location (babel-loader), a locale string table (gpt-ai-assistant).
+- kept, borderline: electron-builder `sign` (which files get signed), jumpserver `SessionViewSet` (permission
+  composition), glances `auto_unit`, streamlink `FFMPEGMuxer`, paper-qa `run_agent` (pre-search), searxng
+  `is_suspicious` (the Valkey use the maintainer names), ms-swift `patch_qwen_vl_utils`, Fooocus `worker` units.
+- multi-gold: xonsh parser + `expand_path`; yt-dlp YouTube + Reddit extractors; embla svelte + core `destroy`;
+  electron-updater `doLoadAutoUpdater` + `supportsAutoUpdate`; jQuery `finalPropName` + `vendorPropName`; yt-dlp
+  `_merge` + `get_compatible_ext`, `replace_insane` + `prepare_outtmpl`; autogluon local `predict` pair.
