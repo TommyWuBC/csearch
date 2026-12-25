@@ -3,44 +3,61 @@
   <img alt="csearch — natural-language search for local codebases" src=".github/assets/banner-light.svg" width="100%">
 </picture>
 
-**csearch** is a local, natural-language search tool for code. You ask
-"where do we validate the checkout form" and it answers with a file and a line range,
-not a wall of grep hits.
+**csearch** finds code by what it does. Ask "where do we validate the checkout form" and you get the
+function's file and line range, even when the code calls it `checkCheckoutFields` and never says "validate".
 
-It chunks Python and TypeScript/JavaScript into functions, classes and methods, indexes
-each chunk twice (once for keywords with BM25, once as an embedding), and merges the two
-rankings with reciprocal rank fusion. Everything lives in one SQLite file under
-`.csearch/` inside the repo you index. No server and no API key; the default embedding
-model runs locally.
+There are two ways to use it:
+
+- **`csearch query`** runs entirely on your machine: keyword search plus a small embedding model, stored in one
+  SQLite file inside the repo. No API key, no server, and a fresh search takes about 0.3 s.
+- **`csearch ask`** runs the same search, then has Claude narrow it down to the five best places. It uses your
+  Claude Code login and costs about 5 cents a search.
 
 ```console
-$ csearch query "checkout form" --repo tests/fixture_repo -n 1
+$ csearch query "where do we validate the checkout form" --repo tests/fixture_repo -n 3
 checkout.py:6-15
+checkout.py:1-3
+checkout.py:18-21
+
+$ csearch ask "where do we split identifiers like checkCheckoutFields into words for the keyword index"
+src/csearch/core/index/lexical.py:90-102
+src/csearch/core/index/lexical.py:67-87
+src/csearch/core/index/lexical.py:112-115
 ```
 
-That span is `checkCheckoutFields`, found through its split identifier
-(`check checkout fields`), its docstring and its comments.
+## How well it works
 
-## Why hybrid
+The benchmark uses real developer questions, not ones written for the test. Each question comes from a GitHub
+issue or discussion where a maintainer answered by linking the code. The asker's whole message is the query, and
+the function the maintainer linked is the expected answer.
 
-Code search fails in two opposite ways.
+The latest test set had 73 questions from 36 repositories that no part of csearch had been tuned on. The
+benchmark was fixed in advance, and each answer was judged blind, without knowing which system gave it. An answer
+next to the right one, such as the class around it or a function that calls it, counts as wrong.
 
-- **Keywords miss synonyms.** One of the eval queries is "decide whether a feature switch
-  is enabled"; the answer is `coerce_boolean_flag`. Embeddings are supposed to bridge
-  that vocabulary gap.
-- **Embeddings blur exact names.** Ask for a specific function by name and a pure vector
-  search may hand you three things that are merely *about* the same topic. BM25 over split identifiers,
-  docstrings and comments is sharp exactly where embeddings are soft.
+| | Right code in the top five | Right code first | Median time | Cost per search |
+|---|---|---|---|---|
+| `csearch ask` | **63 of 73 (86%)** | 45 (62%) | 9.0 s | $0.048 |
+| Claude Code searching with grep (Sonnet) | 61 of 73 (84%) | 41 (56%) | 8 s | $0.109 |
 
-csearch runs both and fuses by **rank**, not score. BM25 scores and cosine distances are on
-unrelated scales, so adding them is meaningless. Reciprocal rank fusion
-(`score = Σ 1 / (60 + rank)` over both lists) only asks whether a chunk ranked near the
-top of either list, and rewards chunks that rank well in both. Scores are then normalized
-to the best hit, and a raw-score floor decides when to print `No confident match.`
-instead of pretending.
+- `ask` is at least as accurate as letting Claude Code grep through the repo itself, at less than half the cost.
+  The 2-point lead is within noise.
+- The 9.0 s median was measured before search start-up got faster. Search itself now takes about 0.2 s instead of
+  2 s, so expect `ask` to answer in about 7 s.
+- An earlier version of `ask`, without the search agent described below, scored 84% on an earlier unseen set of
+  131 questions; Sonnet grep scored 85%.
+- The project target is 90%, and `ask` doesn't reach it yet. Of its 10 misses, 5 have a debatable expected
+  answer, 3 returned the code directly around the right function, and 2 are real misses.
 
-That's the design argument. Whether it wins on real repositories is not settled yet;
-see [evals](#evals) below, which are honest about that.
+Plain `csearch query` is weaker on these long, conversational questions. Its top five contain the linked
+function on about half of them (77 of 148, scored automatically). Its wider candidate list contains it on 84% (124 of
+148), which is why `ask` exists. On short, direct queries, the offline quality gate in
+[`evals/REPORT_G1.md`](evals/REPORT_G1.md) has hybrid search finding the right code in the top five on 62% of 52
+labeled queries over Flask and Requests, against 19% for ripgrep.
+
+Every number above comes from the research log. [`experiments/RESEARCH_RECORD.md`](experiments/RESEARCH_RECORD.md)
+has the plain-language history, and `experiments/2026-11-research/LOG.md` has the full detail, including the rules
+for each test, written before it ran.
 
 ## How it works
 
@@ -50,88 +67,81 @@ flowchart LR
     C --> L["FTS5 table<br/>path, name and every code word"]
     C --> E["embed<br/>granite-embedding-small-english-r2"]
     E --> V["sqlite-vec table"]
-    Q(["query"]) --> BM["BM25 top 40"]
-    Q --> VS["vector top 40"]
+    Q(["query"]) --> BM["BM25"]
+    Q --> VS["vector"]
     L --> BM
     V --> VS
-    BM --> F["reciprocal rank fusion<br/>k = 60, path prior"]
+    BM --> F["reciprocal rank fusion<br/>+ path prior"]
     VS --> F
-    F --> X["explain + JSON schema v1.0"]
+    F --> OUT["top 5, JSON schema v1.0"]
+    F -->|ask| P["Haiku picks 5 of the top 100<br/>Sonnet orders them"]
+    Q -->|ask, in parallel| A["read-only Claude Code agent<br/>Read / Grep / Glob, 30 s cap"]
+    P --> VOTE["vote: places both found go first"]
+    A --> VOTE
 ```
 
-| Stage | What actually happens | Where |
+**Search (`query`, fully local).** Every Python, TypeScript and JavaScript file is split into functions, classes,
+methods and a module header. Each piece is indexed twice: once for keywords (SQLite FTS5 with BM25, over the path,
+name, docstring and every code word with its camelCase and snake_case parts) and once as an embedding. The two
+rankings are merged by rank rather than score, because BM25 scores and cosine distances are on unrelated scales.
+Tests, examples, docs and generated code are down-weighted, so the real implementation comes first.
+
+**Ask (`ask`, uses Claude).** Two things run at the same time:
+
+- csearch takes the top 100 candidates from its own search. Claude Haiku picks the five most likely, and Claude
+  Sonnet puts them in order.
+- A small Claude Code agent searches the repo itself with read-only tools. It runs with a short system prompt and
+  no user settings or plugins, and is stopped after 30 seconds.
+
+The two lists are merged by vote: places both found come first. If Claude is unavailable, or the agent fails,
+`ask` falls back to whatever part still works, down to the plain search results.
+
+| Stage | What happens | Where |
 |---|---|---|
 | Walk | Supported suffixes only (`.py .ts .tsx .js .jsx`). Honors `.gitignore`; always skips `node_modules/`, `dist/`, `build/`, `coverage/`, `.venv/`, lockfiles and `*.min.js`. | `core/walk.py` |
-| Chunk | Python via the stdlib `ast`; TS/TSX/JS via tree-sitter. One module chunk per file plus one chunk per function, class and method. Long definitions are split at 1,500 tokens with 150 tokens of overlap. | `core/chunker/` |
-| Index | SHA-256 per file; unchanged files are skipped, changed files have their chunk, FTS and vector rows replaced, deleted files are removed. The embedding model name and dimension are recorded, and a mismatched query is refused. | `core/engine.py`, `core/index/store.py` |
-| Lexical | One FTS5 column per chunk holding its path, name, docstring and every code word with its counts: whole compound words plus their camelCase / snake_case parts, lowercased and lightly stemmed. Queries go through the same tokenizer, drop stopwords and question filler, and are OR-joined so filler words don't zero out results. | `core/index/lexical.py` |
-| Dense | `ibm-granite/granite-embedding-small-english-r2` (47M parameters, 384 dimensions, revision pinned). SentenceTransformers batches index inputs by length. Short queries can use the same cached weights through NumPy. | `core/index/embedder.py` |
-| Fuse | RRF over the top 40 from each leg, then a path prior: tests, examples, docs and generated code ×0.3, `__init__.py` / `index.ts` / `.d.ts` re-export files ×0.6. | `core/search/fuse.py` |
-| Explain | Deterministic, not generated: "Matched by matching identifiers or documentation terms and semantic similarity." | `core/search/explain.py` |
-
-`core/` is headless: it never prints, reads argv or assumes a working directory. The CLI is
-a thin Typer layer on top, so the same engine can back an editor extension or an agent
-tool later.
+| Chunk | Python via the stdlib `ast`; TS/TSX/JS via tree-sitter, on byte boundaries so definitions sharing a line stay separate. Long definitions are split at 1,500 tokens with overlap. | `core/chunker/` |
+| Index | SHA-256 per file; unchanged files are skipped, changed files are re-chunked and re-embedded, deleted files are removed. The embedding model is recorded, and a mismatched query is refused. | `core/engine.py`, `core/index/store.py` |
+| Embed | `ibm-granite/granite-embedding-small-english-r2` (47M parameters, 384 dimensions, revision pinned). A single short query runs on NumPy straight from the cached weights after a SHA-256 check, so a new process doesn't start PyTorch. | `core/index/embedder.py` |
+| Fuse | Reciprocal rank fusion (k = 60), then a path prior: tests, examples, docs and generated code ×0.3, re-export files ×0.6. | `core/search/fuse.py` |
+| Ask | Candidate pick and order, the search agent, and the vote. Lives outside `core/`, which never calls a model. | `ask.py` |
 
 ## Run it
 
-The project uses [uv](https://docs.astral.sh/uv/) and Python 3.11+ (pinned in
-`.python-version`).
+The project uses [uv](https://docs.astral.sh/uv/) and Python 3.11+.
 
 ```bash
+git clone https://github.com/TommyWuBC/csearch && cd csearch
 uv sync --locked --dev
 
-uv run csearch index  --repo tests/fixture_repo -v
-uv run csearch status --repo tests/fixture_repo
-uv run csearch query "where do we validate the checkout form" --repo tests/fixture_repo
-uv run csearch doctor
+uv run csearch index  --repo /path/to/your/repo   # first run downloads the embedding model
+uv run csearch query  "where do we retry failed uploads" --repo /path/to/your/repo
+uv run csearch ask    "why does the upload retry three times and then stop?" --repo /path/to/your/repo
 ```
 
-The first `index` downloads the embedding model from Hugging Face. After that, `index` and
-`query` work offline. The optional `ask` command uses Claude. The default for `--repo` is
-the git root of the current directory.
-
-After upgrading, run `csearch index` once to refresh existing JS, JSX, TS and TSX files. Search
-now indexes the individual definitions on a shared line. Unchanged Python files stay cached.
-SQLite retains freed space for future writes. If a large bundled file inflated an old database,
-`csearch index --force` builds a compact replacement and re-embeds the entire repository.
-
-Each new CLI process can search without starting PyTorch. For a short question, csearch
-verifies the cached Granite tokenizer and weights by SHA-256, then runs the encoder on the
-CPU with NumPy and SciPy. This uses the existing index and needs no new model download.
-Inputs above 4,096 characters or 512 tokens, unrecognized snapshots, missing acceleration
-libraries and already loaded models use the standard SentenceTransformers path.
-Small floating-point differences can affect near ties. To compare full CLI responses with
-the loaded reference on the labeled repositories, run
-`uv run python experiments/2026-12-lookup/cold_query.py`.
-
-### Commands
+After the first download, `index` and `query` work offline. `ask` needs the `claude` CLI (Claude Code), logged
+in. `--repo` defaults to the git root of the current directory. Pass `ask` the whole question; the
+extra context helps.
 
 | Command | Flags | Does |
 |---|---|---|
-| `csearch index` | `--repo PATH`, `--force` (re-embed everything), `--embedder local`, `-v` / `-vv` | Build or incrementally update `.csearch/csearch.db` |
-| `csearch query TEXT` | `--repo PATH`, `-n N` (default 5), `--json`, `--embedder local`, `-v` | Hybrid search; prints one `file:start-end` per line |
-| `csearch ask TEXT` | `--repo PATH`, `-n N` (1–5, default 5), `--json`, `--embedder local`, `-v` | Opt-in: Claude picks and orders the best of `query`'s top 100 (needs the `claude` CLI; falls back to plain `query` results without it) |
-| `csearch status` | `--repo PATH`, `--json` | File and chunk counts, model, `indexed_at`, stale-file count |
-| `csearch doctor` | `--json` | Checks Python version, sqlite-vec, the model cache and the current repo's index |
+| `csearch index` | `--repo PATH`, `--force`, `-v` | Build or incrementally update `.csearch/csearch.db` |
+| `csearch query TEXT` | `--repo PATH`, `-n N` (default 5), `--json`, `-v` | Local hybrid search; prints one `file:start-end` per line |
+| `csearch ask TEXT` | `--repo PATH`, `-n N` (1–5), `--json`, `-v` | Search plus Claude, as described above |
+| `csearch status` | `--repo PATH`, `--json` | File and chunk counts, model, index time, stale files |
+| `csearch doctor` | `--json` | Checks Python, sqlite-vec, the model cache and the current repo's index |
 
-`--embedder` also accepts an `api:NAME` spec, which currently raises "not implemented".
-`query` also accepts `--no-graph`, which is reserved and does nothing yet.
-
-Exit codes are meant for scripts: `0` success, `1` usage/config error (and `doctor` failures),
-`2` no index found, `4` the index was built with a different embedder. Logs and stale-index
-warnings go to stderr, so `--json` stdout stays parseable.
+Exit codes: `0` success, `1` usage or config error, `2` no index found, `4` the index was built with a different
+embedding model. Logs go to stderr, so `--json` output stays parseable. `-v` on `ask` logs each step's time and
+cost.
 
 ### JSON output
 
-The default output is deliberately tiny. `--json` returns the full, versioned contract
-defined in `core/schema.py` (abridged):
+`--json` returns the versioned contract in `core/schema.py` (abridged):
 
 ```json
 {
   "schema_version": "1.0",
   "query": "where do we validate the checkout form",
-  "index_meta": { "embedding_model": "ibm-granite/granite-embedding-small-english-r2", "stale_files": 0, "...": "..." },
   "results": [
     {
       "rank": 1,
@@ -140,114 +150,51 @@ defined in `core/schema.py` (abridged):
       "end_line": 15,
       "kind": "function",
       "symbol": "checkCheckoutFields",
-      "language": "python",
-      "score": 1.0,
       "matched_via": ["vector", "lexical"],
       "explanation": "Matched by matching identifiers or documentation terms and semantic similarity.",
-      "snippet": "def checkCheckoutFields(...)...",
-      "open": { "vscode": "code -g <repo>/checkout.py:6", "generic": "<repo>/checkout.py:6" },
-      "related": []
+      "open": { "vscode": "code -g <repo>/checkout.py:6" }
     }
   ],
   "no_confident_match": false
 }
 ```
 
-`score` is relative to the best hit in that result set, so rank 1 is always `1.0`.
+`ask` uses the same schema. Its results are tagged `ai_pick` or `ai_agent` in `matched_via`.
 
-## Evals
-
-`evals/run_eval.py` runs four retrievers over labeled queries and regenerates
-[`evals/REPORT.md`](evals/REPORT.md). CI runs it on every push. Current numbers, verbatim
-from the report:
-
-| runner | n | recall@1 | recall@5 | MRR |
-|---|---:|---:|---:|---:|
-| token_baseline | 12 | 0.917 | 1.000 | 0.944 |
-| lexical | 12 | 0.917 | 0.917 | 0.917 |
-| dense | 12 | 0.667 | 0.917 | 0.767 |
-| hybrid | 12 | 0.917 | 0.917 | 0.917 |
-
-On the five `vocab_gap` queries: token_baseline 0.800 / 1.000 / 0.867, hybrid
-0.800 / 0.800 / 0.800 (recall@1 / recall@5 / MRR).
-
-How to read this:
-
-- **This is a smoke test, not a verdict.** 12 queries, 1 toy repository, 5
-  vocabulary-gap queries. On a set this small, hybrid ties lexical and doesn't yet pull
-  ahead of the token-overlap baseline, and the starter smoke check in the report says so.
-- **The real gate is bigger on purpose.** The project's quality gate (G1) needs at least
-  30 queries across at least 2 real repos, with at least 10 vocab-gap queries, before it
-  will call a result. That labeled dataset is the next ticket.
-- **The CI "dense" leg is not the real model.** To stay key-free and download-free, CI
-  embeds with `eval-token-hashing-v1`, a deterministic token-hashing embedder. The dense
-  and hybrid rows measure the plumbing, not the real model's semantic quality.
-- The baseline is token overlap, not literal ripgrep. A ripgrep baseline and a
-  human-labeled dataset are the next open ticket.
-
-### Performance
-
-`evals/run_performance.py` enforces the M2 budget on a repo of at least 50,000 source lines:
-cold index under 900 s, warm query p50 under 500 ms. A scheduled CI job runs it against a
-pinned FastAPI tag (`0.115.12`).
-
-Status, from the project's own log: warm queries clear the budget comfortably, with a p50 of
-100.263 ms on a 55,112-line, 2,132-chunk Transformers snapshot. Cold indexing on CPU doesn't
-meet the 15-minute budget yet. That's an open ticket, which is why no
-`evals/performance.json` has been committed.
+## Development
 
 ```bash
-uv run python evals/run_eval.py
-uv run python evals/run_performance.py --repo /path/to/50k-line-repo
-```
-
-## Tests
-
-```bash
-uv run pytest                              # fast suite, uses a deterministic FakeEmbedder
+uv run pytest                              # fast suite, deterministic fake embedder
 CSEARCH_RUN_SLOW=1 uv run pytest -m slow   # loads the real local model
 uv run ruff check .
+uv run python evals/run_eval.py            # offline retrieval report
 ```
-
-## Repository layout
 
 ```text
 src/csearch/
-  cli/main.py            Typer commands: index, query, status, doctor
-  core/
-    walk.py              file discovery, .gitignore + vendor/generated filters
-    chunker/             ast (Python) and tree-sitter (TS/TSX/JS) chunkers, suffix registry
-    index/               SQLite store (FTS5 + sqlite-vec), embedders, BM25 leg
-    search/              retrieval legs, reciprocal rank fusion, explanations
-    engine.py            index / status / query facade
-    schema.py            frozen JSON contract, v1.0
-evals/
-  queries/               labeled queries (JSON-compatible YAML)
-  repos/starter_shop/    the toy repo the starter queries run against
-  run_eval.py            recall@k / MRR harness, writes REPORT.md
-  run_performance.py     cold-index + warm-query benchmark
-tests/                   unit + CLI tests, fixture repos, golden schema JSON
-AGENTS.md, CLAUDE.md     architecture invariants and gates for coding agents
-TICKETS.md               ticket queue (T1–T10.1)
-HANDOFF.md, DEVLOG.md    current state and append-only history between agent sessions
-WIKI.md                  long-form walkthrough of every component
+  cli/main.py      Typer commands: index, query, ask, status, doctor
+  ask.py           Claude-assisted pick, search agent and vote (outside core/)
+  core/            the engine: never prints, never calls a model
+    walk.py        file discovery and filters
+    chunker/       Python (ast) and TS/TSX/JS (tree-sitter) chunkers
+    index/         SQLite store (FTS5 + sqlite-vec), embedder, keyword leg
+    search/        retrieval, rank fusion, explanations
+    engine.py      index / status / query facade
+    schema.py      JSON contract, v1.0
+evals/             labeled queries, eval and performance harnesses, reports
+experiments/       research code and logs behind the numbers above
+tests/             unit and CLI tests, fixture repos, golden schema JSON
 ```
 
-The planning files sit at the root on purpose: the agent workflow in `AGENTS.md` and
-`.agent-rules/` reads and updates them by path. [`WIKI.md`](WIKI.md) is the best place to
-go deeper.
+`AGENTS.md`, `HANDOFF.md`, `DEVLOG.md` and `TICKETS.md` are the working files for the coding agents that build this
+project; [`WIKI.md`](WIKI.md) walks through every component.
 
 ## Limitations
 
-- Python, TypeScript, TSX, JavaScript and JSX only. Other files are ignored. A file the parser cannot read (for
-  example Python 3.12+ syntax when csearch runs on 3.11) is indexed empty, with a warning.
-- `ask` sends the question and code excerpts of up to 100 candidates to Claude through your `claude` CLI (two calls:
-  Haiku picks five, Sonnet orders them). `index` and `query` use only the local embedding model.
-- Local embeddings only; the `api:` embedder spec is a stub.
-- Cold indexing of large repos on CPU is currently too slow (see above). Incremental
-  re-indexing is cheap because unchanged files are skipped by hash.
-- `.gitignore` support is basic: root file only, no negation (`!`) patterns.
-- Retrieval quality is not yet proven against a baseline on real repositories. The
-  evaluation harness exists precisely so that claim can't be made without evidence.
-- The `related` field and `--no-graph` are placeholders for a code-graph layer that is
-  intentionally blocked until retrieval passes its gate.
+- Python, TypeScript, TSX, JavaScript and JSX only. A file the parser can't read is indexed empty, with a warning.
+- `ask` sends your question, code excerpts from up to 100 candidates, and whatever files its agent opens to Claude
+  through your `claude` CLI. `index` and `query` never leave your machine.
+- Indexing a very large repo the first time is slow and memory-hungry. Next.js took about 20 minutes and peaked
+  at 11.5 GB. After that, re-indexing only touches changed files.
+- `.gitignore` support is basic: root file only, no `!` patterns.
+- The `related` field and `--no-graph` flag are placeholders for a code-graph layer that isn't built yet.
