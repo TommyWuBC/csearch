@@ -1,10 +1,12 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg">
-  <img alt="csearch — natural-language search for local codebases" src=".github/assets/banner-light.svg" width="100%">
+  <img alt="csearch: a plain-English question answered with checkout.py lines 6 to 15, highlighted in the file" src=".github/assets/banner-light.svg" width="100%">
 </picture>
 
-**csearch** finds code by what it does. Ask "where do we validate the checkout form" and you get the
-function's file and line range, even when the code calls it `checkCheckoutFields` and never says "validate".
+[![CI](https://github.com/TommyWuBC/csearch/actions/workflows/ci.yml/badge.svg)](https://github.com/TommyWuBC/csearch/actions/workflows/ci.yml)
+
+**csearch** finds code by what it does. Ask "where do we validate the checkout form" and you get back
+`checkout.py:6-15`, the function `checkCheckoutFields`, instead of every line that mentions "checkout".
 
 There are two ways to use it:
 
@@ -104,6 +106,18 @@ The two lists are merged by vote: places both found come first. If Claude is una
 | Embed | `ibm-granite/granite-embedding-small-english-r2` (47M parameters, 384 dimensions, revision pinned). A single short query runs on NumPy straight from the cached weights after a SHA-256 check, so a new process doesn't start PyTorch. | `core/index/embedder.py` |
 | Fuse | Reciprocal rank fusion (k = 60), then a path prior: tests, examples, docs and generated code ×0.3, re-export files ×0.6. | `core/search/fuse.py` |
 | Ask | Candidate pick and order, the search agent, and the vote. Lives outside `core/`, which never calls a model. | `ask.py` |
+
+### Built with
+
+| Part | Tool |
+|---|---|
+| Language and packaging | Python 3.11+, [uv](https://docs.astral.sh/uv/) |
+| Parsing | Python's `ast`; [tree-sitter](https://tree-sitter.github.io/) for TypeScript and JavaScript |
+| Keyword index | SQLite [FTS5](https://www.sqlite.org/fts5.html) (BM25) |
+| Vector index | [sqlite-vec](https://github.com/asg017/sqlite-vec), in the same SQLite file |
+| Embeddings | [IBM Granite Embedding Small English R2](https://huggingface.co/ibm-granite/granite-embedding-small-english-r2), run locally (Apache 2.0) |
+| CLI and output | [Typer](https://typer.tiangolo.com/), [pydantic](https://docs.pydantic.dev/) for the JSON schema |
+| `ask` only | [Claude Code](https://docs.claude.com/en/docs/claude-code) CLI: Claude Haiku and Sonnet |
 
 ## Run it
 

@@ -1,81 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-labelledby="title desc">
-  <title id="title">csearch</title>
-  <desc id="desc">A natural-language query feeds a lexical BM25 ranking and a vector ranking; reciprocal rank fusion merges them into one ranked list topped by checkout.py:6-15.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-labelledby="t d">
+  <title id="t">csearch: find code by what it does</title>
+  <desc id="d">The question "where do we validate the checkout form" is answered with checkout.py lines 6 to 15, the function checkCheckoutFields, highlighted in the file.</desc>
   <style>
-    .bg { fill: #faf8f5; }
-    .frame { fill: none; stroke: #e4dfd6; stroke-width: 1; }
-    .ink { fill: #2a2823; }
-    .muted { fill: #5c584f; }
-    .rule { stroke: #e4dfd6; stroke-width: 1; }
-    .box { fill: #f2efe9; stroke: #e4dfd6; stroke-width: 1; }
-    .bar { fill: #e4dfd6; }
-    .hit { fill: #1d3a6e; }
-    .soft { fill: #e7ecf5; stroke: #e4dfd6; stroke-width: 1; }
-    .onhit { fill: #faf8f5; }
-    .link { fill: none; stroke: #5c584f; stroke-opacity: 0.35; stroke-width: 1; }
-    .linkhit { fill: none; stroke: #1d3a6e; stroke-width: 1.5; }
-    .serif { font-family: ui-serif, Georgia, 'Times New Roman', serif; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .sans { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
-    .caret { fill: #1d3a6e; animation: blink 1.2s steps(1) infinite; }
-    @keyframes blink { 50% { opacity: 0; } }
-    @media (prefers-reduced-motion: reduce) { .caret { animation: none; } }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .code { font-size: 13px; }
+    .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .num { fill: #A3ADB6; }
+    .off { fill: #6E7A86; }
+    .on { fill: #1D2733; }
+    .band { fill: #FFE24A; }
+    @media (prefers-reduced-motion: no-preference) {
+      .band { transform-box: fill-box; transform-origin: left; animation: mark .7s cubic-bezier(.2,.7,.2,1) .4s both; }
+      @keyframes mark { from { transform: scaleX(0); } }
+    }
   </style>
+  <rect width="1280" height="360" rx="12" fill="#F4F6F8"/>
 
-  <rect class="bg" width="1280" height="360"/>
-  <rect class="frame" x="16.5" y="16.5" width="1247" height="327"/>
+  <text class="mono" x="62" y="112" font-size="60" font-weight="700" fill="#1D2733">csearch</text>
+  <text class="sans" x="64" y="160" font-size="26" fill="#1D2733">Find code by what it does.</text>
+  <text class="sans" x="64" y="190" font-size="16" fill="#55626E">Ask in plain English; get back the file and the exact lines.</text>
+  <text class="mono" x="64" y="238" font-size="14" fill="#55626E">$ csearch query "where do we validate the checkout form"</text>
+  <text class="mono" x="64" y="264" font-size="14" font-weight="700" fill="#1D2733">checkout.py:6-15</text>
+  <path d="M216 259.5 H655" fill="none" stroke="#1D2733" stroke-width="1.5"/>
+  <circle cx="216" cy="259.5" r="3" fill="#1D2733"/>
 
-  <!-- left: editorial title block -->
-  <text class="mono muted" x="64" y="104" font-size="13" letter-spacing="2">TOMMYWUBC / CSEARCH</text>
-  <text class="serif ink" x="60" y="184" font-size="78">csearch</text>
-  <text class="sans muted" x="64" y="230" font-size="20">Natural-language search for local codebases.</text>
-  <line class="rule" x1="64" y1="262" x2="560" y2="262"/>
-  <text class="mono muted" x="64" y="290" font-size="13">BM25 + embeddings, fused by rank. One SQLite file.</text>
-  <text class="mono muted" x="64" y="312" font-size="13">.py  .ts  .tsx  .js  .jsx</text>
-
-  <!-- right: query -> two ranked legs -> fused list -->
-  <rect class="box" x="640.5" y="40.5" width="576" height="36" rx="3"/>
-  <text class="mono ink" x="656" y="63" font-size="14">› where do we validate the checkout form</text>
-  <rect class="caret" x="1008" y="50" width="8" height="17"/>
-
-  <text class="mono muted" x="640" y="112" font-size="11" letter-spacing="1.5">LEXICAL · BM25</text>
-  <rect class="hit" x="640" y="122" width="160" height="12"/>
-  <rect class="bar" x="640" y="144" width="128" height="12"/>
-  <rect class="bar" x="640" y="166" width="104" height="12"/>
-  <rect class="bar" x="640" y="188" width="80" height="12"/>
-
-  <text class="mono muted" x="640" y="228" font-size="11" letter-spacing="1.5">VECTOR · SQLITE-VEC</text>
-  <rect class="bar" x="640" y="238" width="160" height="12"/>
-  <rect class="hit" x="640" y="260" width="136" height="12"/>
-  <rect class="bar" x="640" y="282" width="108" height="12"/>
-  <rect class="bar" x="640" y="304" width="84" height="12"/>
-
-  <!-- fusion links: lexical rank -> fused rank, vector rank -> fused rank -->
-  <path class="link" d="M 774 150 C 880 150, 880 241, 954 241"/>
-  <path class="link" d="M 750 172 C 880 172, 880 207, 954 207"/>
-  <path class="link" d="M 726 194 C 880 194, 880 275, 954 275"/>
-  <path class="link" d="M 806 244 C 880 244, 880 207, 954 207"/>
-  <path class="link" d="M 754 288 C 880 288, 880 275, 954 275"/>
-  <path class="link" d="M 730 310 C 880 310, 880 241, 954 241"/>
-  <path class="linkhit" d="M 806 128 C 880 128, 880 173, 954 173"/>
-  <path class="linkhit" d="M 782 266 C 880 266, 880 173, 954 173"/>
-
-  <text class="mono muted" x="960" y="146" font-size="11" letter-spacing="1.5">FUSED · RRF k=60</text>
-  <rect class="hit" x="960" y="162" width="256" height="22" rx="2"/>
-  <text class="mono onhit" x="970" y="177" font-size="12">1  checkout.py:6-15</text>
-  <text class="mono onhit" x="1206" y="177" font-size="12" text-anchor="end">1.000</text>
-
-  <rect class="soft" x="960.5" y="196.5" width="253" height="22" rx="2"/>
-  <text class="mono ink" x="970" y="211" font-size="12">2  cart.ts</text>
-  <text class="mono muted" x="1204" y="211" font-size="12" text-anchor="end">0.992</text>
-
-  <rect class="soft" x="960.5" y="230.5" width="249" height="22" rx="2"/>
-  <text class="mono ink" x="970" y="245" font-size="12">3  helpers.py</text>
-  <text class="mono muted" x="1200" y="245" font-size="12" text-anchor="end">0.976</text>
-
-  <rect class="soft" x="960.5" y="264.5" width="247" height="22" rx="2"/>
-  <text class="mono ink" x="970" y="279" font-size="12">4  config.py</text>
-  <text class="mono muted" x="1198" y="279" font-size="12" text-anchor="end">0.968</text>
-
-  <text class="mono muted" x="960" y="312" font-size="11">score = Σ 1 / (60 + rank), normalized</text>
+  <path d="M656.5 42 V332" stroke="#A3ADB6" stroke-width="1"/>
+  <rect class="band" x="657" y="97" width="571" height="180" rx="3"/>
+    <text class="mono code num" x="644" y="56" text-anchor="end">3</text><text class="mono code off" x="672" y="56">from __future__ import annotations</text>
+  <text class="mono code num" x="644" y="74" text-anchor="end">4</text><text class="mono code off" x="672" y="74"></text>
+  <text class="mono code num" x="644" y="92" text-anchor="end">5</text><text class="mono code off" x="672" y="92"></text>
+  <text class="mono code num" x="644" y="110" text-anchor="end">6</text><text class="mono code on" x="672" y="110">def checkCheckoutFields(form: dict[str, str]) -&gt; list[str]:</text>
+  <text class="mono code num" x="644" y="128" text-anchor="end">7</text><text class="mono code on" x="672" y="128">    &quot;&quot;&quot;Validate required form fields before payment.</text>
+  <text class="mono code num" x="644" y="146" text-anchor="end">8</text><text class="mono code on" x="672" y="146"></text>
+  <text class="mono code num" x="644" y="164" text-anchor="end">9</text><text class="mono code on" x="672" y="164">    Returns a list of missing field names. Callers treat a non-empty</text>
+  <text class="mono code num" x="644" y="182" text-anchor="end">10</text><text class="mono code on" x="672" y="182">    result as a failed checkout form check.</text>
+  <text class="mono code num" x="644" y="200" text-anchor="end">11</text><text class="mono code on" x="672" y="200">    &quot;&quot;&quot;</text>
+  <text class="mono code num" x="644" y="218" text-anchor="end">12</text><text class="mono code on" x="672" y="218"></text>
+  <text class="mono code num" x="644" y="236" text-anchor="end">13</text><text class="mono code on" x="672" y="236">    required = (&quot;email&quot;, &quot;address&quot;, &quot;card_number&quot;)</text>
+  <text class="mono code num" x="644" y="254" text-anchor="end">14</text><text class="mono code on" x="672" y="254">    # Surface missing checkout form values to the caller.</text>
+  <text class="mono code num" x="644" y="272" text-anchor="end">15</text><text class="mono code on" x="672" y="272">    return [field for field in required if not form.get(field)]</text>
+  <text class="mono code num" x="644" y="290" text-anchor="end">16</text><text class="mono code off" x="672" y="290"></text>
+  <text class="mono code num" x="644" y="308" text-anchor="end">17</text><text class="mono code off" x="672" y="308"></text>
+  <text class="mono code num" x="644" y="326" text-anchor="end">18</text><text class="mono code off" x="672" y="326">def render_receipt(order_id: str) -&gt; str:</text>
 </svg>

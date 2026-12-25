@@ -1,5 +1,16 @@
 # csearch Wiki — How the Project Works Through T9 and the T10 Hardening Pass
 
+> **Status, 2026-12-25.** This walkthrough covers the core engine (`index` and `query`) and was written in
+> mid-2026. Some parts are out of date:
+>
+> - `csearch ask`, the Claude-assisted search, isn't covered here. See the README and `src/csearch/ask.py`.
+> - The quality gate G1 now has its full dataset: 52 queries over Flask and Requests, and a literal ripgrep
+>   baseline. Hybrid search beats ripgrep overall (62% vs 19% right code in the top five), but the gate still
+>   fails on its 14 vocabulary-gap queries. See `evals/REPORT_G1.md`.
+> - Short queries no longer start PyTorch, and TypeScript and JavaScript chunks now use byte spans. The README
+>   describes both.
+> - The benchmark on real developer questions from GitHub is in `experiments/RESEARCH_RECORD.md`.
+
 Last updated: 2026-07-09. This document explains the project as it exists after tickets T1–T7.1. It is written as a beginner-friendly technical tour: if you know basic programming but are new to Python packaging, Pydantic, SQLite FTS, embeddings, retrieval evaluation, or CLI design, start here.
 
 ## 1. What csearch is trying to build
@@ -619,8 +630,8 @@ The CLI tests copy `tests/fixture_repo` to a temp directory before indexing. Thi
 The project is now functionally through T9, with most of T10 implemented. Important
 remaining pieces include:
 
-- no eligible official G1 dataset yet;
-- no literal ripgrep baseline yet;
+- G1 now has an eligible dataset and a literal ripgrep baseline, but it fails on the vocabulary-gap subset
+  (`evals/REPORT_G1.md`);
 - the real local-model cold-index benchmark still exceeds the M2 limit;
 - no product Graphify adapter.
 
